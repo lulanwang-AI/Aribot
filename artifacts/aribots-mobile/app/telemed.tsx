@@ -4,11 +4,12 @@ import {
   ActivityIndicator, RefreshControl, Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 import { apiGet } from "@/lib/api";
+import { ErrorState, RefreshButton } from "@/components/QueryState";
 
 const URGENCY_COLOR: Record<string, string> = {
   low: "#10B981",
@@ -21,26 +22,31 @@ export default function TelemedScreen() {
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === "web";
 
-  const { data: consultations, isLoading, refetch } = useQuery({
+  const { data: consultations, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ["telemed"],
     queryFn: () => apiGet<any[]>("/api/mobile/telemed"),
     staleTime: 30000,
   });
 
-  const { data: earnings } = useQuery({
+  const { data: earnings, refetch: refetchEarnings } = useQuery({
     queryKey: ["telemed-earnings"],
     queryFn: () => apiGet<any>("/api/mobile/telemed/earnings"),
     staleTime: 60000,
   });
 
+  function refreshAll() {
+    refetch();
+    refetchEarnings();
+  }
+
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]} testID="screen-telemed">
       <View style={[styles.header, { paddingTop: isWeb ? 67 : insets.top + 4, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back" testID="button-back">
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Telemedicine</Text>
-        <View style={{ width: 38 }} />
+        <RefreshButton onPress={refreshAll} refreshing={isRefetching} testID="button-refresh-telemed" />
       </View>
 
       {earnings && (
@@ -83,7 +89,7 @@ export default function TelemedScreen() {
         data={consultations || []}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <View style={[styles.consultCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={[styles.consultCard, { backgroundColor: colors.card, borderColor: colors.border }]} testID={`card-consult-${item.id}`}>
             <View style={styles.consultHeader}>
               <Text style={[styles.patientName, { color: colors.foreground }]}>{item.patientName}</Text>
               <View style={[styles.urgencyBadge, { backgroundColor: (URGENCY_COLOR[item.urgency] || colors.primary) + "20" }]}>
@@ -105,9 +111,12 @@ export default function TelemedScreen() {
         )}
         contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 : insets.bottom + 20 }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
-        scrollEnabled={!!consultations?.length}
-        ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} /> : null}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refreshAll} />}
+        ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} /> : error ? (
+          <ErrorState error={error} onRetry={refreshAll} testID="error-telemed" />
+        ) : (
+          <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 14, textAlign: "center", marginTop: 20 }}>No consultations in the queue</Text>
+        )}
       />
     </View>
   );

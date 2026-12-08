@@ -4,12 +4,13 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Empty, ErrorText, Input, ListRow, Loading, Screen, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { initials, patientLine, titleCase, usePatients } from "@/lib/emr";
+import { initials, patientLine, titleCase, usePatients, useRefetchOnFocus } from "@/lib/emr";
 
 export default function PatientsScreen() {
   const c = useColors();
   const patients = usePatients();
   const [search, setSearch] = useState("");
+  useRefetchOnFocus(() => void patients.refetch());
 
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -19,17 +20,16 @@ export default function PatientsScreen() {
   }, [patients.data, search]);
 
   return (
-    <Screen title="Patients" subtitle={patients.data ? `${patients.data.length} on the panel` : undefined} onRefresh={() => patients.refetch()} refreshing={patients.isRefetching} testID="screen-patients">
-      <Input value={search} onChangeText={setSearch} placeholder="Search by name or MRN" autoCorrect={false} testID="input-patient-search" />
-      <ErrorText error={patients.error} />
-      {patients.isLoading ? (
-        <Loading label="Loading the panel" />
-      ) : visible.length === 0 ? (
-        <Empty text="No patient matches that search." icon="search" />
-      ) : (
-        visible.map((p) => (
+    <Screen
+      title="Patients"
+      subtitle={patients.data ? `${patients.data.length} on the panel` : undefined}
+      onRefresh={() => patients.refetch()}
+      refreshing={patients.isRefetching}
+      list={{
+        data: visible,
+        keyExtractor: (p) => p.id,
+        renderItem: (p) => (
           <ListRow
-            key={p.id}
             title={p.name}
             subtitle={patientLine(p)}
             badge={titleCase(p.status)}
@@ -42,8 +42,17 @@ export default function PatientsScreen() {
             }
             testID={`row-patient-${p.id}`}
           />
-        ))
-      )}
+        ),
+        empty: patients.isPending ? (
+          <Loading label="Loading the panel" />
+        ) : patients.isSuccess ? (
+          <Empty text={search.trim() ? "No patient matches that search." : "No patients on the panel."} icon="search" />
+        ) : null,
+      }}
+      testID="screen-patients"
+    >
+      <Input value={search} onChangeText={setSearch} placeholder="Search by name or MRN" autoCorrect={false} testID="input-patient-search" />
+      <ErrorText error={patients.error} onRetry={() => patients.refetch()} />
     </Screen>
   );
 }

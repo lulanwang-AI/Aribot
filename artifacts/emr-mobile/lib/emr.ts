@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { focusManager, useQuery } from "@tanstack/react-query";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { AppState, Platform } from "react-native";
 
 import { api } from "./api";
 import type {
@@ -34,13 +36,15 @@ export interface DifferentialItem {
   diagnosis: string;
   likelihood: "high" | "moderate" | "low" | string;
   rationale: string;
-  nextSteps?: string[];
+  /** Suggested workup, as one sentence (the server's field). */
+  workup: string;
 }
 
 export const emrApi = {
   patients: () => api<Patient[]>("/api/patients"),
   patient: (id: string) => api<Patient>(`/api/patients/${encodeURIComponent(id)}`),
   encounters: () => api<Encounter[]>("/api/encounters"),
+  encounter: (id: string) => api<Encounter>(`/api/encounters/${encodeURIComponent(id)}`),
   patientEncounters: (id: string) => api<Encounter[]>(`/api/patients/${encodeURIComponent(id)}/encounters`),
   problems: (id: string) => api<Problem[]>(`/api/patients/${encodeURIComponent(id)}/problems`),
   medications: (id: string) => api<Medication[]>(`/api/patients/${encodeURIComponent(id)}/medications`),
@@ -99,6 +103,35 @@ export const emrApi = {
 /* Shared queries                                                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Native has no window focus event, so tell the query cache when the app
+ * returns to the foreground; stale queries then refetch. Web already listens
+ * to visibility changes.
+ */
+export function useAppFocusRefetch() {
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const sub = AppState.addEventListener("change", (state) => focusManager.setFocused(state === "active"));
+    return () => sub.remove();
+  }, []);
+}
+
+/** Refetches when a screen regains focus (coming back from a detail screen), not on first mount. */
+export function useRefetchOnFocus(refetch: () => void) {
+  const first = useRef(true);
+  const latest = useRef(refetch);
+  latest.current = refetch;
+  useFocusEffect(
+    useCallback(() => {
+      if (first.current) {
+        first.current = false;
+        return;
+      }
+      latest.current();
+    }, []),
+  );
+}
+
 export function usePatients() {
   const q = useQuery({ queryKey: ["patients"], queryFn: emrApi.patients, staleTime: 60_000 });
   const byId = useMemo(() => {
@@ -135,18 +168,39 @@ export function formatISODate(iso: string): string {
   return date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Formats a calendar date. A date-only string such as a date of birth
+ * ("1961-03-04") is a calendar day, not an instant: it is read as a local
+ * date so it never shows the previous day west of UTC.
+ */
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return "-";
-  const date = typeof value === "string" ? new Date(value) : value;
+  let date: Date;
+  if (typeof value === "string") {
+    const m = DATE_ONLY.exec(value.trim());
+    date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+  } else {
+    date = value;
+  }
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "-";
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** Timestamp in the device locale; the year is shown unless it is the current year. */
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return "-";
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" as const }),
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 /** "09:30" → "9:30 AM" in the device locale. */

@@ -12,7 +12,7 @@ import { DEMO_EMAIL, DEMO_PASSWORD, useAuth } from "@/lib/auth";
 export default function LoginScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { signIn } = useAuth();
+  const { signIn, notice } = useAuth();
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [busy, setBusy] = useState<"form" | "demo" | null>(null);
@@ -51,7 +51,7 @@ export default function LoginScreen() {
           <View style={[styles.card, { backgroundColor: c.card, borderColor: c.cardBorder, borderRadius: c.radius + 6 }]}>
             <Text style={[styles.cardTitle, { color: c.foreground }]}>Sign in</Text>
             <Text style={[styles.cardSub, { color: c.mutedForeground }]}>Use your stewardship account or enter the shared demo.</Text>
-            <ErrorText error={error} />
+            <ErrorText error={error ?? notice} />
             <View style={{ height: 12 }} />
             <Field label="Work email">
               <Input

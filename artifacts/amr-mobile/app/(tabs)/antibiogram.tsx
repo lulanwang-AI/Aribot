@@ -1,10 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useMemo, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Card, Chip, ErrorText, KeyValue, Loading, Screen, SectionTitle, Select, fonts, useToneColors } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { amrApi, formatPercent, susceptibilityTone } from "@/lib/amr";
+import { amrApi, caseKeys, formatPercent, susceptibilityTone } from "@/lib/amr";
+
+const FIRST_ROWS = 10;
+const ROW_STEP = 10;
 
 type GramFilter = "all" | "positive" | "negative" | "anaerobe" | "atypical";
 
@@ -21,7 +24,7 @@ function Cell({ percent }: { percent: number | undefined }) {
 
 export default function AntibiogramScreen() {
   const c = useColors();
-  const reference = useQuery({ queryKey: ["amr", "reference"], queryFn: amrApi.reference, staleTime: Infinity });
+  const reference = useQuery({ queryKey: caseKeys.reference, queryFn: amrApi.reference, staleTime: Infinity });
   const [regionId, setRegionId] = useState<string | undefined>(undefined);
   const [gram, setGram] = useState<GramFilter>("all");
   const effectiveRegion = regionId ?? reference.data?.regions[0]?.id;
@@ -30,6 +33,8 @@ export default function AntibiogramScreen() {
     queryFn: () => amrApi.antibiogram(effectiveRegion!),
     enabled: Boolean(effectiveRegion),
     staleTime: Infinity,
+    // Keep the previous region's table on screen while the next one loads.
+    placeholderData: keepPreviousData,
   });
 
   const data = antibiogram.data;
@@ -46,9 +51,26 @@ export default function AntibiogramScreen() {
     return data.agents.filter((a) => used.has(a.id));
   }, [data, rows]);
 
+  // The full grid is close to a thousand cells. The first rows paint at once
+  // and the rest fill in over the next frames, so opening the tab or changing
+  // region never blocks on the whole table.
+  const tableKey = `${data?.region.id ?? ""}:${gram}`;
+  const [shown, setShown] = useState({ key: tableKey, count: FIRST_ROWS });
+  const visibleCount = shown.key === tableKey ? shown.count : FIRST_ROWS;
+  useEffect(() => {
+    if (visibleCount >= rows.length) return;
+    const timer = setTimeout(() => setShown({ key: tableKey, count: visibleCount + ROW_STEP }), 16);
+    return () => clearTimeout(timer);
+  }, [tableKey, visibleCount, rows.length]);
+  const visibleRows = rows.length > visibleCount ? rows.slice(0, visibleCount) : rows;
+
   return (
     <Screen title="Antibiogram" subtitle="Percent of isolates susceptible, by region" testID="screen-antibiogram">
-      <ErrorText error={reference.error || antibiogram.error} />
+      <ErrorText
+        error={reference.error || antibiogram.error}
+        onRetry={() => (reference.isError ? reference.refetch() : antibiogram.refetch())}
+        retrying={reference.isFetching || antibiogram.isFetching}
+      />
       {reference.isLoading ? (
         <Loading label="Loading regions" />
       ) : reference.data ? (
@@ -62,7 +84,7 @@ export default function AntibiogramScreen() {
 
       {data ? (
         <Card>
-          <View style={styles.regionHead}>
+          <View style={[styles.regionHead, antibiogram.isPlaceholderData && { opacity: 0.5 }]}>
             <Text style={[styles.regionName, { color: c.foreground }]}>{data.region.name}</Text>
             <Chip label={data.facilityData ? "Facility data" : "Regional estimate"} tone={data.facilityData ? "good" : "muted"} small />
           </View>
@@ -111,7 +133,7 @@ export default function AntibiogramScreen() {
                     </View>
                   ))}
                 </View>
-                {rows.map((o) => (
+                {visibleRows.map((o) => (
                   <View key={o.id} style={styles.tableRow}>
                     <View style={[styles.organismCell, { borderColor: c.border, backgroundColor: c.card }]}>
                       <Text style={[styles.organismText, { color: c.foreground }]} numberOfLines={2}>

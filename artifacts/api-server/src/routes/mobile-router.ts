@@ -622,6 +622,32 @@ function sniffImageType(buf: Buffer): string | null {
   return null;
 }
 
+// Earlier turns of the same conversation, so follow-up questions keep their
+// context. Bounded so a long chat cannot grow the prompt without limit.
+const MAX_HISTORY_TURNS = 10;
+const MAX_HISTORY_CHARS = 6000;
+
+function normaliseHistory(input: unknown): { role: "user" | "assistant"; content: string }[] {
+  if (!Array.isArray(input)) return [];
+  const turns: { role: "user" | "assistant"; content: string }[] = [];
+  for (const raw of input.slice(-MAX_HISTORY_TURNS)) {
+    const role = (raw as any)?.role;
+    const text = (raw as any)?.text;
+    if ((role !== "user" && role !== "assistant") || typeof text !== "string") continue;
+    const content = text.trim().slice(0, MAX_HISTORY_CHARS);
+    if (!content) continue;
+    const last = turns[turns.length - 1];
+    // The API needs alternating roles; fold repeats into the previous turn.
+    if (last && last.role === role) last.content += `\n\n${content}`;
+    else turns.push({ role, content });
+  }
+  // The conversation must open with the user and end on the assistant, since
+  // the new question is appended as the next user turn.
+  while (turns.length && turns[0].role !== "user") turns.shift();
+  while (turns.length && turns[turns.length - 1].role !== "assistant") turns.pop();
+  return turns;
+}
+
 mobile.post("/ari/chat", requireMobileAuth, async (req: any, res) => {
   const { query, mode = "ari", capability, images } = req.body;
   const hasImages = Array.isArray(images) && images.length > 0;
@@ -662,7 +688,8 @@ mobile.post("/ari/chat", requireMobileAuth, async (req: any, res) => {
 
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
-    res.write(`data: <ari_section title="Service Unavailable">Ari AI requires an Anthropic API key. Please configure ANTHROPIC_API_KEY in the environment settings to use Ari.</ari_section>\n\n`);
+    // Plain text: the mobile apps render JSON-line blocks, not XML tags.
+    res.write(`data: Ari is not configured on this server yet. An administrator needs to add the Anthropic API key before Ari can answer.\n\n`);
     res.write(`event: done\ndata: {}\n\n`);
     res.end();
     return;
@@ -685,13 +712,17 @@ mobile.post("/ari/chat", requireMobileAuth, async (req: any, res) => {
       text: JSON.stringify(capability ? { mode, capability, query } : { mode, query }),
     };
     const userContent = [...imageBlocks, payloadBlock];
+    // Earlier user turns go back in the same envelope the prompt describes.
+    const priorTurns = normaliseHistory(req.body?.history).map((turn) =>
+      turn.role === "user" ? { role: turn.role, content: JSON.stringify({ mode, query: turn.content }) } : turn,
+    );
 
     const stream = await anthropic.beta.messages.create(
       {
         model: agentConfig.model,
         max_tokens: 4096,
         system: systemPrompt,
-        messages: [{ role: "user", content: userContent as any }],
+        messages: [...priorTurns, { role: "user", content: userContent as any }],
         stream: true,
         ...(mode !== "er" ? { mcp_servers: agentConfig.mcpServers } : {}),
       } as MessageCreateParamsStreaming,

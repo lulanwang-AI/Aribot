@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Screen, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { streamAriChat } from "@/lib/api";
+import { streamAriChat, type AriTurn } from "@/lib/api";
 
 interface Message {
   id: string;
@@ -68,30 +68,72 @@ export default function AriScreen() {
   const [draft, setDraft] = useState(typeof prompt === "string" ? prompt : "");
   const [busy, setBusy] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
+  // Follow the answer only while the reader is at the bottom of the thread.
+  const pinned = useRef(true);
 
+  // Leaving the screen cancels the request instead of streaming into nothing.
   useEffect(() => {
-    scrollRef.current?.scrollToEnd({ animated: true });
-  }, [messages]);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  function stop() {
+    abortRef.current?.abort();
+  }
 
   async function send() {
     const query = draft.trim();
     if (!query || busy) return;
     setDraft("");
     setBusy(true);
+    pinned.current = true;
     const ariId = `${Date.now()}-ari`;
+    // Earlier completed turns go with the question so follow-ups have context.
+    const history: AriTurn[] = messages
+      .filter((m) => m.text.trim() && !m.streaming && !m.error)
+      .slice(-10)
+      .map((m) => ({ role: m.role === "user" ? "user" : "assistant", text: m.text }));
     setMessages((prev) => [...prev, { id: `${Date.now()}-user`, role: "user", text: query }, { id: ariId, role: "ari", text: "", streaming: true }]);
-    const update = (fn: (m: Message) => Message) => setMessages((prev) => prev.map((m) => (m.id === ariId ? fn(m) : m)));
-    try {
-      await streamAriChat(query, {
-        onDelta: (delta) => update((m) => ({ ...m, text: m.text + delta })),
-        onDone: () => update((m) => ({ ...m, streaming: false })),
-        onError: (message) => update((m) => ({ ...m, streaming: false, error: message })),
-      });
-    } catch (err) {
-      update((m) => ({ ...m, streaming: false, error: err instanceof Error ? err.message : "Ari is unavailable." }));
-    } finally {
-      setBusy(false);
-    }
+    const update = (fn: (m: Message) => Message) => {
+      if (mounted.current) setMessages((prev) => prev.map((m) => (m.id === ariId ? fn(m) : m)));
+    };
+
+    // Tokens arrive far faster than the screen needs to repaint: collect them
+    // and write to state at most every 50 ms.
+    let pending = "";
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const flush = () => {
+      timer = null;
+      if (!pending) return;
+      const chunk = pending;
+      pending = "";
+      update((m) => ({ ...m, text: m.text + chunk }));
+    };
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const result = await streamAriChat(query, {
+      history,
+      signal: controller.signal,
+      onDelta: (delta) => {
+        pending += delta;
+        if (!timer) timer = setTimeout(flush, 50);
+      },
+    });
+    if (timer) clearTimeout(timer);
+    flush();
+    if (abortRef.current === controller) abortRef.current = null;
+
+    if (result.status === "done") update((m) => ({ ...m, streaming: false }));
+    else if (result.status === "aborted") update((m) => ({ ...m, streaming: false, error: "Stopped before Ari finished. This answer is incomplete." }));
+    else if (result.status === "interrupted") update((m) => ({ ...m, streaming: false, error: "The connection dropped before Ari finished. This answer is incomplete; ask again." }));
+    else update((m) => ({ ...m, streaming: false, error: result.message }));
+    if (mounted.current) setBusy(false);
   }
 
   return (
@@ -113,14 +155,33 @@ export default function AriScreen() {
               style={[styles.input, { backgroundColor: c.input, color: c.foreground, borderColor: c.border }]}
               testID="input-ari"
             />
-            <Pressable onPress={send} disabled={busy || !draft.trim()} style={[styles.send, { backgroundColor: c.primary, opacity: busy || !draft.trim() ? 0.5 : 1 }]} accessibilityRole="button" testID="button-ari-send">
-              <Feather name="send" size={18} color={c.primaryForeground} />
-            </Pressable>
+            {busy ? (
+              <Pressable onPress={stop} style={[styles.send, { backgroundColor: c.destructive }]} accessibilityRole="button" accessibilityLabel="Stop the answer" testID="button-ari-stop">
+                <Feather name="square" size={16} color={c.destructiveForeground} />
+              </Pressable>
+            ) : (
+              <Pressable onPress={send} disabled={!draft.trim()} style={[styles.send, { backgroundColor: c.primary, opacity: !draft.trim() ? 0.5 : 1 }]} accessibilityRole="button" accessibilityLabel="Send" testID="button-ari-send">
+                <Feather name="send" size={18} color={c.primaryForeground} />
+              </Pressable>
+            )}
           </View>
         </KeyboardAvoidingView>
       }
     >
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.thread}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={100}
+        onScroll={(e) => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          pinned.current = contentSize.height - layoutMeasurement.height - contentOffset.y < 80;
+        }}
+        onContentSizeChange={() => {
+          // One un-animated jump per layout change, not an animation per token.
+          if (pinned.current) scrollRef.current?.scrollToEnd({ animated: false });
+        }}
+      >
         {messages.length === 0 ? (
           <View style={[styles.hint, { backgroundColor: c.card, borderColor: c.cardBorder }]}>
             <Text style={[styles.hintTitle, { color: c.foreground }]}>Ari knows the stewardship knowledge base</Text>
@@ -147,7 +208,11 @@ export default function AriScreen() {
             ) : m.streaming ? (
               <Text style={[styles.ariBody, { color: c.mutedForeground }]}>Ari is thinking…</Text>
             ) : null}
-            {m.error ? <Text style={[styles.error, { color: c.bad }]}>{m.error}</Text> : null}
+            {m.error ? (
+              <Text style={[styles.error, { color: c.bad }]} testID="text-ari-error">
+                {m.error}
+              </Text>
+            ) : null}
           </View>
         ))}
       </ScrollView>

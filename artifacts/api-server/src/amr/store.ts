@@ -707,9 +707,21 @@ export function newCase(input: NewCaseInput): StewardshipCase {
 }
 
 /** Records the regimen the clinician started. Returns undefined for an unknown regimen. */
+/** Raised when a second start arrives for a case that is already on therapy. */
+export class TherapyAlreadyStartedError extends Error {
+  constructor() {
+    super("Therapy has already been started for this case.");
+    this.name = "TherapyAlreadyStartedError";
+  }
+}
+
 export function applyStartTherapy(record: StewardshipCase, regimenId: string, actor: string): StewardshipCase | undefined {
   const regimen = record.empiric?.regimens.find((r) => r.id === regimenId);
   if (!regimen) return undefined;
+  // The first dose starts the 48 hour review clock. A second start (a double
+  // tap, or two clinicians on the same case) must not reset it or swap the
+  // regimen on record.
+  if (record.therapyStartedAt) throw new TherapyAlreadyStartedError();
 
   const now = new Date().toISOString();
   record.selectedRegimenId = regimenId;

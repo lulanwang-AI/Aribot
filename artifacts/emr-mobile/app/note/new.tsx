@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { View } from "react-native";
 
-import { Body, Button, Card, Chip, ErrorText, Field, Input, Loading, Row, Screen, SectionTitle, Select } from "@/components/ui";
+import { Body, Button, Card, Chip, ErrorText, Field, Input, Loading, Row, Screen, SectionTitle, Select, confirmAction, goBack } from "@/components/ui";
 import { authorName, useAuth } from "@/lib/auth";
 import { emrApi, formatDateTime, titleCase, usePatients, type SoapDraft } from "@/lib/emr";
 
@@ -25,27 +25,66 @@ export default function NewNoteScreen() {
   const [title, setTitle] = useState("");
   const [draft, setDraft] = useState<SoapDraft | null>(null);
   const [ai, setAi] = useState(false);
+  /** The patient the current draft was structured for. Saving requires a match. */
+  const [draftPatientId, setDraftPatientId] = useState<string | undefined>(undefined);
 
   const structure = useMutation({
-    mutationFn: () => emrApi.structureNarrative(narrative.trim(), patientId),
-    onSuccess: (result) => {
+    mutationFn: (forPatient: string) => emrApi.structureNarrative(narrative.trim(), forPatient).then((result) => ({ result, forPatient })),
+    onSuccess: ({ result, forPatient }) => {
+      // The patient changed while Ari was working: this draft belongs to the
+      // previous chart, so it is dropped rather than shown.
+      if (forPatient !== patientIdRef.current) return;
+      setDraftPatientId(forPatient);
       setDraft(result.draft);
       setAi(result.ai);
       if (!title) setTitle("Progress note");
     },
   });
 
+  const patientIdRef = React.useRef(patientId);
+  patientIdRef.current = patientId;
+
+  const dirty = Boolean(narrative.trim() || draft);
+
+  /** Drops everything written so far, so nothing carries over to another patient. */
+  function clearDraft() {
+    setNarrative("");
+    setTitle("");
+    setDraft(null);
+    setAi(false);
+    setDraftPatientId(undefined);
+    structure.reset();
+    save.reset();
+  }
+
+  function changePatient() {
+    const go = () => {
+      clearDraft();
+      setPatientId(undefined);
+      setEncounterId(undefined);
+    };
+    if (dirty) confirmAction("Change patient?", `The narrative and draft written for ${patient?.name ?? "this patient"} will be discarded. A note is never moved to another chart.`, "Discard and change", go);
+    else go();
+  }
+
+  function leave() {
+    if (dirty && !save.isSuccess) confirmAction("Discard this note?", "The narrative and draft have not been saved.", "Discard", goBack);
+    else goBack();
+  }
+
   const save = useMutation({
-    mutationFn: () =>
-      emrApi.createNote({
-        patientId: patientId!,
+    mutationFn: () => {
+      if (!patientId || !draft || draftPatientId !== patientId) throw new Error("This draft was written for a different patient. Structure the narrative again.");
+      return emrApi.createNote({
+        patientId,
         encounterId: encounterId ?? null,
         noteType: "soap",
         title: title.trim() || "Progress note",
         author: authorName(user),
         aiAssisted: ai,
-        ...draft!,
-      }),
+        ...draft,
+      });
+    },
     onSuccess: (note) => {
       queryClient.invalidateQueries({ queryKey: ["patient", patientId, "notes"] });
       if (encounterId) queryClient.invalidateQueries({ queryKey: ["encounter", encounterId, "notes"] });
@@ -56,22 +95,23 @@ export default function NewNoteScreen() {
   const patient = patientId ? patients.byId.get(patientId) : undefined;
 
   return (
-    <Screen back title="New note" subtitle={patient ? patient.name : "Pick a patient, then dictate"} testID="screen-new-note">
-      <ErrorText error={patients.error || structure.error || save.error} />
+    <Screen back onBack={leave} title="New note" subtitle={patient ? patient.name : "Pick a patient, then dictate"} testID="screen-new-note">
+      <ErrorText error={patients.error || structure.error || save.error} onRetry={patients.error ? () => patients.refetch() : undefined} />
       {!patientId ? (
         <>
           <SectionTitle>Patient</SectionTitle>
           {patients.isLoading ? <Loading /> : null}
-          <Select options={(patients.data ?? []).map((p) => ({ value: p.id, label: p.name }))} value={patientId} onChange={setPatientId} testID="select-patient" />
+          <Select options={(patients.data ?? []).map((p) => ({ value: p.id, label: p.name }))} value={patientId} onChange={(v) => { clearDraft(); setEncounterId(undefined); setPatientId(v); }} testID="select-patient" />
         </>
       ) : (
         <>
           <Row>
-            <Chip label={`MRN ${patient?.patientId ?? ""}`} />
-            <Button label="Change patient" variant="ghost" small onPress={() => { setPatientId(undefined); setEncounterId(undefined); }} />
+            <Chip label={patient ? `${patient.name} · MRN ${patient.patientId}` : "Loading patient"} testID="chip-note-patient" />
+            <Button label="Change patient" variant="ghost" small onPress={changePatient} disabled={structure.isPending || save.isPending} testID="button-change-patient" />
           </Row>
           <SectionTitle>Encounter (optional)</SectionTitle>
           {encounters.isLoading ? <Loading /> : null}
+          <ErrorText error={encounters.error} onRetry={() => encounters.refetch()} testID="text-encounters-error" />
           <Select
             options={[{ value: "none", label: "No encounter" }, ...(encounters.data ?? []).map((e) => ({ value: e.id, label: `${titleCase(e.encounterType)} · ${formatDateTime(e.encounterDate)}` }))]}
             value={encounterId ?? "none"}
@@ -90,7 +130,7 @@ export default function NewNoteScreen() {
               style={{ minHeight: 140 }}
               testID="input-narrative"
             />
-            <Button label="Structure with Ari" icon="cpu" onPress={() => structure.mutate()} loading={structure.isPending} disabled={!narrative.trim()} testID="button-structure" />
+            <Button label="Structure with Ari" icon="cpu" onPress={() => patientId && structure.mutate(patientId)} loading={structure.isPending} disabled={!narrative.trim()} testID="button-structure" />
           </Card>
 
           {draft ? (
@@ -110,7 +150,7 @@ export default function NewNoteScreen() {
                 <View style={{ flex: 1 }}>
                   <Button label="Save draft note" icon="save" onPress={() => save.mutate()} loading={save.isPending} testID="button-save-note" />
                 </View>
-                <Button label="Discard" variant="ghost" onPress={() => setDraft(null)} />
+                <Button label="Discard" variant="ghost" onPress={() => confirmAction("Discard this draft?", "The structured note will be removed. Your narrative stays.", "Discard", () => { setDraft(null); setDraftPatientId(undefined); })} testID="button-discard-draft" />
               </Row>
             </Card>
           ) : null}

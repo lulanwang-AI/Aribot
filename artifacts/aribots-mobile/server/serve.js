@@ -11,12 +11,16 @@
  *   index.html so deep links such as /web/login load
  * Everything else falls through to static file serving from ./static-build/.
  *
- * Zero external dependencies — uses only Node.js built-ins (http, fs, path).
+ * Text responses (bundles, manifests, HTML, fonts) are sent brotli- or
+ * gzip-compressed when the client accepts it; the compressed bytes are cached.
+ *
+ * Zero external dependencies — uses only Node.js built-ins (http, fs, path, zlib).
  */
 
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 const STATIC_ROOT = path.resolve(__dirname, "..", "static-build");
 const WEB_ROOT = path.join(STATIC_ROOT, "web");
@@ -42,6 +46,64 @@ const MIME_TYPES = {
   ".map": "application/json",
   ".wasm": "application/wasm",
 };
+
+const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".json", ".css", ".svg", ".map", ".ttf", ".otf", ".wasm"]);
+const MIN_COMPRESS_BYTES = 1024;
+const COMPRESS_CACHE_LIMIT = 96 * 1024 * 1024;
+const compressCache = new Map();
+let compressCacheBytes = 0;
+
+function pickEncoding(req) {
+  const accepted = String(req.headers["accept-encoding"] || "").toLowerCase();
+  if (/\bbr\b/.test(accepted)) return "br";
+  if (/\bgzip\b/.test(accepted)) return "gzip";
+  return null;
+}
+
+function compress(body, encoding) {
+  if (encoding === "br") {
+    return zlib.brotliCompressSync(body, {
+      params: {
+        // Quality 5 is close to gzip -9 in time and well ahead of it in size.
+        [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
+        [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length,
+      },
+    });
+  }
+  return zlib.gzipSync(body, { level: 6 });
+}
+
+/**
+ * Ends the response with `body`, compressed when the client accepts it and
+ * the type is worth compressing. `cacheKey` identifies the body (a file path
+ * plus anything that changes its content) so the work is done once.
+ */
+function sendBody(req, res, status, headers, body, ext, cacheKey) {
+  const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  const encoding = COMPRESSIBLE.has(ext) && buffer.length >= MIN_COMPRESS_BYTES ? pickEncoding(req) : null;
+  const out = { ...headers };
+  if (COMPRESSIBLE.has(ext)) out.vary = "Accept-Encoding";
+  if (!encoding) {
+    res.writeHead(status, { ...out, "content-length": buffer.length });
+    res.end(req.method === "HEAD" ? undefined : buffer);
+    return;
+  }
+  const key = cacheKey ? `${encoding}|${cacheKey}` : null;
+  let compressed = key ? compressCache.get(key) : undefined;
+  if (!compressed) {
+    compressed = compress(buffer, encoding);
+    if (key) {
+      if (compressCacheBytes + compressed.length > COMPRESS_CACHE_LIMIT) {
+        compressCache.clear();
+        compressCacheBytes = 0;
+      }
+      compressCache.set(key, compressed);
+      compressCacheBytes += compressed.length;
+    }
+  }
+  res.writeHead(status, { ...out, "content-encoding": encoding, "content-length": compressed.length });
+  res.end(req.method === "HEAD" ? undefined : compressed);
+}
 
 function getAppName() {
   try {
@@ -119,13 +181,20 @@ function serveManifest(platform, req, res) {
   } catch {
     // Leave the manifest exactly as built if it cannot be parsed.
   }
-  res.writeHead(200, {
-    "content-type": "application/json",
-    "cache-control": "private, max-age=0",
-    "expo-protocol-version": "1",
-    "expo-sfv-version": "0",
-  });
-  res.end(rewriteOrigins(manifest, req));
+  sendBody(
+    req,
+    res,
+    200,
+    {
+      "content-type": "application/json",
+      "cache-control": "private, max-age=0",
+      "expo-protocol-version": "1",
+      "expo-sfv-version": "0",
+    },
+    rewriteOrigins(manifest, req),
+    ".json",
+    null,
+  );
 }
 
 const BUNDLE_PATH = /\/_expo\/static\/js\/(ios|android)\/bundle\.js$/;
@@ -141,13 +210,19 @@ function serveBundle(filePath, req, res) {
     if (bundleCache.size >= 8) bundleCache.clear();
     bundleCache.set(cacheKey, body);
   }
-  res.writeHead(200, {
-    "content-type": MIME_TYPES[".js"],
-    "content-length": body.length,
-    // The build timestamp is in the path, so this URL's content never changes.
-    "cache-control": "public, max-age=31536000, immutable",
-  });
-  res.end(body);
+  sendBody(
+    req,
+    res,
+    200,
+    {
+      "content-type": MIME_TYPES[".js"],
+      // The build timestamp is in the path, so this URL's content never changes.
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+    body,
+    ".js",
+    cacheKey,
+  );
 }
 
 function serveLandingPage(req, res, landingPageTemplate, appName) {
@@ -167,16 +242,27 @@ function serveLandingPage(req, res, landingPageTemplate, appName) {
     .replace(/WEB_BUILD_DISPLAY_PLACEHOLDER/g, hasWebBuild ? "flex" : "none")
     .replace(/APP_NAME_PLACEHOLDER/g, appName);
 
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(html);
+  sendBody(req, res, 200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }, html, ".html", null);
 }
 
-function sendFile(filePath, res, extraHeaders = {}) {
+function sendFile(filePath, req, res, extraHeaders = {}) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || "application/octet-stream";
-  const content = fs.readFileSync(filePath);
-  res.writeHead(200, { "content-type": contentType, ...extraHeaders });
-  res.end(content);
+  // A cached compressed copy spares re-reading the file as well.
+  const encoding = COMPRESSIBLE.has(ext) ? pickEncoding(req) : null;
+  const cached = encoding ? compressCache.get(`${encoding}|${filePath}`) : undefined;
+  if (cached) {
+    res.writeHead(200, {
+      "content-type": contentType,
+      ...extraHeaders,
+      vary: "Accept-Encoding",
+      "content-encoding": encoding,
+      "content-length": cached.length,
+    });
+    res.end(req.method === "HEAD" ? undefined : cached);
+    return;
+  }
+  sendBody(req, res, 200, { "content-type": contentType, ...extraHeaders }, fs.readFileSync(filePath), ext, filePath);
 }
 
 function resolveWithin(root, urlPath) {
@@ -210,11 +296,13 @@ function serveStaticFile(urlPath, req, res) {
     return serveBundle(filePath, req, res);
   }
 
-  sendFile(filePath, res);
+  // Everything else under static-build/ sits below a per-build timestamp
+  // directory, so its URL never serves different content.
+  sendFile(filePath, req, res, { "cache-control": "public, max-age=31536000, immutable" });
 }
 
 /** The exported web app: hashed assets are immutable, the HTML shell is not. */
-function serveWebApp(urlPath, res) {
+function serveWebApp(urlPath, req, res) {
   const indexPath = path.join(WEB_ROOT, "index.html");
   if (!fs.existsSync(indexPath)) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
@@ -231,12 +319,12 @@ function serveWebApp(urlPath, res) {
 
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const immutable = urlPath.startsWith("/_expo/") || urlPath.startsWith("/assets/");
-    sendFile(filePath, res, immutable ? { "cache-control": "public, max-age=31536000, immutable" } : {});
+    sendFile(filePath, req, res, immutable ? { "cache-control": "public, max-age=31536000, immutable" } : {});
     return;
   }
 
   // Client-side route (or a missing file): hand the router its shell.
-  sendFile(indexPath, res, { "cache-control": "no-cache" });
+  sendFile(indexPath, req, res, { "cache-control": "no-cache" });
 }
 
 /**
@@ -332,7 +420,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname.startsWith("/web/")) {
-    return serveWebApp(pathname.slice("/web".length), res);
+    return serveWebApp(pathname.slice("/web".length), req, res);
   }
 
   serveStaticFile(pathname, req, res);

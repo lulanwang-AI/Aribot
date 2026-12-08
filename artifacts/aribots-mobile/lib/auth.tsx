@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiGet, apiPost, setToken, clearToken, getToken } from "./api";
+import { apiGet, apiPost, setToken, clearToken, getToken, isAuthError, setUnauthorizedHandler } from "./api";
 import { clearAllAriHistory } from "./ariHistory";
 
 interface User {
@@ -27,6 +27,9 @@ interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /** Set when a saved session exists but the server could not be reached at startup. */
+  offline: boolean;
+  retry: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -35,6 +38,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
+  offline: false,
+  retry: async () => {},
   signIn: async () => {},
   signOut: async () => {},
   refreshUser: async () => {},
@@ -45,25 +50,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    checkAuth();
-  }, []);
+  const [offline, setOffline] = useState(false);
 
-  async function checkAuth() {
+  const signOut = useCallback(async () => {
+    await clearToken();
+    // Clinical conversations must not survive sign-out on a shared device
+    await clearAllAriHistory().catch(() => {});
+    setUser(null);
+    setOffline(false);
+    // Drop all cached queries so the next user never sees stale data
+    queryClient.clear();
+  }, [queryClient]);
+
+  const checkAuth = useCallback(async () => {
+    setLoading(true);
     try {
       const token = await getToken();
-      if (!token) {
-        setLoading(false);
-        return;
-      }
+      if (!token) return;
       const me = await apiGet<User>("/api/mobile/auth/me");
       setUser(me);
-    } catch {
-      await clearToken();
+      setOffline(false);
+    } catch (err) {
+      // Only a rejection from the server invalidates the session. A network
+      // failure keeps the token so the user is not signed out by a bad signal.
+      if (isAuthError(err)) await clearToken();
+      else setOffline(true);
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  // Any authenticated request that comes back 401 ends the session.
+  useEffect(() => {
+    setUnauthorizedHandler(() => { signOut(); });
+    return () => setUnauthorizedHandler(null);
+  }, [signOut]);
 
   async function signIn(email: string, password: string) {
     const res = await apiPost<{ token: string; user: User }>("/api/mobile/auth/login", { email, password });
@@ -75,15 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       setUser(res.user);
     }
-  }
-
-  async function signOut() {
-    await clearToken();
-    // Clinical conversations must not survive sign-out on a shared device
-    await clearAllAriHistory().catch(() => {});
-    setUser(null);
-    // Drop all cached queries so the next user never sees stale data
-    queryClient.clear();
+    setOffline(false);
   }
 
   async function refreshUser() {
@@ -94,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signOut, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, offline, retry: checkAuth, signIn, signOut, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

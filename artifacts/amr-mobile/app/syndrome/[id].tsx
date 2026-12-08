@@ -5,13 +5,13 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Body, Bullets, Card, Chip, ErrorText, KeyValue, Loading, Row, Screen, SectionTitle, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { SETTING_LABELS, SEVERITY_LABELS, amrApi, formatDuration } from "@/lib/amr";
+import { SETTING_LABELS, SEVERITY_LABELS, amrApi, caseKeys, formatDuration } from "@/lib/amr";
 
 export default function SyndromeScreen() {
   const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const syndrome = useQuery({ queryKey: ["amr", "syndrome", id], queryFn: () => amrApi.syndrome(id!), enabled: Boolean(id), staleTime: Infinity });
-  const reference = useQuery({ queryKey: ["amr", "reference"], queryFn: amrApi.reference, staleTime: Infinity });
+  const reference = useQuery({ queryKey: caseKeys.reference, queryFn: amrApi.reference, staleTime: Infinity });
   const s = syndrome.data;
 
   const organismName = useMemo(() => {
@@ -33,7 +33,7 @@ export default function SyndromeScreen() {
 
   return (
     <Screen back title={s?.name ?? "Syndrome"} subtitle={s ? `${s.category} · ${s.guideline}` : undefined} testID="screen-syndrome">
-      <ErrorText error={syndrome.error} />
+      <ErrorText error={syndrome.error || reference.error} onRetry={() => { syndrome.refetch(); if (reference.isError) reference.refetch(); }} retrying={syndrome.isFetching || reference.isFetching} />
       {syndrome.isLoading ? <Loading /> : null}
       {s ? (
         <>

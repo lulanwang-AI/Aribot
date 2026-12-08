@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
 import { router } from "expo-router";
@@ -32,7 +32,7 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     title: "Clinical",
     items: [
-      { icon: "clipboard", label: "Clinical Workflow", description: "Pre-charting → SOAP Notes", route: "/clinical", color: "#3B82F6" },
+      { icon: "clipboard", label: "Clinical Workflow", description: "Pre-charting, consult and SOAP draft", route: "/clinical", color: "#3B82F6" },
       { icon: "monitor", label: "Telemedicine", description: "Queue & consultations", route: "/telemed", color: "#10B981" },
     ],
   },
@@ -67,6 +67,7 @@ export default function MoreScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={[styles.content, { paddingTop: isWeb ? 67 : insets.top + 12, paddingBottom: isWeb ? 34 + 84 : insets.bottom + 84 }]}
       showsVerticalScrollIndicator={false}
+      testID="screen-more"
     >
       <Text style={[styles.screenTitle, { color: colors.foreground }]}>More</Text>
 
@@ -74,6 +75,7 @@ export default function MoreScreen() {
         style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         onPress={() => router.push("/account")}
         activeOpacity={0.8}
+        testID="card-profile"
       >
         <LinearGradient colors={["#2a7bff", "#12b5c9"]} style={styles.avatarWrap}>
           <Text style={styles.avatarInitials}>
@@ -107,6 +109,7 @@ export default function MoreScreen() {
                 style={[styles.menuItem, i < section.items.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
                 onPress={() => { if (item.route) router.push(item.route as any); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
                 activeOpacity={0.8}
+                testID={`menu-${(item.route || item.label).replace(/[^a-z]+/gi, "-").replace(/^-|-$/g, "").toLowerCase()}`}
               >
                 <View style={[styles.menuIcon, { backgroundColor: (item.color || colors.primary) + "18" }]}>
                   <Feather name={item.icon as any} size={19} color={item.color || colors.primary} />
@@ -131,6 +134,7 @@ export default function MoreScreen() {
         style={[styles.signOutBtn, { borderColor: colors.destructive + "40" }]}
         onPress={handleSignOut}
         activeOpacity={0.8}
+        testID="button-sign-out"
       >
         <Feather name="log-out" size={18} color={colors.destructive} />
         <Text style={[styles.signOutText, { color: colors.destructive }]}>Sign Out</Text>

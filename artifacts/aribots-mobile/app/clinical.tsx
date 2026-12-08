@@ -4,7 +4,7 @@ import {
   TextInput, Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 import * as Haptics from "expo-haptics";
@@ -16,24 +16,36 @@ const WORKFLOW_STEPS = [
   { id: "summary", label: "Visit Summary", icon: "check-circle", desc: "Patient-ready summary" },
 ];
 
+const EMPTY_FORM = {
+  chiefComplaint: "",
+  hpi: "",
+  pmh: "",
+  medications: "",
+  allergies: "",
+  exam: "",
+  assessment: "",
+  plan: "",
+};
+
 export default function ClinicalScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === "web";
   const [activeStep, setActiveStep] = useState(0);
-  const [formData, setFormData] = useState({
-    chiefComplaint: "",
-    hpi: "",
-    pmh: "",
-    medications: "",
-    allergies: "",
-    exam: "",
-    assessment: "",
-    plan: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   function updateField(key: string, value: string) {
     setFormData(d => ({ ...d, [key]: value }));
+  }
+
+  // Nothing is stored server-side for this workflow, so finishing clears the
+  // draft from the device and returns to the previous screen.
+  function finishVisit() {
+    setFormData(EMPTY_FORM);
+    setActiveStep(0);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/more");
   }
 
   function inputStyle(colors: any) {
@@ -41,9 +53,9 @@ export default function ClinicalScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]} testID="screen-clinical">
       <View style={[styles.header, { paddingTop: isWeb ? 67 : insets.top + 4, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back" testID="button-back">
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Clinical Workflow</Text>
@@ -55,6 +67,7 @@ export default function ClinicalScreen() {
           <TouchableOpacity
             key={step.id}
             style={styles.stepItem}
+            testID={`button-step-${step.id}`}
             onPress={() => { setActiveStep(i); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
           >
             <View style={[styles.stepCircle, {
@@ -73,6 +86,8 @@ export default function ClinicalScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: isWeb ? 34 : insets.bottom + 20 }]}
         showsVerticalScrollIndicator={false}
       >
@@ -94,6 +109,7 @@ export default function ClinicalScreen() {
                   style={[inputStyle(colors), field.multiline && styles.textarea]}
                   placeholder={field.placeholder}
                   placeholderTextColor={colors.mutedForeground}
+                  testID={`input-${field.key}`}
                   value={(formData as any)[field.key]}
                   onChangeText={v => updateField(field.key, v)}
                   multiline={field.multiline}
@@ -116,6 +132,7 @@ export default function ClinicalScreen() {
             <TouchableOpacity
               style={[styles.ariLaunchBtn, { backgroundColor: colors.primary }]}
               onPress={() => router.push("/(tabs)/ari")}
+              testID="button-open-ari"
             >
               <Feather name="cpu" size={16} color="#fff" />
               <Text style={styles.ariLaunchText}>Open Ari Chat</Text>
@@ -136,6 +153,7 @@ export default function ClinicalScreen() {
                   style={[inputStyle(colors), styles.textarea]}
                   placeholder={field.placeholder}
                   placeholderTextColor={colors.mutedForeground}
+                  testID={`input-${field.key}`}
                   value={(formData as any)[field.key]}
                   onChangeText={v => updateField(field.key, v)}
                   multiline
@@ -160,9 +178,17 @@ export default function ClinicalScreen() {
               <Text style={[styles.summaryLabel, { color: colors.primary }]}>Plan</Text>
               <Text style={[styles.summaryValue, { color: colors.foreground }]}>{formData.plan || "Not entered"}</Text>
             </View>
-            <TouchableOpacity style={[styles.completeBtn, { backgroundColor: "#10B981" }]}>
+            <Text style={[styles.stepDesc, { color: colors.mutedForeground, marginTop: 0 }]}>
+              This draft stays on this device and is not saved to a patient record.
+            </Text>
+            <TouchableOpacity
+              style={[styles.completeBtn, { backgroundColor: "#10B981" }]}
+              onPress={finishVisit}
+              accessibilityRole="button"
+              testID="button-complete-visit"
+            >
               <Feather name="check-circle" size={18} color="#fff" />
-              <Text style={styles.completeBtnText}>Complete Visit</Text>
+              <Text style={styles.completeBtnText}>Finish and clear draft</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -171,6 +197,7 @@ export default function ClinicalScreen() {
           <TouchableOpacity
             style={[styles.nextBtn, { backgroundColor: colors.primary }]}
             onPress={() => { setActiveStep(s => s + 1); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+            testID="button-continue"
           >
             <Text style={styles.nextBtnText}>Continue</Text>
             <Feather name="arrow-right" size={16} color="#fff" />

@@ -1,16 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   ActivityIndicator, RefreshControl, Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 import { apiGet, apiPost } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import * as Haptics from "expo-haptics";
+import { ErrorState, InlineError, RefreshButton } from "@/components/QueryState";
 
 export default function TrainingScreen() {
   const colors = useColors();
@@ -18,31 +19,41 @@ export default function TrainingScreen() {
   const isWeb = Platform.OS === "web";
   const { user } = useAuth();
 
-  const { data: modules, isLoading, refetch } = useQuery({
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { data: modules, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ["training"],
     queryFn: () => apiGet<any[]>("/api/mobile/training"),
     staleTime: 60000,
   });
 
   async function handleComplete(moduleId: string) {
+    if (pendingId) return;
+    setPendingId(moduleId);
+    setActionError(null);
     try {
       await apiPost(`/api/mobile/training/${moduleId}/complete`, {});
-      refetch();
+      await refetch();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch (e: any) {
+      setActionError(e?.message || "Couldn't record this module. Please try again.");
+    } finally {
+      setPendingId(null);
+    }
   }
 
   const totalCME = (modules || []).filter(m => m.completedBy?.includes(user?.id)).reduce((s: number, m: any) => s + m.cmeCredits, 0);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]} testID="screen-training">
       <View style={[styles.header, { paddingTop: isWeb ? 67 : insets.top + 4, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back" testID="button-back">
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Training</Text>
-        <View style={{ width: 38 }} />
+        <RefreshButton onPress={() => refetch()} refreshing={isRefetching} testID="button-refresh-training" />
       </View>
+      <InlineError message={actionError} onDismiss={() => setActionError(null)} testID="text-training-error" />
 
       <View style={[styles.statsBar, { backgroundColor: colors.primary + "12", borderBottomColor: colors.border }]}>
         <View style={styles.statItem}>
@@ -69,7 +80,7 @@ export default function TrainingScreen() {
         renderItem={({ item }) => {
           const completed = item.completedBy?.includes(user?.id);
           return (
-            <View style={[styles.moduleCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.moduleCard, { backgroundColor: colors.card, borderColor: colors.border }]} testID={`card-module-${item.id}`}>
               <View style={styles.moduleHeader}>
                 <View style={[styles.categoryBadge, { backgroundColor: colors.accent }]}>
                   <Text style={[styles.categoryText, { color: colors.accentForeground }]}>{item.category}</Text>
@@ -90,11 +101,13 @@ export default function TrainingScreen() {
                 )}
               </View>
               <TouchableOpacity
-                style={[styles.startBtn, completed ? { backgroundColor: colors.muted } : { backgroundColor: colors.primary }]}
+                style={[styles.startBtn, completed ? { backgroundColor: colors.muted } : { backgroundColor: colors.primary }, pendingId === item.id && { opacity: 0.6 }]}
                 onPress={() => handleComplete(item.id)}
+                disabled={completed || !!pendingId}
+                testID={`button-module-${item.id}`}
               >
                 <Text style={[styles.startBtnText, { color: completed ? colors.mutedForeground : "#fff" }]}>
-                  {completed ? "Completed" : "Start Module"}
+                  {completed ? "Completed" : pendingId === item.id ? "Saving..." : "Mark as completed"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -102,9 +115,10 @@ export default function TrainingScreen() {
         }}
         contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 : insets.bottom + 20 }]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
-        scrollEnabled={!!modules?.length}
-        ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+        ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : error ? (
+          <ErrorState error={error} onRetry={() => refetch()} testID="error-training" />
+        ) : (
           <View style={styles.emptyState}>
             <Feather name="book-open" size={40} color={colors.mutedForeground} />
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No modules available</Text>

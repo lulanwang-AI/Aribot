@@ -21,7 +21,7 @@ export default function AgentScreen() {
 
   return (
     <Screen back title={a?.name ?? "Agent"} subtitle={a ? `${a.drugClass} · ${a.routes.join(", ")}` : undefined} testID="screen-agent">
-      <ErrorText error={agent.error} />
+      <ErrorText error={agent.error} onRetry={() => agent.refetch()} retrying={agent.isFetching} />
       {agent.isLoading ? <Loading /> : null}
       {a ? (
         <>

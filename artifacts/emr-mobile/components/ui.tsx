@@ -1,6 +1,8 @@
 import React, { type ReactNode } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  FlatList,
   Platform,
   Pressable,
   RefreshControl,
@@ -14,7 +16,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -46,37 +48,82 @@ export function useToneColors(tone: Tone) {
   }
 }
 
-export function Screen({
+/**
+ * Asks before a destructive or lossy action. Uses the browser dialog on web
+ * (Alert has no buttons there) and a native alert elsewhere.
+ */
+export function confirmAction(title: string, message: string, confirmLabel: string, onConfirm: () => void) {
+  if (Platform.OS === "web") {
+    const ok = typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(`${title}\n\n${message}`) : true;
+    if (ok) onConfirm();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: "Cancel", style: "cancel" },
+    { text: confirmLabel, style: "destructive", onPress: onConfirm },
+  ]);
+}
+
+export interface ScreenList<T> {
+  data: T[];
+  keyExtractor: (item: T) => string;
+  renderItem: (item: T) => React.ReactElement;
+  /** Rendered below the header content when `data` is empty. */
+  empty?: ReactNode;
+}
+
+export function Screen<T = never>({
   title,
   subtitle,
   children,
   right,
   back = false,
+  onBack,
   scroll = true,
   onRefresh,
   refreshing = false,
   footer,
+  list,
   testID,
 }: {
   title?: string;
   subtitle?: string;
-  children: ReactNode;
+  children?: ReactNode;
   right?: ReactNode;
   back?: boolean;
+  /** Replaces the default back navigation, e.g. to confirm unsaved edits. */
+  onBack?: () => void;
   scroll?: boolean;
   onRefresh?: () => void;
   refreshing?: boolean;
   footer?: ReactNode;
+  /** Virtualised rows; `children` render above them as the list header. */
+  list?: ScreenList<T>;
   testID?: string;
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  // Pull-to-refresh does nothing in a browser, so web gets a visible button.
+  const webRefresh =
+    isWeb && onRefresh ? (
+      <Pressable
+        onPress={onRefresh}
+        disabled={refreshing}
+        style={({ pressed }) => [styles.backBtn, { marginLeft: 0, backgroundColor: pressed ? c.muted : "transparent" }]}
+        accessibilityRole="button"
+        accessibilityLabel="Refresh"
+        testID="button-refresh"
+      >
+        {refreshing ? <ActivityIndicator size="small" color={c.primary} /> : <Feather name="refresh-cw" size={18} color={c.foreground} />}
+      </Pressable>
+    ) : null;
+  const refreshControl = onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined;
   const header =
-    title || back || right ? (
+    title || back || right || webRefresh ? (
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         {back ? (
           <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            onPress={() => (onBack ? onBack() : goBack())}
             style={({ pressed }) => [styles.backBtn, { backgroundColor: pressed ? c.muted : "transparent" }]}
             accessibilityRole="button"
             accessibilityLabel="Back"
@@ -98,6 +145,7 @@ export function Screen({
           ) : null}
         </View>
         {right}
+        {webRefresh}
       </View>
     ) : (
       <View style={{ height: insets.top }} />
@@ -106,14 +154,31 @@ export function Screen({
   return (
     <View style={{ flex: 1, backgroundColor: c.background }} testID={testID}>
       {header}
-      {scroll ? (
+      {list ? (
+        <FlatList
+          style={{ flex: 1 }}
+          data={list.data}
+          keyExtractor={list.keyExtractor}
+          renderItem={({ item }) => list.renderItem(item)}
+          ListHeaderComponent={<View style={styles.listHeader}>{children}</View>}
+          ListEmptyComponent={list.empty ? <>{list.empty}</> : null}
+          ItemSeparatorComponent={ListGap}
+          contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 110 }]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+          refreshControl={refreshControl}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={12}
+          windowSize={9}
+        />
+      ) : scroll ? (
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
           keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined
-          }
+          automaticallyAdjustKeyboardInsets
+          refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
         >
           {children}
@@ -124,6 +189,16 @@ export function Screen({
       {footer}
     </View>
   );
+}
+
+function ListGap() {
+  return <View style={{ height: 12 }} />;
+}
+
+/** Default back navigation: pop, or go to the tabs when there is no history (deep link, reload). */
+export function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
 }
 
 export function Card({
@@ -401,16 +476,52 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-export function ErrorText({ error }: { error: unknown }) {
+export function ErrorText({ error, onRetry, testID = "text-error" }: { error: unknown; onRetry?: () => void; testID?: string }) {
   const c = useColors();
   if (!error) return null;
   const message = error instanceof Error ? error.message : String(error);
   return (
-    <View style={[styles.errorBox, { backgroundColor: c.badSoft, borderColor: c.bad + "66" }]} testID="text-error">
+    <View style={[styles.errorBox, { backgroundColor: c.badSoft, borderColor: c.bad + "66" }]} testID={testID}>
       <Feather name="alert-circle" size={16} color={c.bad} />
       <Text style={[styles.errorText, { color: c.bad }]}>{message}</Text>
+      {onRetry ? (
+        <Pressable onPress={onRetry} accessibilityRole="button" testID={`${testID}-retry`} hitSlop={8}>
+          <Text style={[styles.errorText, { color: c.bad, flex: 0, textDecorationLine: "underline" }]}>Retry</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
+}
+
+/**
+ * The three non-data states of a chart section. An "empty" claim (no
+ * allergies, no medications) is a clinical statement, so it renders only when
+ * the request succeeded and returned nothing: never while loading, never on
+ * error.
+ */
+export function SectionState({
+  query,
+  isEmpty,
+  emptyText,
+  emptyIcon,
+  what,
+  testID,
+}: {
+  query: { isPending: boolean; isError: boolean; isSuccess: boolean; error: unknown; refetch: () => unknown };
+  isEmpty: boolean;
+  emptyText: string;
+  emptyIcon?: keyof typeof Feather.glyphMap;
+  /** Names the section in the error, e.g. "allergies". */
+  what: string;
+  testID?: string;
+}) {
+  if (query.isPending) return <Loading />;
+  if (query.isError) {
+    const detail = query.error instanceof Error ? query.error.message : "Request failed";
+    return <ErrorText error={new Error(`Could not load ${what}. ${detail}`)} onRetry={() => query.refetch()} testID={testID ? `${testID}-error` : "text-section-error"} />;
+  }
+  if (query.isSuccess && isEmpty) return <Empty text={emptyText} icon={emptyIcon} />;
+  return null;
 }
 
 export function Row({ children, style, gap = 8 }: { children: ReactNode; style?: StyleProp<ViewStyle>; gap?: number }) {
@@ -461,6 +572,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontFamily: fonts.bold, letterSpacing: -0.4 },
   subtitle: { fontSize: 14, marginTop: 2, fontFamily: fonts.regular },
   content: { padding: 16, gap: 12 },
+  listContent: { padding: 16 },
+  listHeader: { gap: 12, paddingBottom: 12 },
   card: { borderWidth: 1, padding: 14, gap: 8 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, marginBottom: 2 },
   sectionTitle: { fontSize: 12, fontFamily: fonts.semibold, letterSpacing: 1, textTransform: "uppercase" },

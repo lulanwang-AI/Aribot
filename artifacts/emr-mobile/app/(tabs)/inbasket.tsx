@@ -1,12 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Chip, Empty, ErrorText, Loading, Row, Screen, Select, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { emrApi, formatDateTime, priorityTone, titleCase, usePatients } from "@/lib/emr";
-import { Pressable } from "react-native";
+import { emrApi, formatDateTime, priorityTone, titleCase, usePatients, useRefetchOnFocus, type InBasketMessage } from "@/lib/emr";
 
 type Category = "all" | "staff" | "results" | "patient";
 type Status = "open" | "done";
@@ -15,29 +14,77 @@ export default function InBasketScreen() {
   const c = useColors();
   const [category, setCategory] = useState<Category>("all");
   const [status, setStatus] = useState<Status>("open");
-  const messages = useQuery({ queryKey: ["inbasket", "list"], queryFn: () => emrApi.inbasket() });
+  // The server filters by folder and status, so only the visible folder is
+  // downloaded; the previous folder stays on screen while the next one loads.
+  const filter = { status, ...(category === "all" ? {} : { category }) };
+  const messages = useQuery({
+    queryKey: ["inbasket", "list", filter],
+    queryFn: () => emrApi.inbasket(filter),
+    placeholderData: keepPreviousData,
+  });
   const unread = useQuery({ queryKey: ["inbasket", "unread"], queryFn: emrApi.unreadCounts });
   const patients = usePatients();
 
-  const visible = useMemo(
-    () => (messages.data ?? []).filter((m) => m.status === status).filter((m) => category === "all" || m.category === category),
-    [messages.data, category, status],
-  );
+  function refresh() {
+    void messages.refetch();
+    void unread.refetch();
+  }
+  useRefetchOnFocus(refresh);
+
+  // Defensive: the list is filtered again locally so an optimistic status
+  // change (mark done) leaves the open folder at once.
+  const visible = (messages.data ?? []).filter((m) => m.status === status && (category === "all" || m.category === category));
 
   const label = (cat: Category, text: string) => {
     const n = cat === "all" ? unread.data?.total : unread.data?.byCategory[cat];
     return n ? `${text} (${n})` : text;
   };
 
+  const renderMessage = (m: InBasketMessage) => (
+    <Pressable
+      onPress={() => router.push(`/inbasket/${m.id}`)}
+      style={({ pressed }) => [styles.row, { backgroundColor: c.card, borderColor: c.cardBorder, borderRadius: c.radius, opacity: pressed ? 0.85 : 1 }]}
+      testID={`row-message-${m.id}`}
+    >
+      <View style={[styles.dot, { backgroundColor: m.read ? "transparent" : c.primary }]} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Text style={[styles.from, { color: c.foreground, fontFamily: m.read ? fonts.medium : fonts.bold }]} numberOfLines={1}>
+            {m.fromName}
+          </Text>
+          <Text style={[styles.when, { color: c.mutedForeground }]}>{formatDateTime(m.createdAt)}</Text>
+        </Row>
+        <Text style={[styles.subject, { color: c.foreground, fontFamily: m.read ? fonts.regular : fonts.semibold }]} numberOfLines={1}>
+          {m.subject}
+        </Text>
+        <Text style={[styles.preview, { color: c.mutedForeground }]} numberOfLines={2}>
+          {m.body}
+        </Text>
+        <Row>
+          <Chip label={titleCase(m.category)} small />
+          {m.priority !== "routine" ? <Chip label={titleCase(m.priority)} tone={priorityTone(m.priority)} small /> : null}
+          {m.patientId ? <Chip label={patients.byId.get(m.patientId)?.name ?? "Patient"} tone="primary" small /> : null}
+        </Row>
+      </View>
+    </Pressable>
+  );
+
   return (
     <Screen
       title="In-basket"
       subtitle={unread.data ? `${unread.data.total} unread` : undefined}
-      onRefresh={() => {
-        messages.refetch();
-        unread.refetch();
-      }}
+      onRefresh={refresh}
       refreshing={messages.isRefetching}
+      list={{
+        data: messages.isSuccess ? visible : [],
+        keyExtractor: (m) => m.id,
+        renderItem: renderMessage,
+        empty: messages.isPending ? (
+          <Loading label="Loading messages" />
+        ) : messages.isSuccess ? (
+          <Empty text={status === "open" ? "Nothing waiting in this folder." : "No completed messages here."} icon="inbox" />
+        ) : null,
+      }}
       testID="screen-inbasket"
     >
       <Select
@@ -60,42 +107,7 @@ export default function InBasketScreen() {
         onChange={setStatus}
         testID="select-status"
       />
-      <ErrorText error={messages.error} />
-      {messages.isLoading ? (
-        <Loading label="Loading messages" />
-      ) : visible.length === 0 ? (
-        <Empty text={status === "open" ? "Nothing waiting in this folder." : "No completed messages here."} icon="inbox" />
-      ) : (
-        visible.map((m) => (
-          <Pressable
-            key={m.id}
-            onPress={() => router.push(`/inbasket/${m.id}`)}
-            style={({ pressed }) => [styles.row, { backgroundColor: c.card, borderColor: c.cardBorder, borderRadius: c.radius, opacity: pressed ? 0.85 : 1 }]}
-            testID={`row-message-${m.id}`}
-          >
-            <View style={[styles.dot, { backgroundColor: m.read ? "transparent" : c.primary }]} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Row style={{ justifyContent: "space-between" }}>
-                <Text style={[styles.from, { color: c.foreground, fontFamily: m.read ? fonts.medium : fonts.bold }]} numberOfLines={1}>
-                  {m.fromName}
-                </Text>
-                <Text style={[styles.when, { color: c.mutedForeground }]}>{formatDateTime(m.createdAt)}</Text>
-              </Row>
-              <Text style={[styles.subject, { color: c.foreground, fontFamily: m.read ? fonts.regular : fonts.semibold }]} numberOfLines={1}>
-                {m.subject}
-              </Text>
-              <Text style={[styles.preview, { color: c.mutedForeground }]} numberOfLines={2}>
-                {m.body}
-              </Text>
-              <Row>
-                <Chip label={titleCase(m.category)} small />
-                {m.priority !== "routine" ? <Chip label={titleCase(m.priority)} tone={priorityTone(m.priority)} small /> : null}
-                {m.patientId ? <Chip label={patients.byId.get(m.patientId)?.name ?? "Patient"} tone="primary" small /> : null}
-              </Row>
-            </View>
-          </Pressable>
-        ))
-      )}
+      <ErrorText error={messages.error} onRetry={() => messages.refetch()} />
     </Screen>
   );
 }

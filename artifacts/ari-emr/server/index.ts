@@ -12,6 +12,7 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { compressJson } from "./middlewares/compressJson";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use((req, _res, next) => {
 });
 
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+app.use(compressJson());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(

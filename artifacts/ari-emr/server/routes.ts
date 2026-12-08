@@ -256,6 +256,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try { res.json(await emrStorage.getEncounters()); }
     catch { res.status(500).json({ message: "Failed to fetch encounters" }); }
   });
+  app.get("/api/encounters/:id", async (req, res) => {
+    try {
+      const encounter = await emrStorage.getEncounter(req.params.id);
+      if (!encounter) return res.status(404).json({ message: "Encounter not found" });
+      res.json(encounter);
+    } catch { res.status(500).json({ message: "Failed to fetch encounter" }); }
+  });
   app.get("/api/patients/:id/encounters", async (req, res) => {
     try { res.json(await emrStorage.getEncountersByPatient(req.params.id)); }
     catch { res.status(500).json({ message: "Failed to fetch encounters" }); }

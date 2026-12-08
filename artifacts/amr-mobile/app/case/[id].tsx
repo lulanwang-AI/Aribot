@@ -16,19 +16,24 @@ import {
   TIER_LABELS,
   TIER_TONE,
   amrApi,
+  caseKeys,
   formatDate,
   formatDateTime,
   formatDuration,
   formatPercent,
   formatReviewClock,
   regimenSummary,
+  toCaseSummary,
   type ClinicalResponse,
   type CultureResult,
   type RegimenRecommendation,
+  type StewardshipCaseSummary,
   type StewardshipCaseView,
   type SusceptibilityCategory,
 } from "@/lib/amr";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useRefetchOnFocus } from "@/lib/query";
 
 const EVENT_ICON: Record<string, string> = {
   intake_completed: "Intake",
@@ -43,16 +48,34 @@ const EVENT_ICON: Record<string, string> = {
   note: "Note",
 };
 
+const YES_NO: { value: "yes" | "no"; label: string }[] = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
+
+type ResponseFlag = "afebrile24h" | "hemodynamicallyStable" | "tolueratingOral" | "sourceControlDone" | "improving";
+
+const RESPONSE_ITEMS: { key: ResponseFlag; id: string; label: string }[] = [
+  { key: "afebrile24h", id: "afebrile", label: "Afebrile for 24 hours" },
+  { key: "hemodynamicallyStable", id: "stable", label: "Haemodynamically stable" },
+  { key: "tolueratingOral", id: "oral", label: "Tolerating oral intake" },
+  { key: "sourceControlDone", id: "source-control", label: "Source control achieved" },
+  { key: "improving", id: "improving", label: "Improving overall" },
+];
+
 function RegimenCard({
   regimen,
   record,
   onStart,
   starting,
+  locked,
 }: {
   regimen: RegimenRecommendation;
   record: StewardshipCaseView;
   onStart: (regimenId: string) => void;
   starting: boolean;
+  /** Another regimen is being started: no second start may be sent. */
+  locked: boolean;
 }) {
   const c = useColors();
   const started = record.selectedRegimenId === regimen.id;
@@ -99,7 +122,7 @@ function RegimenCard({
           label={blocked ? "Contraindicated by allergy" : "Start this regimen"}
           onPress={() => onStart(regimen.id)}
           loading={starting}
-          disabled={blocked}
+          disabled={blocked || locked}
           variant={regimen.preferred ? "primary" : "outline"}
           testID={`button-start-${regimen.id}`}
         />
@@ -115,17 +138,40 @@ export default function CaseScreen() {
   const queryClient = useQueryClient();
   const actor = user?.name ? `${user.name} (mobile)` : MOBILE_ACTOR;
 
-  const query = useQuery({ queryKey: ["amr", "case", id], queryFn: () => amrApi.case(id!), enabled: Boolean(id) });
-  const reference = useQuery({ queryKey: ["amr", "reference"], queryFn: amrApi.reference, staleTime: Infinity });
+  const query = useQuery({ queryKey: caseKeys.detail(id), queryFn: () => amrApi.case(id!), enabled: Boolean(id) });
+  const reference = useQuery({ queryKey: caseKeys.reference, queryFn: amrApi.reference, staleTime: Infinity });
+  useRefetchOnFocus(query.refetch);
   const k = query.data;
+  // The worklist row is already in the cache: it names the case in the header
+  // while the full record loads. It never stands in for the clinical content.
+  const summary = queryClient.getQueryData<StewardshipCaseSummary[]>(caseKeys.summary)?.find((row) => row.id === id);
+  const head = k ?? summary;
 
-  function applyUpdate(updated: StewardshipCaseView) {
-    queryClient.setQueryData(["amr", "case", id], updated);
-    queryClient.invalidateQueries({ queryKey: ["amr", "cases"] });
-    queryClient.invalidateQueries({ queryKey: ["amr", "metrics"] });
+  /** Writes the updated record into the cache and keeps the worklist row in step. */
+  function storeUpdate(updated: StewardshipCaseView) {
+    queryClient.setQueryData(caseKeys.detail(id), updated);
+    queryClient.setQueryData<StewardshipCaseSummary[]>(caseKeys.summary, (rows) => rows?.map((row) => (row.id === updated.id ? toCaseSummary(updated) : row)));
   }
 
-  const start = useMutation({ mutationFn: (regimenId: string) => amrApi.startTherapy(id!, regimenId, actor), onSuccess: applyUpdate });
+  function applyUpdate(updated: StewardshipCaseView) {
+    storeUpdate(updated);
+    queryClient.invalidateQueries({ queryKey: caseKeys.lists });
+    queryClient.invalidateQueries({ queryKey: caseKeys.metrics });
+  }
+
+  const start = useMutation({
+    mutationFn: (regimenId: string) => amrApi.startTherapy(id!, regimenId, actor),
+    onSuccess: applyUpdate,
+    onError: (error) => {
+      // 409: therapy was already started (another device, or a repeated tap).
+      // Reload so the screen shows the regimen that is actually running.
+      if (error instanceof ApiError && error.status === 409) query.refetch();
+    },
+  });
+  function startRegimen(regimenId: string) {
+    if (start.isPending) return;
+    start.mutate(regimenId);
+  }
 
   // 48 to 72 hour review form
   const [cultureStatus, setCultureStatus] = useState<CultureResult["status"]>("pending");
@@ -135,15 +181,9 @@ export default function CaseScreen() {
   const [contaminant, setContaminant] = useState(false);
   const [rapid, setRapid] = useState("");
   const [cultureNotes, setCultureNotes] = useState("");
-  const [response, setResponse] = useState<ClinicalResponse>({
-    afebrile24h: true,
-    hemodynamicallyStable: true,
-    wbcTrend: "falling",
-    tolueratingOral: true,
-    sourceControlDone: true,
-    improving: true,
-    notes: "",
-  });
+  // Nothing is pre-answered: a favourable default would let an unexamined
+  // patient be recorded as improving and steer the engine to narrow or stop.
+  const [response, setResponse] = useState<Partial<ClinicalResponse>>({ notes: "" });
 
   const currentAgents = useMemo(() => {
     if (!k?.empiric) return [];
@@ -151,8 +191,27 @@ export default function CaseScreen() {
     return selected?.agents ?? [];
   }, [k]);
 
+  const reviewMissing: string[] = [];
+  if (cultureStatus === "growth") {
+    if (!organismId) reviewMissing.push("the organism isolated");
+    const untested = currentAgents.filter((a) => !susceptibilities[a.agentId]);
+    if (untested.length) reviewMissing.push(`susceptibility for ${untested.map((a) => a.name).join(", ")}`);
+  }
+  for (const item of RESPONSE_ITEMS) if (typeof response[item.key] !== "boolean") reviewMissing.push(item.label.toLowerCase());
+  if (!response.wbcTrend) reviewMissing.push("white cell trend");
+
   const review = useMutation({
     mutationFn: () => {
+      if (reviewMissing.length) throw new Error(`Answer every item before running the review: ${reviewMissing.join("; ")}.`);
+      const answered: ClinicalResponse = {
+        afebrile24h: response.afebrile24h!,
+        hemodynamicallyStable: response.hemodynamicallyStable!,
+        wbcTrend: response.wbcTrend!,
+        tolueratingOral: response.tolueratingOral!,
+        sourceControlDone: response.sourceControlDone!,
+        improving: response.improving!,
+        notes: response.notes ?? "",
+      };
       const cultures: CultureResult = {
         status: cultureStatus,
         isolates:
@@ -162,7 +221,7 @@ export default function CaseScreen() {
                   organismId,
                   specimen: specimen || "Unspecified",
                   collectedOn: new Date().toISOString().slice(0, 10),
-                  susceptibilities: Object.fromEntries(currentAgents.map((a) => [a.agentId, susceptibilities[a.agentId] ?? "S"])),
+                  susceptibilities: Object.fromEntries(currentAgents.map((a) => [a.agentId, susceptibilities[a.agentId]!])),
                   probableContaminant: contaminant || undefined,
                 },
               ]
@@ -177,21 +236,33 @@ export default function CaseScreen() {
           }),
         notes: cultureNotes,
       };
-      return amrApi.submitReview(id!, { cultures, response, actor });
+      return amrApi.submitReview(id!, { cultures, response: answered, actor });
     },
     onSuccess: applyUpdate,
   });
 
-  const [outcome, setOutcome] = useState<"accepted" | "modified" | "overridden">("accepted");
+  const [outcome, setOutcome] = useState<"accepted" | "modified" | "overridden" | undefined>(undefined);
   const [decisionNote, setDecisionNote] = useState("");
-  const decision = useMutation({ mutationFn: () => amrApi.recordDecision(id!, { outcome, by: actor, note: decisionNote }), onSuccess: applyUpdate });
+  // Departing from the recommendation has to say why; an empty override is
+  // useless to the stewardship audit.
+  const decisionNoteRequired = outcome === "modified" || outcome === "overridden";
+  const decisionProblem = !outcome ? "Choose what the clinician decided." : decisionNoteRequired && !decisionNote.trim() ? "A note is required when the recommendation is modified or overridden." : undefined;
+  const decision = useMutation({
+    mutationFn: () => {
+      if (!outcome || decisionProblem) throw new Error(decisionProblem ?? "Choose what the clinician decided.");
+      return amrApi.recordDecision(id!, { outcome, by: actor, note: decisionNote.trim() });
+    },
+    onSuccess: applyUpdate,
+  });
 
   const [note, setNote] = useState("");
   const addNote = useMutation({
     mutationFn: () => amrApi.addNote(id!, note.trim(), actor),
     onSuccess: (updated) => {
       setNote("");
-      applyUpdate(updated);
+      // A note changes nothing the worklist or the metrics count, so only this
+      // case's cache entries are touched.
+      storeUpdate(updated);
     },
   });
 
@@ -213,13 +284,13 @@ export default function CaseScreen() {
   return (
     <Screen
       back
-      title={k ? k.patientLabel : "Case"}
-      subtitle={k ? `MRN ${k.mrn} · ${k.ward} · ${k.assignedTo}` : undefined}
+      title={head ? head.patientLabel : "Case"}
+      subtitle={head ? `MRN ${head.mrn} · ${head.ward} · ${head.assignedTo}` : undefined}
       onRefresh={() => query.refetch()}
       refreshing={query.isRefetching}
       testID="screen-case"
     >
-      <ErrorText error={query.error} />
+      <ErrorText error={query.error} onRetry={() => query.refetch()} retrying={query.isFetching} />
       {query.isLoading ? <Loading label="Loading the case" /> : null}
       {k ? (
         <>
@@ -278,7 +349,7 @@ export default function CaseScreen() {
                 <Body muted>Guideline: {k.empiric.syndrome.guideline}</Body>
               </Card>
               {k.empiric.regimens.map((r) => (
-                <RegimenCard key={r.id} regimen={r} record={k} onStart={(regimenId) => start.mutate(regimenId)} starting={start.isPending && start.variables === r.id} />
+                <RegimenCard key={r.id} regimen={r} record={k} onStart={startRegimen} starting={start.isPending && start.variables === r.id} locked={start.isPending} />
               ))}
               <ErrorText error={start.error} />
               {empiricDecision ? (
@@ -341,11 +412,11 @@ export default function CaseScreen() {
                       testID="select-decision"
                     />
                   </Field>
-                  <Field label="Note">
+                  <Field label={decisionNoteRequired ? "Note (required)" : "Note"} error={outcome && decisionProblem ? decisionProblem : undefined} testID="field-decision-note">
                     <Input value={decisionNote} onChangeText={setDecisionNote} placeholder="Why, in one line" testID="input-decision-note" />
                   </Field>
                   <ErrorText error={decision.error} />
-                  <Button label="Save decision" onPress={() => decision.mutate()} loading={decision.isPending} testID="button-save-decision" />
+                  <Button label="Save decision" onPress={() => decision.mutate()} loading={decision.isPending} disabled={Boolean(decisionProblem)} testID="button-save-decision" />
                 </>
               )}
             </Card>
@@ -370,6 +441,7 @@ export default function CaseScreen() {
               </Field>
               {cultureStatus === "growth" ? (
                 <>
+                  <ErrorText error={reference.error} onRetry={() => reference.refetch()} retrying={reference.isFetching} />
                   <Field label="Organism isolated">
                     <Select options={bacterialOrganisms.map((o) => ({ value: o.id, label: o.shortName }))} value={organismId} onChange={setOrganismId} testID="select-organism" />
                   </Field>
@@ -387,7 +459,7 @@ export default function CaseScreen() {
                               { value: "I", label: "I" },
                               { value: "R", label: "R" },
                             ]}
-                            value={susceptibilities[a.agentId] ?? "S"}
+                            value={susceptibilities[a.agentId]}
                             onChange={(v) => setSusceptibilities((prev) => ({ ...prev, [a.agentId]: v }))}
                             testID={`select-sir-${a.agentId}`}
                           />
@@ -405,12 +477,16 @@ export default function CaseScreen() {
                 <Input value={cultureNotes} onChangeText={setCultureNotes} placeholder="Anything the lab flagged" testID="input-culture-notes" />
               </Field>
               <Text style={[styles.subhead, { color: c.mutedForeground }]}>Clinical response</Text>
-              <Toggle label="Afebrile for 24 hours" value={response.afebrile24h} onChange={(v) => setResponse({ ...response, afebrile24h: v })} testID="toggle-afebrile" />
-              <Toggle label="Haemodynamically stable" value={response.hemodynamicallyStable} onChange={(v) => setResponse({ ...response, hemodynamicallyStable: v })} />
-              <Toggle label="Tolerating oral intake" value={response.tolueratingOral} onChange={(v) => setResponse({ ...response, tolueratingOral: v })} />
-              <Toggle label="Source control achieved" value={response.sourceControlDone} onChange={(v) => setResponse({ ...response, sourceControlDone: v })} />
-              <Toggle label="Improving overall" value={response.improving} onChange={(v) => setResponse({ ...response, improving: v })} testID="toggle-improving" />
-              <View style={{ height: 10 }} />
+              {RESPONSE_ITEMS.map((item) => (
+                <Field key={item.key} label={item.label}>
+                  <Select
+                    options={YES_NO}
+                    value={typeof response[item.key] === "boolean" ? (response[item.key] ? "yes" : "no") : undefined}
+                    onChange={(v) => setResponse((prev) => ({ ...prev, [item.key]: v === "yes" }))}
+                    testID={`select-${item.id}`}
+                  />
+                </Field>
+              ))}
               <Field label="White cell trend">
                 <Select
                   options={[
@@ -419,15 +495,20 @@ export default function CaseScreen() {
                     { value: "rising", label: "Rising" },
                   ]}
                   value={response.wbcTrend}
-                  onChange={(v) => setResponse({ ...response, wbcTrend: v })}
+                  onChange={(v) => setResponse((prev) => ({ ...prev, wbcTrend: v }))}
                   testID="select-wbc"
                 />
               </Field>
               <Field label="Review notes">
-                <Input value={response.notes} onChangeText={(v) => setResponse({ ...response, notes: v })} placeholder="Optional" testID="input-review-notes" />
+                <Input value={response.notes ?? ""} onChangeText={(v) => setResponse((prev) => ({ ...prev, notes: v }))} placeholder="Optional" testID="input-review-notes" />
               </Field>
               <ErrorText error={review.error} />
-              <Button label="Run the review" onPress={() => review.mutate()} loading={review.isPending} disabled={cultureStatus === "growth" && !organismId} testID="button-run-review" />
+              {reviewMissing.length ? (
+                <Body muted testID="text-review-missing">
+                  Still to answer: {reviewMissing.join("; ")}.
+                </Body>
+              ) : null}
+              <Button label="Run the review" onPress={() => review.mutate()} loading={review.isPending} disabled={reviewMissing.length > 0} testID="button-run-review" />
             </Card>
           )}
 

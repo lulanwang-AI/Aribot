@@ -28,7 +28,7 @@ export default function MoreScreen() {
           </View>
           <Chip label={ari.data?.available ? "Ari online" : ari.isLoading ? "Checking Ari" : "Ari offline"} tone={ari.data?.available ? "good" : "muted"} small />
         </View>
-        <Button label="Sign out" variant="outline" icon="log-out" onPress={() => signOut()} testID="button-sign-out" />
+        <Button label="Sign out" variant="outline" icon="log-out" onPress={() => void signOut()} testID="button-sign-out" />
       </Card>
 
       <SectionTitle>Appearance</SectionTitle>
@@ -48,7 +48,7 @@ export default function MoreScreen() {
         <KeyValue k="Workspace" v="Ari EMR" />
         <KeyValue k="Clinical AI" v={ari.data?.available ? "Ari available" : "Deterministic fallbacks"} />
         <KeyValue k="Server" v={getOrigin().replace(/^https?:\/\//, "") || "same origin"} />
-        <Button label="Open the web EMR" variant="ghost" icon="external-link" small onPress={() => Linking.openURL(`${getOrigin()}${EMR_BASE_PATH}/`)} />
+        <Button label="Open the web EMR" variant="ghost" icon="external-link" small onPress={() => Linking.openURL(`${getOrigin()}${EMR_BASE_PATH}/`).catch(() => {})} testID="button-open-web-emr" />
       </Card>
       <Text style={[styles.disclaimer, { color: c.mutedForeground }]}>
         Every chart view and note written from this app is recorded in the EMR's audit log, exactly as from the desktop. Ari drafts are suggestions for a clinician to review and sign.

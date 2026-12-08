@@ -161,6 +161,24 @@ Each app is built by `scripts/build.js` into `static-build/` and served by
 - `/<app>/status` reports whether the iOS/Android manifests and the web build
   exist in the running deployment, and which sibling paths it forwards.
 
+Responses are compressed. `serve.js` sends brotli or gzip for bundles, the
+manifest and the landing page (cached in memory per build) and marks hashed
+files immutable. The API server and the EMR server compress `res.json` bodies
+through `middlewares/compressJson.ts` (Node zlib, no dependency); event streams
+and audio are left alone.
+
+Conventions the three apps share:
+
+- The stored token is cleared only on a 401 or 403. A network failure at
+  startup keeps the session. Any 401 on an authenticated request signs out.
+- Every detail route sits inside `Stack.Protected` in `app/_layout.tsx`.
+- Icons are imported per family (`@expo/vector-icons/Feather`) and fonts per
+  weight (`@expo-google-fonts/inter/400Regular`), so only those files ship.
+- Ari chat (`POST /api/mobile/ari/chat`) takes optional
+  `history: [{ role, text }]`. Only `event: done` marks an answer complete.
+- `GET /api/amr/cases?view=summary` is the worklist payload. The full record
+  comes from `GET /api/amr/cases/:id`.
+
 Dev ports: ARIbots 19512, AMR 19513, EMR 19514 (`.replit` maps them to external
 ports 3001 to 3003).
 
