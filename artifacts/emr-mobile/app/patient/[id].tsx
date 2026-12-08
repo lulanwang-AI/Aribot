@@ -1,55 +1,77 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { Body, Button, Card, Chip, Empty, ErrorText, KeyValue, ListRow, Loading, Row, Screen, SectionTitle, Select, fonts } from "@/components/ui";
+import { Body, Button, Card, Chip, ErrorText, KeyValue, ListRow, Loading, Row, Screen, SectionState, SectionTitle, Select, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { emrApi, encounterTone, formatDate, formatDateTime, patientLine, severityTone, titleCase, vitalSummary } from "@/lib/emr";
+import { emrApi, encounterTone, formatDate, formatDateTime, patientLine, severityTone, titleCase, useRefetchOnFocus, vitalSummary, type Patient } from "@/lib/emr";
 
 type Tab = "summary" | "encounters" | "notes";
 
 export default function PatientScreen() {
   const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("summary");
-  const patient = useQuery({ queryKey: ["patient", id], queryFn: () => emrApi.patient(id!), enabled: Boolean(id) });
-  const problems = useQuery({ queryKey: ["patient", id, "problems"], queryFn: () => emrApi.problems(id!), enabled: Boolean(id) });
-  const medications = useQuery({ queryKey: ["patient", id, "medications"], queryFn: () => emrApi.medications(id!), enabled: Boolean(id) });
-  const allergies = useQuery({ queryKey: ["patient", id, "allergies"], queryFn: () => emrApi.allergies(id!), enabled: Boolean(id) });
-  const vitals = useQuery({ queryKey: ["patient", id, "vitals"], queryFn: () => emrApi.vitals(id!), enabled: Boolean(id) });
-  const encounters = useQuery({ queryKey: ["patient", id, "encounters"], queryFn: () => emrApi.patientEncounters(id!), enabled: Boolean(id) });
-  const notes = useQuery({ queryKey: ["patient", id, "notes"], queryFn: () => emrApi.patientNotes(id!), enabled: Boolean(id) });
+  const enabled = Boolean(id);
+  const patient = useQuery({
+    queryKey: ["patient", id],
+    queryFn: () => emrApi.patient(id!),
+    enabled,
+    // The panel list already holds the full demographic record: paint the
+    // header from it at once and refresh in the background.
+    placeholderData: () => queryClient.getQueryData<Patient[]>(["patients"])?.find((x) => x.id === id),
+  });
+  const problems = useQuery({ queryKey: ["patient", id, "problems"], queryFn: () => emrApi.problems(id!), enabled });
+  const medications = useQuery({ queryKey: ["patient", id, "medications"], queryFn: () => emrApi.medications(id!), enabled });
+  const allergies = useQuery({ queryKey: ["patient", id, "allergies"], queryFn: () => emrApi.allergies(id!), enabled });
+  const vitals = useQuery({ queryKey: ["patient", id, "vitals"], queryFn: () => emrApi.vitals(id!), enabled });
+  // Encounters and notes are only needed for their counts and tabs; they load
+  // in parallel with the clinical summary rather than blocking it.
+  const encounters = useQuery({ queryKey: ["patient", id, "encounters"], queryFn: () => emrApi.patientEncounters(id!), enabled });
+  const notes = useQuery({ queryKey: ["patient", id, "notes"], queryFn: () => emrApi.patientNotes(id!), enabled });
   const p = patient.data;
+  const all = [patient, problems, medications, allergies, vitals, encounters, notes];
+
+  function refreshAll() {
+    for (const q of all) void q.refetch();
+  }
+  useRefetchOnFocus(refreshAll);
 
   const latestVital = [...(vitals.data ?? [])].sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime())[0];
   const activeProblems = (problems.data ?? []).filter((x) => x.status !== "resolved");
   const activeMeds = (medications.data ?? []).filter((m) => m.status === "active");
+  const allergyCount = allergies.data?.length ?? 0;
+  const count = (q: { isSuccess: boolean; data?: unknown[] }) => (q.isSuccess ? ` (${q.data?.length ?? 0})` : "");
 
   return (
     <Screen
       back
       title={p?.name ?? "Patient"}
       subtitle={p ? `${patientLine(p)} · DOB ${formatDate(p.dateOfBirth)}` : undefined}
-      onRefresh={() => {
-        patient.refetch();
-        problems.refetch();
-        medications.refetch();
-        allergies.refetch();
-        vitals.refetch();
-        encounters.refetch();
-        notes.refetch();
-      }}
-      refreshing={patient.isRefetching}
+      onRefresh={refreshAll}
+      refreshing={all.some((q) => q.isRefetching)}
       testID="screen-patient"
     >
-      <ErrorText error={patient.error} />
-      {patient.isLoading ? <Loading label="Opening the chart" /> : null}
+      {!p ? <ErrorText error={patient.error} onRetry={() => patient.refetch()} /> : null}
+      {patient.isPending && !p ? <Loading label="Opening the chart" /> : null}
       {p ? (
         <>
           <Row>
             <Chip label={titleCase(p.status)} tone={p.status === "active" ? "good" : "muted"} />
-            {(allergies.data ?? []).length ? <Chip label={`${allergies.data!.length} allerg${allergies.data!.length === 1 ? "y" : "ies"}`} tone="bad" /> : <Chip label="NKDA" tone="good" />}
+            {/* "NKDA" is a clinical claim: only after the allergy list loaded and is empty. */}
+            {allergies.isSuccess ? (
+              allergyCount ? (
+                <Chip label={`${allergyCount} allerg${allergyCount === 1 ? "y" : "ies"}`} tone="bad" testID="chip-allergies" />
+              ) : (
+                <Chip label="NKDA" tone="good" testID="chip-allergies" />
+              )
+            ) : allergies.isError ? (
+              <Chip label="Allergies unavailable" tone="warn" testID="chip-allergies" />
+            ) : (
+              <Chip label="Checking allergies" tone="muted" testID="chip-allergies" />
+            )}
           </Row>
           <Row>
             <View style={{ flex: 1 }}>
@@ -63,8 +85,8 @@ export default function PatientScreen() {
           <Select
             options={[
               { value: "summary", label: "Summary" },
-              { value: "encounters", label: `Encounters (${encounters.data?.length ?? 0})` },
-              { value: "notes", label: `Notes (${notes.data?.length ?? 0})` },
+              { value: "encounters", label: `Encounters${count(encounters)}` },
+              { value: "notes", label: `Notes${count(notes)}` },
             ]}
             value={tab}
             onChange={setTab}
@@ -74,13 +96,16 @@ export default function PatientScreen() {
           {tab === "summary" ? (
             <>
               <SectionTitle>Latest vitals</SectionTitle>
-              <Card>
-                <Body>{vitalSummary(latestVital)}</Body>
-                {latestVital ? <Body muted>Recorded {formatDateTime(latestVital.recordedAt)}</Body> : null}
-              </Card>
+              <SectionState query={vitals} isEmpty={!latestVital} emptyText="No vitals recorded." emptyIcon="activity" what="vitals" testID="section-vitals" />
+              {vitals.isSuccess && latestVital ? (
+                <Card testID="card-vitals">
+                  <Body>{vitalSummary(latestVital)}</Body>
+                  <Body muted>Recorded {formatDateTime(latestVital.recordedAt)}</Body>
+                </Card>
+              ) : null}
 
               <SectionTitle>Problems</SectionTitle>
-              {problems.isLoading ? <Loading /> : activeProblems.length === 0 ? <Empty text="No active problems." icon="check-circle" /> : null}
+              <SectionState query={problems} isEmpty={activeProblems.length === 0} emptyText="No active problems." emptyIcon="check-circle" what="the problem list" testID="section-problems" />
               {activeProblems.map((x) => (
                 <Card key={x.id}>
                   <View style={styles.lineHead}>
@@ -95,7 +120,7 @@ export default function PatientScreen() {
               ))}
 
               <SectionTitle>Medications</SectionTitle>
-              {medications.isLoading ? <Loading /> : activeMeds.length === 0 ? <Empty text="No active medications." icon="package" /> : null}
+              <SectionState query={medications} isEmpty={activeMeds.length === 0} emptyText="No active medications." emptyIcon="package" what="medications" testID="section-medications" />
               {activeMeds.map((m) => (
                 <Card key={m.id}>
                   <Text style={[styles.lineTitle, { color: c.foreground }]}>
@@ -109,7 +134,7 @@ export default function PatientScreen() {
               ))}
 
               <SectionTitle>Allergies</SectionTitle>
-              {allergies.isLoading ? <Loading /> : (allergies.data ?? []).length === 0 ? <Empty text="No known drug allergies." icon="shield" /> : null}
+              <SectionState query={allergies} isEmpty={allergyCount === 0} emptyText="No known drug allergies." emptyIcon="shield" what="allergies" testID="section-allergies" />
               {(allergies.data ?? []).map((a) => (
                 <Card key={a.id} tone={a.severity === "severe" || a.severity === "life-threatening" ? "bad" : "default"}>
                   <View style={styles.lineHead}>
@@ -125,7 +150,7 @@ export default function PatientScreen() {
           {tab === "encounters" ? (
             <>
               <SectionTitle>Encounters</SectionTitle>
-              {encounters.isLoading ? <Loading /> : (encounters.data ?? []).length === 0 ? <Empty text="No encounters on record." icon="file-text" /> : null}
+              <SectionState query={encounters} isEmpty={(encounters.data ?? []).length === 0} emptyText="No encounters on record." emptyIcon="file-text" what="encounters" testID="section-encounters" />
               {(encounters.data ?? []).map((e) => (
                 <ListRow
                   key={e.id}
@@ -144,7 +169,7 @@ export default function PatientScreen() {
           {tab === "notes" ? (
             <>
               <SectionTitle>Clinical notes</SectionTitle>
-              {notes.isLoading ? <Loading /> : (notes.data ?? []).length === 0 ? <Empty text="No notes yet. Start one with Ari." icon="edit-3" /> : null}
+              <SectionState query={notes} isEmpty={(notes.data ?? []).length === 0} emptyText="No notes yet. Start one with Ari." emptyIcon="edit-3" what="notes" testID="section-notes" />
               {[...(notes.data ?? [])]
                 .sort((a, b) => new Date(b.updatedAt ?? b.createdAt ?? 0).getTime() - new Date(a.updatedAt ?? a.createdAt ?? 0).getTime())
                 .map((n) => (

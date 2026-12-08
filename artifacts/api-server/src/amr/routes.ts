@@ -6,7 +6,7 @@ import { COMORBIDITY_OPTIONS, COVERAGE_FLAG_LABELS, RISK_MODIFIERS } from "./dat
 import { getAntibiogram, REGIONS, hasFacilityAntibiogram } from "./data/antibiogram";
 import { recommendEmpiric, KNOWLEDGE_BASE_VERSION, deriveRiskFactors, resolveRegion } from "./engine/empiric";
 import { computeMetrics } from "./metrics";
-import { emptyIntake, hoursToReview, isReviewDue } from "./store";
+import { TherapyAlreadyStartedError, emptyIntake, hoursToReview, isReviewDue } from "./store";
 import * as cases from "./case-repository";
 import type { Intake, StewardshipCase } from "./types";
 
@@ -116,8 +116,22 @@ function withDerived(record: StewardshipCase) {
   return { ...record, hoursToReview: hoursToReview(record), reviewDue: isReviewDue(record) };
 }
 
-router.get("/cases", async (_req, res) => {
-  res.json((await cases.listCases()).map(withDerived));
+/**
+ * Worklist row: everything a list or dashboard needs without the intake,
+ * empiric recommendation, cultures and timeline, which make up almost all of
+ * a full record's size.
+ */
+function toSummary(record: StewardshipCase) {
+  const { intake: _intake, empiric: _empiric, cultures: _cultures, timeline: _timeline, targeted, ...rest } = withDerived(record);
+  return {
+    ...rest,
+    ...(targeted ? { targeted: { action: targeted.action, actionLabel: targeted.actionLabel } } : {}),
+  };
+}
+
+router.get("/cases", async (req, res) => {
+  const all = await cases.listCases();
+  res.json(req.query.view === "summary" ? all.map(toSummary) : all.map(withDerived));
 });
 
 router.get("/cases/:id", async (req, res) => {
@@ -149,12 +163,20 @@ router.post("/cases/:id/start", async (req, res) => {
     res.status(400).json({ message: "regimenId is required" });
     return;
   }
-  const record = await cases.startTherapy(req.params.id, regimenId, actor ?? "Clinician");
-  if (!record) {
-    res.status(404).json({ message: "Case or regimen not found" });
-    return;
+  try {
+    const record = await cases.startTherapy(req.params.id, regimenId, actor ?? "Clinician");
+    if (!record) {
+      res.status(404).json({ message: "Case or regimen not found" });
+      return;
+    }
+    res.json(withDerived(record));
+  } catch (err) {
+    if (err instanceof TherapyAlreadyStartedError) {
+      res.status(409).json({ message: err.message });
+      return;
+    }
+    throw err;
   }
-  res.json(withDerived(record));
 });
 
 router.post("/cases/:id/review", async (req, res) => {

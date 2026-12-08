@@ -10,20 +10,18 @@ import {
   Image,
   KeyboardAvoidingView,
   ScrollView,
-  useColorScheme,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
-import { router } from "expo-router";
+import { useThemeScheme } from "@/lib/theme";
 import * as Haptics from "expo-haptics";
 
 export default function LoginScreen() {
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const isDark = useThemeScheme() === "dark";
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
   const [email, setEmail] = useState("doctor@aribots.local");
@@ -38,7 +36,6 @@ export default function LoginScreen() {
     try {
       await signIn(email, password);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.replace("/");
     } catch (e: any) {
       setError(e.message || "Login failed. Please try again.");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -50,7 +47,6 @@ export default function LoginScreen() {
     try {
       await signIn("doctor@aribots.local", "demo");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.replace("/");
     } catch (e: any) {
       setError(e.message || "Demo failed.");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -180,7 +176,7 @@ function CardContent({
 
       {error ? (
         <View style={[styles.errorBox, { backgroundColor: "rgba(239,68,68,0.12)", borderColor: "rgba(239,68,68,0.35)" }]}>
-          <Text style={[styles.errorTxt, { color: "#EF4444" }]}>{error}</Text>
+          <Text style={[styles.errorTxt, { color: "#EF4444" }]} testID="text-login-error">{error}</Text>
         </View>
       ) : null}
 
@@ -195,6 +191,7 @@ function CardContent({
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
+          testID="input-email"
         />
       </View>
 
@@ -207,6 +204,8 @@ function CardContent({
           placeholder="Enter password"
           placeholderTextColor={isDark ? "#68798c" : "#93a2b1"}
           secureTextEntry
+          onSubmitEditing={handleLogin}
+          testID="input-password"
         />
       </View>
 
@@ -215,6 +214,7 @@ function CardContent({
         onPress={handleLogin}
         disabled={loading || demoLoading}
         activeOpacity={0.85}
+        testID="button-sign-in"
         style={styles.btnWrap}
       >
         <LinearGradient
@@ -241,6 +241,7 @@ function CardContent({
         onPress={handleDemo}
         disabled={loading || demoLoading}
         activeOpacity={0.85}
+        testID="button-demo"
         style={[styles.demoBtn, {
           backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.55)",
           borderColor: isDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.72)",

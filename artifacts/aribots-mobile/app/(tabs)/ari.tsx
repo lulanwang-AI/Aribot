@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { memo, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -16,12 +16,12 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
 import { useAudioRecorder, RecordingPresets, AudioModule, setAudioModeAsync, createAudioPlayer, type AudioPlayer } from "expo-audio";
 import Animated, { FadeInDown, FadeIn, useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, Easing } from "react-native-reanimated";
 import { useColors } from "@/hooks/useColors";
-import { streamAriChat, transcribeAriAudio, synthesizeAriSpeech, AriImageAttachment } from "@/lib/api";
+import { streamAriChat, transcribeAriAudio, synthesizeAriSpeech, releaseAriSpeech, AriImageAttachment, AriHistoryTurn } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { ARI_CAPABILITIES } from "@/constants/ariCapabilities";
@@ -36,6 +36,62 @@ interface Message {
   content: string;
   streaming?: boolean;
   imageUris?: string[]; // data URIs shown in the user's bubble
+  /** The answer stopped early (connection dropped, server error or user stop). */
+  error?: string;
+  /** App-generated notice (permission hint, failure). Never sent to Ari or saved to history. */
+  local?: boolean;
+}
+
+const HISTORY_TURNS = 10;
+const HISTORY_TURN_CHARS = 6000;
+const STREAM_FLUSH_MS = 50;
+const MAX_IMAGE_EDGE = 1568;
+
+/** Prior turns of the conversation in the shape the chat endpoint accepts. */
+function toHistory(messages: Message[]): AriHistoryTurn[] {
+  return messages
+    .filter(m => !m.local && !m.streaming && m.content.trim() && m.content !== "(image)")
+    .slice(-HISTORY_TURNS)
+    .map(m => ({ role: m.role, text: m.content.slice(0, HISTORY_TURN_CHARS) }));
+}
+
+/** Readable text of an answer, without the structured JSON block syntax. Used for read-aloud. */
+function toSpokenText(content: string): string {
+  const { blocks } = parseAriBlocks(content, false);
+  return blocks
+    .map(b => (b.type === "section" ? b.title || "" : b.type === "citation" ? "" : b.content))
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * Web only: the picker returns the original file, which can be many megabytes.
+ * Redraw it on a canvas so the upload stays under the API's per-image cap.
+ */
+async function downscaleWebImage(uri: string): Promise<{ data: string; mediaType: string } | null> {
+  if (Platform.OS !== "web" || typeof document === "undefined") return null;
+  try {
+    const img: HTMLImageElement = await new Promise((resolve, reject) => {
+      const el = document.createElement("img");
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("decode failed"));
+      el.src = uri;
+    });
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#fff"; // JPEG has no alpha
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+    const comma = dataUrl.indexOf(",");
+    return comma > 0 ? { data: dataUrl.slice(comma + 1), mediaType: "image/jpeg" } : null;
+  } catch {
+    return null;
+  }
 }
 
 // Parser for Ari's structured block stream — mirrors the web app's parser
@@ -122,7 +178,9 @@ function parseAriBlocks(text: string, streaming = false): { blocks: AriBlock[]; 
   return { blocks, trailing: text.slice(lastNewline + 1) };
 }
 
-function AriMessageContent({ text, isDark, isStreaming }: { text: string; isDark: boolean; isStreaming: boolean }) {
+// Memoised: a finished answer is parsed once and never again while later
+// answers stream in.
+const AriMessageContent = memo(function AriMessageContent({ text, isDark, isStreaming }: { text: string; isDark: boolean; isStreaming: boolean }) {
   const txt = isDark ? "#eaf2fc" : "#0c1c2c";
   const primary = isDark ? "#4a90ff" : "#1e6bff";
   const accent = isDark ? "rgba(74,144,255,0.16)" : "rgba(30,107,255,0.10)";
@@ -130,7 +188,7 @@ function AriMessageContent({ text, isDark, isStreaming }: { text: string; isDark
   const mutedBorder = isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.72)";
   const mutedTxt = isDark ? "#9db0c2" : "#5a6c7d";
 
-  const { blocks, trailing } = parseAriBlocks(text, isStreaming);
+  const { blocks, trailing } = useMemo(() => parseAriBlocks(text, isStreaming), [text, isStreaming]);
   if (blocks.length === 0 && trailing.trim()) {
     return (
       <View>
@@ -182,7 +240,82 @@ function AriMessageContent({ text, isDark, isStreaming }: { text: string; isDark
       {isStreaming && <ActivityIndicator size="small" color={primary} style={{ alignSelf: "flex-start" }} />}
     </View>
   );
+});
+
+interface MessageRowProps {
+  item: Message;
+  isDark: boolean;
+  glassBg: string;
+  glassBorder: string;
+  primary: string;
+  speechStatus: "loading" | "playing" | null;
+  onToggleSpeak: (msg: Message) => void;
 }
+
+// Each row re-renders only when its own message or speech state changes, so a
+// streaming answer does not re-render the rest of the conversation.
+const MessageRow = memo(function MessageRow({ item, isDark, glassBg, glassBorder, primary, speechStatus, onToggleSpeak }: MessageRowProps) {
+  const isUser = item.role === "user";
+  return (
+    <Animated.View
+      entering={FadeInDown.duration(280).springify().damping(18)}
+      style={[s.msgRow, isUser ? s.msgRowUser : s.msgRowAssistant]}
+      testID={`message-${item.role}-${item.id}`}
+    >
+      {!isUser && (
+        <LinearGradient colors={["#2a7bff", "#12b5c9"]} style={s.ariAvatar}>
+          <Text style={s.ariAvatarText}>Ari</Text>
+        </LinearGradient>
+      )}
+      {isUser ? (
+        <LinearGradient
+          colors={["#2a7bff", "#12b5c9"]}
+          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={[s.msgBubble, s.msgBubbleUser]}
+        >
+          {item.imageUris?.length ? (
+            <View style={s.msgImageRow}>
+              {item.imageUris.map((uri, i) => (
+                <Image key={i} source={{ uri }} style={s.msgImage} resizeMode="cover" />
+              ))}
+            </View>
+          ) : null}
+          {item.content !== "(image)" || !item.imageUris?.length ? (
+            <Text style={s.msgTextUser}>{item.content}</Text>
+          ) : null}
+        </LinearGradient>
+      ) : (
+        <View style={[s.msgBubble, s.msgBubbleAssistant, { backgroundColor: glassBg, borderColor: glassBorder }]}>
+          <AriMessageContent text={item.content} isDark={isDark} isStreaming={!!item.streaming} />
+          {item.error ? (
+            <Text style={[s.msgText, { color: "#e5484d", fontSize: 13, marginTop: item.content.trim() ? 8 : 0 }]} testID="text-ari-error">
+              {item.error}
+            </Text>
+          ) : null}
+          {!item.streaming && !item.local && !!item.content.trim() && (
+            <TouchableOpacity
+              onPress={() => onToggleSpeak(item)}
+              style={[s.speakBtn, { borderColor: glassBorder }]}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              accessibilityLabel={speechStatus ? "Stop reading aloud" : "Read answer aloud"}
+              testID={`button-speak-${item.id}`}
+            >
+              {speechStatus === "loading" ? (
+                <ActivityIndicator size="small" color={primary} />
+              ) : (
+                <Feather
+                  name={speechStatus ? "square" : "volume-2"}
+                  size={15}
+                  color={speechStatus ? "#e5484d" : primary}
+                />
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+    </Animated.View>
+  );
+});
 
 const SUGGESTIONS = [
   "Differential for unexplained anemia",
@@ -201,7 +334,27 @@ export default function AriScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const streamingIdRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const messagesRef = useRef<Message[]>([]);
+  messagesRef.current = messages;
+
+  // Leaving the screen for good cancels the request instead of letting it run on.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  const notify = useCallback((content: string) => {
+    setMessages(prev => [...prev, { id: `${Date.now()}-note`, role: "assistant", content, local: true }]);
+  }, []);
+
+  const stopStreaming = useCallback(() => {
+    abortRef.current?.abort();
+  }, []);
   const [attachments, setAttachments] = useState<Array<AriImageAttachment & { uri: string }>>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -222,6 +375,7 @@ export default function AriScreen() {
 
   function openSession(session: AriSession) {
     if (isStreaming) return;
+    stopSpeech();
     sessionIdRef.current = session.id;
     setMessages(session.messages.map(m => ({ ...m })));
     setShowHistory(false);
@@ -247,21 +401,26 @@ export default function AriScreen() {
   const MAX_ATTACHMENTS = 3;
   const MAX_IMAGE_B64_CHARS = 2.5 * 1024 * 1024; // keep in sync with the API's per-image cap
 
-  function addImageAsset(asset: ImagePicker.ImagePickerAsset | undefined, canceled: boolean) {
-    if (canceled || !asset?.base64) return;
-    if (asset.base64.length > MAX_IMAGE_B64_CHARS) {
-      setMessages(prev => [...prev, {
-        id: Date.now().toString(), role: "assistant",
-        content: "That image is too large to send (max ~2 MB). Please pick a smaller one.",
-      }]);
-      return;
-    }
-    const mediaType = asset.mimeType && ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(asset.mimeType)
+  async function addImageAsset(asset: ImagePicker.ImagePickerAsset | undefined, canceled: boolean) {
+    if (canceled || !asset) return;
+    let data = asset.base64 ?? null;
+    let mediaType = asset.mimeType && ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(asset.mimeType)
       ? asset.mimeType
       : "image/jpeg";
-    setAttachments(prev => [...prev, {
+    // The web picker ignores `quality`, so shrink large files here.
+    if (Platform.OS === "web" && (!data || data.length > 400 * 1024 || mediaType !== "image/jpeg")) {
+      const scaled = await downscaleWebImage(asset.uri);
+      if (scaled) { data = scaled.data; mediaType = scaled.mediaType; }
+    }
+    if (!data) { notify("That image couldn't be read. Please try a different one."); return; }
+    if (data.length > MAX_IMAGE_B64_CHARS) {
+      notify("That image is too large to send (max ~2 MB). Please pick a smaller one.");
+      return;
+    }
+    const base64 = data;
+    setAttachments(prev => prev.length >= MAX_ATTACHMENTS ? prev : [...prev, {
       mediaType,
-      data: asset.base64!,
+      data: base64,
       // Use the picker's own URI for display (file:// on native, blob/data on
       // web) so we don't keep a second multi-MB base64 copy in chat state.
       uri: asset.uri,
@@ -273,10 +432,7 @@ export default function AriScreen() {
     if (attachments.length >= MAX_ATTACHMENTS) return;
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      setMessages(prev => [...prev, {
-        id: Date.now().toString(), role: "assistant",
-        content: "Photo library access is needed to attach an image. Please enable it in your device settings.",
-      }]);
+      notify("Photo library access is needed to attach an image. Please enable it in your device settings.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -284,17 +440,14 @@ export default function AriScreen() {
       base64: true,
       quality: 0.6,
     });
-    addImageAsset(result.assets?.[0], result.canceled);
+    await addImageAsset(result.assets?.[0], result.canceled);
   }
 
   async function takePhoto() {
     if (attachments.length >= MAX_ATTACHMENTS) return;
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      setMessages(prev => [...prev, {
-        id: Date.now().toString(), role: "assistant",
-        content: "Camera access is needed to take a photo. Please enable it in your device settings.",
-      }]);
+      notify("Camera access is needed to take a photo. Please enable it in your device settings.");
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -302,7 +455,7 @@ export default function AriScreen() {
       base64: true,
       quality: 0.6,
     });
-    addImageAsset(result.assets?.[0], result.canceled);
+    await addImageAsset(result.assets?.[0], result.canceled);
   }
 
   async function toggleRecording() {
@@ -319,10 +472,7 @@ export default function AriScreen() {
           if (text) setInput(prev => (prev ? prev + " " : "") + text);
         }
       } catch (e: any) {
-        setMessages(prev => [...prev, {
-          id: Date.now().toString(), role: "assistant",
-          content: e?.message || "Voice transcription failed. Please try again.",
-        }]);
+        notify(e?.message || "Voice transcription failed. Please try again.");
       } finally {
         setIsTranscribing(false);
       }
@@ -330,7 +480,12 @@ export default function AriScreen() {
     }
     try {
       const perm = await AudioModule.requestRecordingPermissionsAsync();
-      if (!perm.granted) return;
+      if (!perm.granted) {
+        notify(Platform.OS === "web"
+          ? "Microphone access is blocked. Allow the microphone for this site in your browser settings to use voice input."
+          : "Microphone access is needed for voice input. Please enable it in your device settings.");
+        return;
+      }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
@@ -338,6 +493,7 @@ export default function AriScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
       setIsRecording(false);
+      notify("Voice input couldn't start. Check that a microphone is available and try again.");
     }
   }
 
@@ -345,59 +501,85 @@ export default function AriScreen() {
     const q = (text ?? input).trim();
     if ((!q && attachments.length === 0) || isStreaming) return;
     const imgs = text ? [] : attachments;
+    const stamp = Date.now();
     const userMsg: Message = {
-      id: Date.now().toString(),
+      id: stamp.toString(),
       role: "user",
       content: q || "(image)",
       imageUris: imgs.length ? imgs.map(a => a.uri) : undefined,
     };
+    const assistantId = (stamp + 1).toString();
+    // Snapshot for persistence and context: capture the session id and message
+    // list now so later navigation cannot change what this answer belongs to.
+    const sessionId = sessionIdRef.current;
+    const prior = messagesRef.current;
+    const history = toHistory(prior);
+
     if (!text) { setInput(""); setAttachments([]); }
-    setMessages(prev => [...prev, userMsg]);
+    setMessages(prev => [...prev, userMsg, { id: assistantId, role: "assistant", content: "", streaming: true }]);
+    setIsStreaming(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-    const assistantId = (Date.now() + 1).toString();
-    streamingIdRef.current = assistantId;
-    const assistantMsg: Message = { id: assistantId, role: "assistant", content: "", streaming: true };
-    setMessages(prev => [...prev, assistantMsg]);
-    setIsStreaming(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-    // Snapshot for persistence: capture the session id and message list now so
-    // the save at stream completion is not affected by later navigation.
-    const sessionId = sessionIdRef.current;
-    const baseMsgs = [...messages, userMsg];
-
+    // Tokens arrive far faster than the screen needs to repaint. Collect them
+    // and update the message at most every STREAM_FLUSH_MS.
     let fullText = "";
-    await streamAriChat(
-      q, "ari", null,
-      (delta) => {
-        fullText += delta;
-        setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, content: fullText } : m));
-      },
-      () => {
-        setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, streaming: false } : m));
-        setIsStreaming(false);
-        if (fullText.trim()) {
-          const finished = [...baseMsgs, { id: assistantId, role: "assistant" as const, content: fullText }]
-            .filter(m => m.content)
-            .map(({ id, role, content }) => ({ id, role, content }));
-          const firstUser = finished.find(m => m.role === "user");
-          saveSession(userId, {
-            id: sessionId,
-            title: (firstUser?.content || "Conversation").slice(0, 80),
-            updatedAt: Date.now(),
-            messages: finished,
-          }).catch(() => {});
-        }
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      },
-      (err) => {
-        setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, content: err, streaming: false } : m));
-        setIsStreaming(false);
-      },
-      imgs.length ? imgs.map(({ mediaType, data }) => ({ mediaType, data })) : undefined
-    );
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    const patch = (fields: Partial<Message>) => {
+      if (!mountedRef.current) return;
+      setMessages(prev => prev.map(m => (m.id === assistantId ? { ...m, ...fields } : m)));
+    };
+    const flush = () => {
+      flushTimer = null;
+      patch({ content: fullText });
+    };
+
+    let result: Awaited<ReturnType<typeof streamAriChat>>;
+    try {
+      result = await streamAriChat({
+        query: q,
+        mode: "ari",
+        capability: null,
+        images: imgs.length ? imgs.map(({ mediaType, data }) => ({ mediaType, data })) : undefined,
+        history,
+        signal: controller.signal,
+        onDelta: (delta) => {
+          fullText += delta;
+          if (!flushTimer) flushTimer = setTimeout(flush, STREAM_FLUSH_MS);
+        },
+      });
+    } catch {
+      result = { status: "error", message: "Ari is unavailable. Please try again." };
+    }
+    if (flushTimer) clearTimeout(flushTimer);
+    if (abortRef.current === controller) abortRef.current = null;
+
+    // Every outcome ends here, so the composer can never stay locked.
+    const error =
+      result.status === "error" ? result.message :
+      result.status === "aborted" ? "Stopped." : undefined;
+    patch({ content: fullText, streaming: false, error, local: !fullText.trim() ? true : undefined });
+    if (mountedRef.current) setIsStreaming(false);
+
+    if (fullText.trim()) {
+      // One write per answer, not per token.
+      const finished = [...prior, userMsg, { id: assistantId, role: "assistant" as const, content: fullText }]
+        .filter(m => m.content && !(m as Message).local)
+        .map(({ id, role, content }) => ({ id, role, content }));
+      const firstUser = finished.find(m => m.role === "user");
+      saveSession(userId, {
+        id: sessionId,
+        title: (firstUser?.content || "Conversation").slice(0, 80),
+        updatedAt: Date.now(),
+        messages: finished,
+      }).catch(() => {});
+    }
+    if (result.status === "done") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }
 
+  const speechUriRef = useRef<string | null>(null);
   const stopSpeech = useCallback(() => {
     speechReqRef.current += 1;
     const player = playerRef.current;
@@ -405,14 +587,23 @@ export default function AriScreen() {
     if (player) {
       try { player.remove(); } catch {}
     }
+    // Free the blob URL (web) or cached MP3 (native) for the audio just stopped.
+    const uri = speechUriRef.current;
+    speechUriRef.current = null;
+    if (uri) releaseAriSpeech(uri);
     setSpeech(null);
   }, []);
 
   // Release the audio player when leaving the screen.
   useEffect(() => stopSpeech, [stopSpeech]);
 
+  const speechRef = useRef(speech);
+  speechRef.current = speech;
+
+  // Stable identity (reads the current speech state from a ref) so message
+  // rows are not re-rendered every time playback state changes.
   const toggleSpeak = useCallback(async (msg: Message) => {
-    if (speech?.id === msg.id) {
+    if (speechRef.current?.id === msg.id) {
       stopSpeech();
       return;
     }
@@ -420,19 +611,19 @@ export default function AriScreen() {
     const reqId = speechReqRef.current;
     setSpeech({ id: msg.id, status: "loading" });
     try {
-      const uri = await synthesizeAriSpeech(msg.content);
+      // Speak the readable text, not the raw JSON block syntax. The API layer
+      // trims it to the endpoint's length limit.
+      const uri = await synthesizeAriSpeech(toSpokenText(msg.content) || msg.content);
       if (speechReqRef.current !== reqId) {
-        if (Platform.OS === "web") URL.revokeObjectURL(uri);
+        releaseAriSpeech(uri);
         return; // user cancelled or started another read-aloud meanwhile
       }
+      speechUriRef.current = uri;
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const player = createAudioPlayer({ uri });
       playerRef.current = player;
       player.addListener("playbackStatusUpdate", (status) => {
-        if (status.didJustFinish && speechReqRef.current === reqId) {
-          if (Platform.OS === "web") URL.revokeObjectURL(uri);
-          stopSpeech();
-        }
+        if (status.didJustFinish && speechReqRef.current === reqId) stopSpeech();
       });
       player.play();
       setSpeech({ id: msg.id, status: "playing" });
@@ -440,75 +631,33 @@ export default function AriScreen() {
     } catch (e: any) {
       if (speechReqRef.current === reqId) {
         setSpeech(null);
-        setMessages(prev => [...prev, {
-          id: Date.now().toString(), role: "assistant",
-          content: e?.message || "Read-aloud failed. Please try again.",
-        }]);
+        notify(e?.message || "Read-aloud failed. Please try again.");
       }
     }
-  }, [speech, stopSpeech]);
+  }, [stopSpeech, notify]);
 
   function clearChat() {
+    abortRef.current?.abort();
+    stopSpeech();
     sessionIdRef.current = Date.now().toString();
     setMessages([]);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }
 
-  const renderMessage = useCallback(({ item }: { item: Message }) => {
-    const isUser = item.role === "user";
-    return (
-      <Animated.View entering={FadeInDown.duration(280).springify().damping(18)} style={[s.msgRow, isUser ? s.msgRowUser : s.msgRowAssistant]}>
-        {!isUser && (
-          <LinearGradient
-            colors={["#2a7bff", "#12b5c9"]}
-            style={s.ariAvatar}
-          >
-            <Text style={s.ariAvatarText}>Ari</Text>
-          </LinearGradient>
-        )}
-        {isUser ? (
-          <LinearGradient
-            colors={["#2a7bff", "#12b5c9"]}
-            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={[s.msgBubble, s.msgBubbleUser]}
-          >
-            {item.imageUris?.length ? (
-              <View style={s.msgImageRow}>
-                {item.imageUris.map((uri, i) => (
-                  <Image key={i} source={{ uri }} style={s.msgImage} resizeMode="cover" />
-                ))}
-              </View>
-            ) : null}
-            {item.content !== "(image)" || !item.imageUris?.length ? (
-              <Text style={s.msgTextUser}>{item.content}</Text>
-            ) : null}
-          </LinearGradient>
-        ) : (
-          <View style={[s.msgBubble, s.msgBubbleAssistant, { backgroundColor: glassBg, borderColor: glassBorder }]}>
-            <AriMessageContent text={item.content} isDark={isDark} isStreaming={!!item.streaming} />
-            {!item.streaming && !!item.content.trim() && (
-              <TouchableOpacity
-                onPress={() => toggleSpeak(item)}
-                style={[s.speakBtn, { borderColor: glassBorder }]}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                accessibilityLabel={speech?.id === item.id ? "Stop reading aloud" : "Read answer aloud"}
-              >
-                {speech?.id === item.id && speech.status === "loading" ? (
-                  <ActivityIndicator size="small" color={primary} />
-                ) : (
-                  <Feather
-                    name={speech?.id === item.id ? "square" : "volume-2"}
-                    size={15}
-                    color={speech?.id === item.id ? "#e5484d" : primary}
-                  />
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
-      </Animated.View>
-    );
-  }, [isDark, glassBg, glassBorder, primary, speech, toggleSpeak]);
+  const renderMessage = useCallback(({ item }: { item: Message }) => (
+    <MessageRow
+      item={item}
+      isDark={isDark}
+      glassBg={glassBg}
+      glassBorder={glassBorder}
+      primary={primary}
+      speechStatus={speech?.id === item.id ? speech.status : null}
+      onToggleSpeak={toggleSpeak}
+    />
+  ), [isDark, glassBg, glassBorder, primary, speech, toggleSpeak]);
+
+  // Newest first for the inverted list; recomputed only when messages change.
+  const listData = useMemo(() => [...messages].reverse(), [messages]);
 
   const bgColors: [string, string, string] = isDark
     ? ["#0b2e4d", "#081a2c", "#03101d"]
@@ -542,16 +691,16 @@ export default function AriScreen() {
         <Animated.View entering={FadeIn.duration(250)} style={{ paddingTop: isWeb ? 67 : insets.top + 4 }}>
           <View style={s.slimHeader}>
             <View style={{ flex: 1 }} />
-            <TouchableOpacity onPress={() => setShowCapabilities(true)} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="What can Ari do">
+            <TouchableOpacity onPress={() => setShowCapabilities(true)} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="What can Ari do" testID="button-ari-capabilities">
               <Feather name="help-circle" size={19} color={txt2} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowHistory(true)} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Chat history">
+            <TouchableOpacity onPress={() => setShowHistory(true)} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Chat history" testID="button-ari-history">
               <Feather name="clock" size={19} color={txt2} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={toggleTheme} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Toggle light or dark mode">
+            <TouchableOpacity onPress={toggleTheme} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Toggle light or dark mode" testID="button-ari-theme">
               <Feather name={isDark ? "sun" : "moon"} size={19} color={txt2} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={clearChat} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="New chat">
+            <TouchableOpacity onPress={clearChat} style={s.clearBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="New chat" testID="button-ari-new-chat">
               <Feather name="trash-2" size={18} color={txt2} />
             </TouchableOpacity>
           </View>
@@ -578,6 +727,7 @@ export default function AriScreen() {
               <TouchableOpacity
                 onPress={() => sendMessage(sg)}
                 activeOpacity={0.75}
+                testID={`button-ari-suggestion-${i}`}
               >
                 {isIOS ? (
                   <BlurView intensity={45} tint={isDark ? "dark" : "light"} style={[s.suggestion, { borderColor: glassBorder }]}>
@@ -598,7 +748,8 @@ export default function AriScreen() {
       ) : (
         <FlatList
           style={{ flex: 1 }}
-          data={[...messages].reverse()}
+          data={listData}
+          testID="list-ari-messages"
           keyExtractor={(item) => item.id}
           renderItem={renderMessage}
           inverted
@@ -612,13 +763,13 @@ export default function AriScreen() {
           includes the home-indicator inset), with a small visual gap */}
       {isIOS ? (
         <BlurView intensity={70} tint={isDark ? "dark" : "light"} style={[s.inputBar, { borderTopColor: glassBorder, paddingBottom: isWeb ? 84 + 6 : 82 + 6 }]}>
-          <InputRow input={input} setInput={setInput} isStreaming={isStreaming} onSend={() => sendMessage()} isDark={isDark} glassBorder={glassBorder} inputBg={inputBg} txt={txt} txt2={txt2}
+          <InputRow input={input} setInput={setInput} isStreaming={isStreaming} onStop={stopStreaming} onSend={() => sendMessage()} isDark={isDark} glassBorder={glassBorder} inputBg={inputBg} txt={txt} txt2={txt2}
             attachments={attachments} onRemoveAttachment={(i: number) => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
             onPickImage={pickImage} onTakePhoto={takePhoto} onToggleRecording={toggleRecording} isRecording={isRecording} isTranscribing={isTranscribing} />
         </BlurView>
       ) : (
         <View style={[s.inputBar, { backgroundColor: isDark ? "rgba(8,26,44,0.92)" : "rgba(244,249,255,0.92)", borderTopColor: glassBorder, paddingBottom: isWeb ? 84 + 6 : 82 + 6 }]}>
-          <InputRow input={input} setInput={setInput} isStreaming={isStreaming} onSend={() => sendMessage()} isDark={isDark} glassBorder={glassBorder} inputBg={inputBg} txt={txt} txt2={txt2}
+          <InputRow input={input} setInput={setInput} isStreaming={isStreaming} onStop={stopStreaming} onSend={() => sendMessage()} isDark={isDark} glassBorder={glassBorder} inputBg={inputBg} txt={txt} txt2={txt2}
             attachments={attachments} onRemoveAttachment={(i: number) => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
             onPickImage={pickImage} onTakePhoto={takePhoto} onToggleRecording={toggleRecording} isRecording={isRecording} isTranscribing={isTranscribing} />
         </View>
@@ -631,7 +782,7 @@ export default function AriScreen() {
           <View style={[s.modalSheet, { backgroundColor: isDark ? "#0c2036" : "#f4f9ff", paddingBottom: insets.bottom + 16 }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: txt }]}>What can Ari do?</Text>
-              <TouchableOpacity onPress={() => setShowCapabilities(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <TouchableOpacity onPress={() => setShowCapabilities(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Close" testID="button-close-capabilities">
                 <Feather name="x" size={22} color={txt2} />
               </TouchableOpacity>
             </View>
@@ -669,7 +820,7 @@ export default function AriScreen() {
           <View style={[s.modalSheet, { backgroundColor: isDark ? "#0c2036" : "#f4f9ff", paddingBottom: insets.bottom + 16 }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: txt }]}>History</Text>
-              <TouchableOpacity onPress={() => setShowHistory(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <TouchableOpacity onPress={() => setShowHistory(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Close" testID="button-close-history">
                 <Feather name="x" size={22} color={txt2} />
               </TouchableOpacity>
             </View>
@@ -682,13 +833,13 @@ export default function AriScreen() {
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 12 }}>
                 {sessions.map(session => (
                   <View key={session.id} style={[s.historyRow, { backgroundColor: glassBg, borderColor: glassBorder }]}>
-                    <TouchableOpacity style={{ flex: 1 }} onPress={() => openSession(session)} activeOpacity={0.75}>
+                    <TouchableOpacity style={{ flex: 1 }} onPress={() => openSession(session)} activeOpacity={0.75} testID={`row-ari-session-${session.id}`}>
                       <Text style={[s.historyTitle, { color: txt }]} numberOfLines={1}>{session.title}</Text>
                       <Text style={[s.historyMeta, { color: txt2 }]}>
                         {new Date(session.updatedAt).toLocaleDateString()} · {session.messages.length} messages
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => removeSession(session.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                    <TouchableOpacity onPress={() => removeSession(session.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Delete conversation" testID={`button-ari-delete-session-${session.id}`}>
                       <Feather name="trash-2" size={16} color={txt2} />
                     </TouchableOpacity>
                   </View>
@@ -743,17 +894,17 @@ function HeaderContent({ txt, txt2, isDark, messages, clearChat, onShowCapabilit
         <Text style={[s.headerTitle, { color: txt }]}>Ask Ari</Text>
         <Text style={[s.headerSub, { color: txt2 }]}>Clinical AI assistant · V4.0</Text>
       </View>
-      <TouchableOpacity onPress={onShowCapabilities} style={s.clearBtn} hitSlop={hit} accessibilityLabel="What can Ari do">
+      <TouchableOpacity onPress={onShowCapabilities} style={s.clearBtn} hitSlop={hit} accessibilityLabel="What can Ari do" testID="button-ari-capabilities">
         <Feather name="help-circle" size={19} color={txt2} />
       </TouchableOpacity>
-      <TouchableOpacity onPress={onShowHistory} style={s.clearBtn} hitSlop={hit} accessibilityLabel="Chat history">
+      <TouchableOpacity onPress={onShowHistory} style={s.clearBtn} hitSlop={hit} accessibilityLabel="Chat history" testID="button-ari-history">
         <Feather name="clock" size={19} color={txt2} />
       </TouchableOpacity>
-      <TouchableOpacity onPress={onToggleTheme} style={s.clearBtn} hitSlop={hit} accessibilityLabel="Toggle light or dark mode">
+      <TouchableOpacity onPress={onToggleTheme} style={s.clearBtn} hitSlop={hit} accessibilityLabel="Toggle light or dark mode" testID="button-ari-theme">
         <Feather name={isDark ? "sun" : "moon"} size={19} color={txt2} />
       </TouchableOpacity>
       {messages.length > 0 && (
-        <TouchableOpacity onPress={clearChat} style={s.clearBtn} hitSlop={hit} accessibilityLabel="New chat">
+        <TouchableOpacity onPress={clearChat} style={s.clearBtn} hitSlop={hit} accessibilityLabel="New chat" testID="button-ari-new-chat">
           <Feather name="trash-2" size={18} color={txt2} />
         </TouchableOpacity>
       )}
@@ -761,7 +912,7 @@ function HeaderContent({ txt, txt2, isDark, messages, clearChat, onShowCapabilit
   );
 }
 
-function InputRow({ input, setInput, isStreaming, onSend, isDark, glassBorder, inputBg, txt, txt2,
+function InputRow({ input, setInput, isStreaming, onSend, onStop, isDark, glassBorder, inputBg, txt, txt2,
   attachments, onRemoveAttachment, onPickImage, onTakePhoto, onToggleRecording, isRecording, isTranscribing }: any) {
   const canSend = !isStreaming && (input.trim() || attachments?.length);
   return (
@@ -771,7 +922,7 @@ function InputRow({ input, setInput, isStreaming, onSend, isDark, glassBorder, i
           {attachments.map((a: any, i: number) => (
             <Animated.View key={i} entering={FadeIn.duration(200)} style={s.attachChip}>
               <Image source={{ uri: a.uri }} style={s.attachThumb} resizeMode="cover" />
-              <TouchableOpacity style={s.attachRemove} onPress={() => onRemoveAttachment(i)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+              <TouchableOpacity style={s.attachRemove} accessibilityLabel="Remove image" testID={`button-ari-remove-attachment-${i}`} onPress={() => onRemoveAttachment(i)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                 <Feather name="x" size={11} color="#fff" />
               </TouchableOpacity>
             </Animated.View>
@@ -785,13 +936,13 @@ function InputRow({ input, setInput, isStreaming, onSend, isDark, glassBorder, i
         </View>
       ) : null}
       <View style={s.inputRow}>
-        <TouchableOpacity onPress={onPickImage} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Attach image">
+        <TouchableOpacity onPress={onPickImage} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Attach image" testID="button-ari-attach">
           <Feather name="image" size={20} color={txt2} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={onTakePhoto} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Take photo">
+        <TouchableOpacity onPress={onTakePhoto} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Take photo" testID="button-ari-camera">
           <Feather name="camera" size={20} color={txt2} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={onToggleRecording} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Voice input">
+        <TouchableOpacity onPress={onToggleRecording} disabled={isStreaming} style={s.utilBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityLabel="Voice input" testID="button-ari-mic">
           {isTranscribing
             ? <ActivityIndicator size="small" color={txt2} />
             : <Feather name="mic" size={20} color={isRecording ? "#e5484d" : txt2} />}
@@ -805,23 +956,33 @@ function InputRow({ input, setInput, isStreaming, onSend, isDark, glassBorder, i
           multiline
           maxLength={2000}
           returnKeyType="default"
+          testID="input-ari"
         />
-        <TouchableOpacity
-          onPress={onSend}
-          disabled={!canSend}
-          activeOpacity={0.8}
-          style={[!canSend && { opacity: 0.45 }]}
-        >
-          <LinearGradient
-            colors={["#2a7bff","#12b5c9"]}
-            start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-            style={s.sendBtn}
+        {isStreaming ? (
+          <TouchableOpacity onPress={onStop} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Stop answer" testID="button-ari-stop">
+            <View style={[s.sendBtn, { backgroundColor: "#e5484d" }]}>
+              <Feather name="square" size={16} color="#fff" />
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={onSend}
+            disabled={!canSend}
+            activeOpacity={0.8}
+            style={[!canSend && { opacity: 0.45 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Send"
+            testID="button-ari-send"
           >
-            {isStreaming
-              ? <ActivityIndicator size="small" color="#fff" />
-              : <Feather name="send" size={18} color="#fff" />}
-          </LinearGradient>
-        </TouchableOpacity>
+            <LinearGradient
+              colors={["#2a7bff","#12b5c9"]}
+              start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+              style={s.sendBtn}
+            >
+              <Feather name="send" size={18} color="#fff" />
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

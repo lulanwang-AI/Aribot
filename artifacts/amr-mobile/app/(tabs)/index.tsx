@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React from "react";
@@ -6,8 +6,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Button, Card, Chip, Empty, ErrorText, ListRow, Loading, SectionTitle, fonts, type Tone } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { STATUS_LABELS, STATUS_TONE, amrApi, formatPercent, formatReviewClock, type StewardshipCaseView } from "@/lib/amr";
+import { STATUS_LABELS, STATUS_TONE, amrApi, formatPercent, caseKeys, formatReviewClock, type StewardshipCaseSummary } from "@/lib/amr";
 import { useAuth } from "@/lib/auth";
+import { useRefetchOnFocus } from "@/lib/query";
 import { Screen } from "@/components/ui";
 
 function Metric({ label, value, tone = "default", hint }: { label: string; value: string; tone?: Tone; hint?: string }) {
@@ -21,15 +22,20 @@ function Metric({ label, value, tone = "default", hint }: { label: string; value
   );
 }
 
-function needsReview(k: StewardshipCaseView): boolean {
+function needsReview(k: StewardshipCaseSummary): boolean {
   return k.reviewDue && !k.targeted && k.status !== "completed" && k.status !== "stopped";
 }
 
 export default function DashboardScreen() {
   const c = useColors();
   const { user } = useAuth();
-  const metrics = useQuery({ queryKey: ["amr", "metrics"], queryFn: amrApi.metrics });
-  const cases = useQuery({ queryKey: ["amr", "cases"], queryFn: amrApi.cases });
+  const metrics = useQuery({ queryKey: caseKeys.metrics, queryFn: amrApi.metrics });
+  const cases = useQuery({ queryKey: caseKeys.summary, queryFn: amrApi.caseSummaries });
+  const refresh = () => {
+    metrics.refetch();
+    cases.refetch();
+  };
+  useRefetchOnFocus(refresh);
 
   const due = (cases.data ?? []).filter(needsReview).sort((a, b) => a.hoursToReview - b.hoursToReview);
   const m = metrics.data;
@@ -38,10 +44,7 @@ export default function DashboardScreen() {
     <Screen
       title="Stewardship"
       subtitle={user?.name ? `Ward round · ${user.name}` : "Ward round"}
-      onRefresh={() => {
-        metrics.refetch();
-        cases.refetch();
-      }}
+      onRefresh={refresh}
       refreshing={metrics.isRefetching || cases.isRefetching}
       right={
         <Pressable onPress={() => router.push("/intake")} style={[styles.newBtn, { backgroundColor: c.primary }]} accessibilityRole="button" testID="button-new-case">
@@ -51,7 +54,7 @@ export default function DashboardScreen() {
       }
       testID="screen-dashboard"
     >
-      <ErrorText error={metrics.error || cases.error} />
+      <ErrorText error={metrics.error || cases.error} onRetry={refresh} retrying={metrics.isFetching || cases.isFetching} />
       {metrics.isLoading ? (
         <Loading label="Loading the programme metrics" />
       ) : m ? (
@@ -82,7 +85,7 @@ export default function DashboardScreen() {
       <SectionTitle action={<Button label="All cases" variant="ghost" small onPress={() => router.push("/cases")} />}>Reviews due</SectionTitle>
       {cases.isLoading ? (
         <Loading />
-      ) : due.length === 0 ? (
+      ) : !cases.data ? null : due.length === 0 ? (
         <Empty text="No 48 to 72 hour reviews are due. New results will surface here." icon="check-circle" />
       ) : (
         due.map((k) => (

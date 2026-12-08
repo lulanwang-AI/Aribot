@@ -23,7 +23,11 @@ function readBearer(req: Request): string | undefined {
 }
 
 function sessionToken(req: Request): string | undefined {
-  return readCookie(req, DEMO_COOKIE) ?? readBearer(req);
+  // A bearer token is an explicit choice by the caller (the mobile app), so it
+  // wins over an ambient cookie. Otherwise signing out of the mobile web app in
+  // a browser that also holds the desktop cookie would revoke the desktop
+  // session instead of the mobile one.
+  return readBearer(req) ?? readCookie(req, DEMO_COOKIE);
 }
 
 function readCookie(req: Request, name: string): string | undefined {

@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Body, Button, Card, Chip, ErrorText, Field, Input, KeyValue, Loading, Row, Screen, SectionTitle, Select, Toggle, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { CATEGORY_ORDER, SETTING_LABELS, SEVERITY_LABELS, amrApi, formatPercent, type CareSetting, type DrugAllergy, type Intake, type Severity } from "@/lib/amr";
+import { CATEGORY_ORDER, SETTING_LABELS, SEVERITY_LABELS, amrApi, caseKeys, formatPercent, type CareSetting, type DrugAllergy, type Intake, type Severity } from "@/lib/amr";
 import { useAuth } from "@/lib/auth";
 
 const ALLERGY_SEVERITIES: { value: DrugAllergy["severity"]; label: string }[] = [
@@ -17,16 +17,45 @@ const ALLERGY_SEVERITIES: { value: DrugAllergy["severity"]; label: string }[] = 
   { value: "dress", label: "DRESS" },
 ];
 
-function num(value: string): number | undefined {
-  const n = Number(value.replace(",", "."));
-  return value.trim() === "" || Number.isNaN(n) ? undefined : n;
+type Parsed = { kind: "empty" } | { kind: "invalid" } | { kind: "ok"; value: number };
+
+/**
+ * Strict numeric parse: digits with an optional decimal part and nothing
+ * else. "45 mL", "~60" or "1e2" are rejected instead of being read as a
+ * number or silently dropped.
+ */
+function parseNumber(raw: string): Parsed {
+  const text = raw.trim();
+  if (text === "") return { kind: "empty" };
+  if (!/^\d{1,4}([.,]\d{1,2})?$/.test(text)) return { kind: "invalid" };
+  return { kind: "ok", value: Number(text.replace(",", ".")) };
+}
+
+/** Validates one dosing field; returns the value or the message to show under it. */
+function checkNumber(raw: string, opts: { label: string; unit: string; min: number; max: number; required: boolean }): { value?: number; error?: string } {
+  const parsed = parseNumber(raw);
+  if (parsed.kind === "empty") return opts.required ? { error: `${opts.label} is required for dosing.` } : {};
+  if (parsed.kind === "invalid") return { error: `Enter ${opts.label.toLowerCase()} as a number only, for example ${opts.min < 1 ? "0.5" : String(Math.round((opts.min + opts.max) / 4))}.` };
+  if (parsed.value < opts.min || parsed.value > opts.max) return { error: `${opts.label} must be between ${opts.min} and ${opts.max} ${opts.unit}.` };
+  return { value: parsed.value };
+}
+
+function checkOnset(raw: string): string | undefined {
+  const text = raw.trim();
+  if (text === "") return undefined;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return "Use the format YYYY-MM-DD.";
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (date.getUTCMonth() !== Number(match[2]) - 1 || date.getUTCDate() !== Number(match[3])) return "That date does not exist.";
+  if (date.getTime() > Date.now() + 24 * 60 * 60 * 1000) return "Onset cannot be in the future.";
+  return undefined;
 }
 
 export default function IntakeScreen() {
   const c = useColors();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const reference = useQuery({ queryKey: ["amr", "reference"], queryFn: amrApi.reference, staleTime: Infinity });
+  const reference = useQuery({ queryKey: caseKeys.reference, queryFn: amrApi.reference, staleTime: Infinity });
 
   const [patientLabel, setPatientLabel] = useState("");
   const [mrn, setMrn] = useState("");
@@ -65,8 +94,16 @@ export default function IntakeScreen() {
     setIntake((prev) => (prev ? { ...prev, clinical: { ...prev.clinical, ...partial } } : prev));
   }
 
+  const ageCheck = checkNumber(age, { label: "Age", unit: "years", min: 0.1, max: 120, required: true });
+  const weightCheck = checkNumber(weight, { label: "Weight", unit: "kg", min: 0.5, max: 400, required: true });
+  // Optional, but if anything is typed it has to be a usable number: an
+  // unparsable value must never fall through to "normal renal function".
+  const crclCheck = checkNumber(crcl, { label: "Creatinine clearance", unit: "mL/min", min: 0, max: 250, required: false });
+  const onsetError = intake ? checkOnset(intake.symptoms.onsetDate ?? "") : undefined;
+
   function buildIntake(): Intake | null {
     if (!intake) return null;
+    if (ageCheck.value === undefined || weightCheck.value === undefined || crclCheck.error) return null;
     return {
       ...intake,
       antibioticsLast90Days: antibiotics
@@ -75,35 +112,58 @@ export default function IntakeScreen() {
         .filter(Boolean),
       clinical: {
         ...intake.clinical,
-        ageYears: num(age) ?? 0,
-        weightKg: num(weight) ?? 0,
-        creatinineClearance: num(crcl),
+        ageYears: ageCheck.value,
+        weightKg: weightCheck.value,
+        creatinineClearance: crclCheck.value,
       },
     };
   }
 
   const problems: string[] = [];
   if (!patientLabel.trim()) problems.push("Give the case a label (bed, initials or study id).");
-  if (!(num(age) && num(age)! > 0)) problems.push("Age is required for dosing.");
-  if (!(num(weight) && num(weight)! > 0)) problems.push("Weight is required for dosing.");
+  if (!intake?.suspectedSyndromeId) problems.push("Choose the suspected syndrome.");
+  if (ageCheck.error) problems.push(ageCheck.error);
+  if (weightCheck.error) problems.push(weightCheck.error);
+  if (crclCheck.error) problems.push(crclCheck.error);
+  if (onsetError) problems.push(`Symptom onset: ${onsetError}`);
 
-  const preview = useMutation({ mutationFn: () => amrApi.previewEmpiric(buildIntake()!) });
+  const built = buildIntake();
+  // Everything the recommendation depends on, as one string: when it changes,
+  // a preview on screen no longer describes the form and is discarded.
+  const intakeKey = built ? JSON.stringify(built) : "";
+
+  const preview = useMutation({
+    mutationFn: () => {
+      if (!built) throw new Error("Complete the intake before previewing.");
+      return amrApi.previewEmpiric(built);
+    },
+  });
+  const resetPreview = preview.reset;
+  useEffect(() => {
+    resetPreview();
+  }, [intakeKey, resetPreview]);
+
   const create = useMutation({
-    mutationFn: () => amrApi.createCase({ mrn: mrn.trim(), patientLabel: patientLabel.trim(), ward: ward.trim(), assignedTo: assignedTo.trim(), intake: buildIntake()! }),
+    mutationFn: () => {
+      if (!built) throw new Error("Complete the intake before creating the case.");
+      return amrApi.createCase({ mrn: mrn.trim(), patientLabel: patientLabel.trim(), ward: ward.trim(), assignedTo: assignedTo.trim(), intake: built });
+    },
     onSuccess: (record) => {
-      queryClient.invalidateQueries({ queryKey: ["amr", "cases"] });
-      queryClient.invalidateQueries({ queryKey: ["amr", "metrics"] });
+      queryClient.setQueryData(caseKeys.detail(record.id), record);
+      queryClient.invalidateQueries({ queryKey: caseKeys.lists });
+      queryClient.invalidateQueries({ queryKey: caseKeys.metrics });
       router.replace(`/case/${record.id}`);
     },
   });
+  const top = preview.data?.regimens[0];
 
   const selectedSyndrome = reference.data?.syndromes.find((s) => s.id === intake?.suspectedSyndromeId);
 
   return (
     <Screen back title="New case" subtitle="Screening intake and empiric recommendation" testID="screen-intake">
-      <ErrorText error={reference.error} />
+      <ErrorText error={reference.error} onRetry={() => reference.refetch()} retrying={reference.isFetching} />
       {!intake ? (
-        <Loading label="Loading the intake form" />
+        reference.isError ? null : <Loading label="Loading the intake form" />
       ) : (
         <>
           <SectionTitle>Patient</SectionTitle>
@@ -168,7 +228,7 @@ export default function IntakeScreen() {
             <Field label="Region (selects the antibiogram)">
               <Select options={(reference.data?.regions ?? []).map((r) => ({ value: r.id, label: r.name }))} value={intake.residenceRegionId} onChange={(v) => patch({ residenceRegionId: v })} testID="select-region" />
             </Field>
-            <Field label="Symptom onset" hint="YYYY-MM-DD">
+            <Field label="Symptom onset" hint="YYYY-MM-DD" error={onsetError} testID="field-onset">
               <Input value={intake.symptoms.onsetDate} onChangeText={(v) => patch({ symptoms: { ...intake.symptoms, onsetDate: v } })} placeholder="2026-01-31" autoCapitalize="none" testID="input-onset" />
             </Field>
           </Card>
@@ -177,13 +237,13 @@ export default function IntakeScreen() {
           <Card>
             <Row>
               <View style={{ flex: 1 }}>
-                <Field label="Age (years)">
-                  <Input value={age} onChangeText={setAge} keyboardType="numeric" placeholder="67" testID="input-age" />
+                <Field label="Age (years)" error={age.trim() ? ageCheck.error : undefined} testID="field-age">
+                  <Input value={age} onChangeText={setAge} keyboardType="decimal-pad" placeholder="67" testID="input-age" />
                 </Field>
               </View>
               <View style={{ flex: 1 }}>
-                <Field label="Weight (kg)">
-                  <Input value={weight} onChangeText={setWeight} keyboardType="numeric" placeholder="78" testID="input-weight" />
+                <Field label="Weight (kg)" error={weight.trim() ? weightCheck.error : undefined} testID="field-weight">
+                  <Input value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="78" testID="input-weight" />
                 </Field>
               </View>
             </Row>
@@ -199,8 +259,8 @@ export default function IntakeScreen() {
                 testID="select-sex"
               />
             </Field>
-            <Field label="Creatinine clearance (mL/min)" hint="Leave empty if unknown; doses then assume normal renal function.">
-              <Input value={crcl} onChangeText={setCrcl} keyboardType="numeric" placeholder="85" testID="input-crcl" />
+            <Field label="Creatinine clearance (mL/min)" hint="Leave empty if unknown; doses then assume normal renal function." error={crclCheck.error} testID="field-crcl">
+              <Input value={crcl} onChangeText={setCrcl} keyboardType="decimal-pad" placeholder="85" testID="input-crcl" />
             </Field>
             <Toggle label="On dialysis" value={intake.clinical.onDialysis} onChange={(v) => patchClinical({ onDialysis: v })} />
             <Toggle label="Immunosuppressed" value={intake.clinical.immunosuppressed} onChange={(v) => patchClinical({ immunosuppressed: v })} />
@@ -276,7 +336,7 @@ export default function IntakeScreen() {
 
           <SectionTitle>Recommendation</SectionTitle>
           {problems.length ? (
-            <Card tone="warn">
+            <Card tone="warn" testID="card-intake-problems">
               {problems.map((p) => (
                 <Body key={p}>{p}</Body>
               ))}
@@ -285,12 +345,17 @@ export default function IntakeScreen() {
           <ErrorText error={preview.error || create.error} />
           {preview.data ? (
             <Card tone="primary" testID="card-preview">
-              <Text style={[styles.selected, { color: c.foreground }]}>
-                {preview.data.regimens[0]?.label ?? "No regimen"} · {formatPercent(preview.data.regimens[0]?.expectedCoverage ?? 0)} expected coverage
+              <Text style={[styles.selected, { color: c.foreground }]} testID="text-preview-headline">
+                {!top
+                  ? "No regimen fits this intake"
+                  : top.sourceControlOnly
+                    ? `${top.label} · source control, no antimicrobial`
+                    : `${top.label} · ${formatPercent(top.expectedCoverage)} expected coverage`}
               </Text>
-              {preview.data.regimens[0]?.agents.map((a) => (
-                <KeyValue key={a.agentId} k={a.name} v={`${a.route} ${a.dose}`} />
-              ))}
+              {top && !top.sourceControlOnly
+                ? top.agents.map((a) => <KeyValue key={a.agentId} k={a.name} v={`${a.route} ${a.dose}${a.renalNote ? ` · ${a.renalNote}` : ""}`} />)
+                : null}
+              {crclCheck.value === undefined ? <Body muted>No creatinine clearance entered: doses assume normal renal function.</Body> : null}
               <Row>
                 {preview.data.riskFactors.map((r) => (
                   <Chip key={r.id} label={r.label} tone="warn" small />

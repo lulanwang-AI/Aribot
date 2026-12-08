@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   View,
   Text,
@@ -11,18 +11,13 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
-import { apiGet } from "@/lib/api";
-
-interface DashboardStats {
-  triagePosts: number;
-  upcomingEvents: number;
-  newMessages: number;
-}
+import { ErrorState, RefreshButton } from "@/components/QueryState";
+import { EVENTS_QUERY } from "@/lib/queries";
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -31,25 +26,23 @@ export default function HomeScreen() {
   const isWeb = Platform.OS === "web";
 
 
-  const { data: events, isFetching: eventsFetching, refetch } = useQuery({
-    queryKey: ["home-events"],
-    queryFn: () => apiGet<any[]>("/api/mobile/events"),
-    staleTime: 60000,
-  });
+  // Same query key as the Events tab, so the list is fetched and cached once.
+  const { data: events, isRefetching, error: eventsError, refetch } = useQuery(EVENTS_QUERY);
 
-  const styles = createStyles(colors, insets, isWeb);
+  const styles = useMemo(() => createStyles(colors, insets, isWeb), [colors, insets, isWeb]);
 
   const quickActions = [
     { icon: "cpu", label: "Ari AI", route: "/(tabs)/ari", color: colors.primary, image: require("@/assets/images/aribot-mark.png") },
     { icon: "calendar", label: "Events", route: "/(tabs)/community", color: "#EF4444" },
-    { icon: "message-square", label: "Messages", route: "/(tabs)/more", color: "#3B82F6" },
+    { icon: "message-square", label: "Messages", route: "/messaging", color: "#3B82F6" },
   ];
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={eventsFetching} onRefresh={refetch} />}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      testID="screen-home"
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
@@ -64,7 +57,9 @@ export default function HomeScreen() {
             <Text style={[styles.specialty, { color: colors.primary }]}>{user.specialty}</Text>
           ) : null}
         </View>
-        <TouchableOpacity onPress={() => router.push("/(tabs)/more")} activeOpacity={0.8}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <RefreshButton onPress={() => refetch()} refreshing={isRefetching} testID="button-refresh-home" />
+        <TouchableOpacity onPress={() => router.push("/account")} activeOpacity={0.8} accessibilityLabel="Account" testID="button-home-avatar">
           <LinearGradient colors={["#2a7bff", "#12b5c9"]} style={styles.avatarCircle}>
             <Text style={styles.avatarInitials}>
               {(user?.name || "Dr")
@@ -76,6 +71,7 @@ export default function HomeScreen() {
             </Text>
           </LinearGradient>
         </TouchableOpacity>
+        </View>
       </View>
 
       <View style={[styles.ariCard, { backgroundColor: colors.primary }]}>
@@ -95,6 +91,7 @@ export default function HomeScreen() {
           style={styles.ariCardButton}
           onPress={() => router.push("/(tabs)/ari")}
           activeOpacity={0.85}
+          testID="button-start-consultation"
         >
           <Text style={styles.ariCardButtonText}>Start Consultation</Text>
           <Feather name="arrow-right" size={16} color={colors.primary} />
@@ -108,6 +105,7 @@ export default function HomeScreen() {
             style={[styles.quickAction, { backgroundColor: colors.card, borderColor: colors.border }]}
             onPress={() => router.push(action.route as any)}
             activeOpacity={0.8}
+            testID={`button-quick-${action.label.toLowerCase().replace(/[^a-z]+/g, "-")}`}
           >
             <View style={[styles.quickActionIcon, { backgroundColor: action.image ? "#ffffff" : action.color + "18" }]}>
               {action.image ? (
@@ -121,6 +119,10 @@ export default function HomeScreen() {
         ))}
       </View>
 
+      {eventsError && !events ? (
+        <ErrorState error={eventsError} onRetry={() => refetch()} testID="error-home-events" />
+      ) : null}
+
       {events && events.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -129,11 +131,13 @@ export default function HomeScreen() {
               <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
             </TouchableOpacity>
           </View>
-          {events.slice(0, 2).map((event: any) => (
+          {events.slice(0, 2).map((event) => (
             <TouchableOpacity
               key={event.id}
               style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.border }]}
               activeOpacity={0.8}
+              onPress={() => router.push("/(tabs)/community")}
+              testID={`card-home-event-${event.id}`}
             >
               <View style={[styles.eventDateBadge, { backgroundColor: colors.primary + "15" }]}>
                 <Text style={[styles.eventDateDay, { color: colors.primary }]}>
@@ -148,7 +152,7 @@ export default function HomeScreen() {
                   {event.title}
                 </Text>
                 <Text style={[styles.eventLocation, { color: colors.mutedForeground }]}>
-                  {event.location} • {event.cmeCredits > 0 ? `${event.cmeCredits} CME` : event.type}
+                  {event.location} • {(event.cmeCredits ?? 0) > 0 ? `${event.cmeCredits} CME` : event.type}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -164,15 +168,6 @@ function getTimeOfDay() {
   if (h < 12) return "morning";
   if (h < 17) return "afternoon";
   return "evening";
-}
-
-function formatRelativeTime(ts: number) {
-  const diff = Date.now() - ts;
-  const hours = Math.floor(diff / 3600000);
-  if (hours < 1) return "Just now";
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
 }
 
 function createStyles(colors: any, insets: any, isWeb: boolean) {

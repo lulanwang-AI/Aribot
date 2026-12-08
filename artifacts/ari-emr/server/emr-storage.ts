@@ -68,6 +68,10 @@ export const emrStorage = {
   async getEncountersByPatient(patientId: string): Promise<Encounter[]> {
     return db.select().from(encounters).where(eq(encounters.patientId, patientId)).orderBy(desc(encounters.encounterDate));
   },
+  async getEncounter(id: string): Promise<Encounter | undefined> {
+    const [e] = await db.select().from(encounters).where(eq(encounters.id, id));
+    return e;
+  },
   async getEncounters(): Promise<Encounter[]> {
     return db.select().from(encounters).orderBy(desc(encounters.encounterDate));
   },

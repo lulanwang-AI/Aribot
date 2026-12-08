@@ -23,6 +23,7 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { compressJson } from "./middlewares/compressJson";
 import "./ari/client";
 
 const app: Express = express();
@@ -48,6 +49,7 @@ app.use(
   }),
 );
 app.use(cors({ origin: true, credentials: true }));
+app.use(compressJson());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(detachMobileBearer);

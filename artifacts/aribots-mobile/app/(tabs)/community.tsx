@@ -10,94 +10,120 @@ import {
   FlatList,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
+import Feather from "@expo/vector-icons/Feather";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiPost } from "@/lib/api";
 import * as Haptics from "expo-haptics";
-
-type Tab = "events";
+import { ErrorState, InlineError, RefreshButton } from "@/components/QueryState";
+import { useAuth } from "@/lib/auth";
+import { EVENTS_QUERY, type MobileEvent } from "@/lib/queries";
 
 export default function CommunityScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === "web";
-  const [activeTab] = useState<Tab>("events");
+  const { user } = useAuth();
+  const myId = user?.id;
+  const queryClient = useQueryClient();
+  const { data: events, isLoading, isRefetching, error, refetch } = useQuery(EVENTS_QUERY);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: isWeb ? 67 : insets.top + 4, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Events</Text>
-      </View>
-      {activeTab === "events" && <EventsTab colors={colors} insets={insets} isWeb={isWeb} />}
-    </View>
-  );
-}
-
-function EventsTab({ colors, insets, isWeb }: any) {
-  const { data: events, isLoading, refetch } = useQuery({
-    queryKey: ["events"],
-    queryFn: () => apiGet<any[]>("/api/mobile/events"),
-    staleTime: 60000,
+  // Optimistic toggle: the button flips at once and rolls back if the server refuses.
+  const rsvp = useMutation({
+    mutationFn: (eventId: string) => apiPost<MobileEvent>(`/api/mobile/events/${eventId}/rsvp`, {}),
+    onMutate: async (eventId: string) => {
+      setRsvpError(null);
+      await queryClient.cancelQueries({ queryKey: EVENTS_QUERY.queryKey });
+      const previous = queryClient.getQueryData<MobileEvent[]>(EVENTS_QUERY.queryKey);
+      if (myId) {
+        queryClient.setQueryData<MobileEvent[]>(EVENTS_QUERY.queryKey, (list) =>
+          list?.map((e) => {
+            if (e.id !== eventId) return e;
+            const current = e.rsvps ?? [];
+            return { ...e, rsvps: current.includes(myId) ? current.filter((id) => id !== myId) : [...current, myId] };
+          }),
+        );
+      }
+      return { previous };
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData<MobileEvent[]>(EVENTS_QUERY.queryKey, (list) => list?.map((e) => (e.id === updated.id ? updated : e)));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    },
+    onError: (err, _eventId, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(EVENTS_QUERY.queryKey, ctx.previous);
+      setRsvpError(err instanceof Error ? err.message : "Couldn't update your RSVP. Please try again.");
+    },
   });
 
-  async function handleRsvp(eventId: string) {
-    try {
-      await apiPost(`/api/mobile/events/${eventId}/rsvp`, {});
-      refetch();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
-  }
-
   return (
-    <FlatList
-      data={events || []}
-      keyExtractor={item => item.id}
-      renderItem={({ item }) => (
-        <View style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={[styles.eventDate, { backgroundColor: colors.primary }]}>
-            <Text style={styles.eventDateDay}>{new Date(item.date).getDate()}</Text>
-            <Text style={styles.eventDateMonth}>{new Date(item.date).toLocaleString("default", { month: "short" })}</Text>
-          </View>
-          <View style={styles.eventInfo}>
-            <Text style={[styles.eventTitle, { color: colors.foreground }]}>{item.title}</Text>
-            <Text style={[styles.eventLocation, { color: colors.mutedForeground }]}>
-              {item.location}
-            </Text>
-            <View style={styles.eventMeta}>
-              {item.cmeCredits > 0 && (
-                <View style={[styles.cmeBadge, { backgroundColor: "#10B981" + "18" }]}>
-                  <Text style={[styles.cmeBadgeText, { color: "#10B981" }]}>{item.cmeCredits} CME</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]} testID="screen-events">
+      <View style={[styles.header, { paddingTop: isWeb ? 67 : insets.top + 4, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Events</Text>
+        <RefreshButton onPress={() => refetch()} refreshing={isRefetching} testID="button-refresh-events" />
+      </View>
+      <InlineError message={rsvpError} onDismiss={() => setRsvpError(null)} testID="text-rsvp-error" />
+      <FlatList
+        data={events || []}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => {
+          const going = !!myId && !!item.rsvps?.includes(myId);
+          const pending = rsvp.isPending && rsvp.variables === item.id;
+          return (
+            <View style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.border }]} testID={`card-event-${item.id}`}>
+              <View style={[styles.eventDate, { backgroundColor: colors.primary }]}>
+                <Text style={styles.eventDateDay}>{new Date(item.date).getDate()}</Text>
+                <Text style={styles.eventDateMonth}>{new Date(item.date).toLocaleString("default", { month: "short" })}</Text>
+              </View>
+              <View style={styles.eventInfo}>
+                <Text style={[styles.eventTitle, { color: colors.foreground }]}>{item.title}</Text>
+                <Text style={[styles.eventLocation, { color: colors.mutedForeground }]}>
+                  {item.location}
+                </Text>
+                <View style={styles.eventMeta}>
+                  {(item.cmeCredits ?? 0) > 0 && (
+                    <View style={[styles.cmeBadge, { backgroundColor: "#10B981" + "18" }]}>
+                      <Text style={[styles.cmeBadgeText, { color: "#10B981" }]}>{item.cmeCredits} CME</Text>
+                    </View>
+                  )}
+                  <Text style={[styles.eventAttendeesText, { color: colors.mutedForeground }]} testID={`text-attending-${item.id}`}>{item.rsvps?.length || 0} attending</Text>
                 </View>
-              )}
-              <Text style={[styles.eventAttendeesText, { color: colors.mutedForeground }]}>{item.rsvps?.length || 0} attending</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.rsvpBtn, going
+                  ? { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.primary }
+                  : { backgroundColor: colors.primary }, pending && { opacity: 0.6 }]}
+                onPress={() => rsvp.mutate(item.id)}
+                disabled={rsvp.isPending}
+                accessibilityRole="button"
+                accessibilityLabel={going ? "Cancel RSVP" : "RSVP"}
+                testID={`button-rsvp-${item.id}`}
+              >
+                <Text style={[styles.rsvpText, going && { color: colors.primary }]}>{going ? "Going" : "RSVP"}</Text>
+              </TouchableOpacity>
             </View>
+          );
+        }}
+        contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 + 84 : insets.bottom + 84 }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+        ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : error ? (
+          <ErrorState error={error} onRetry={() => refetch()} testID="error-events" />
+        ) : (
+          <View style={styles.emptyState}>
+            <Feather name="calendar" size={40} color={colors.mutedForeground} />
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No events yet</Text>
           </View>
-          <TouchableOpacity
-            style={[styles.rsvpBtn, { backgroundColor: colors.primary }]}
-            onPress={() => handleRsvp(item.id)}
-          >
-            <Text style={styles.rsvpText}>RSVP</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-      contentContainerStyle={[styles.list, { paddingBottom: isWeb ? 34 + 84 : insets.bottom + 84 }]}
-      showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} />}
-      scrollEnabled={!!events?.length}
-      ListEmptyComponent={isLoading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} /> : (
-        <View style={styles.emptyState}>
-          <Feather name="calendar" size={40} color={colors.mutedForeground} />
-          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No events yet</Text>
-        </View>
-      )}
-    />
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
   headerTitle: { fontSize: 24, fontWeight: "700" as const, fontFamily: "Inter_700Bold" },
   list: { padding: 16, gap: 12 },
   eventCard: { flexDirection: "row", borderRadius: 14, padding: 14, borderWidth: 1, gap: 12, alignItems: "center" },

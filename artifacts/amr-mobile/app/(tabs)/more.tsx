@@ -7,7 +7,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { BrandMark } from "@/components/Brand";
 import { Button, Card, Chip, ErrorText, KeyValue, ListRow, Loading, Screen, SectionTitle, Select, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
-import { CATEGORY_ORDER, amrApi } from "@/lib/amr";
+import { CATEGORY_ORDER, amrApi, caseKeys } from "@/lib/amr";
 import { getBaseUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
@@ -16,7 +16,7 @@ export default function MoreScreen() {
   const c = useColors();
   const { user, signOut } = useAuth();
   const { mode, setMode } = useTheme();
-  const reference = useQuery({ queryKey: ["amr", "reference"], queryFn: amrApi.reference, staleTime: Infinity });
+  const reference = useQuery({ queryKey: caseKeys.reference, queryFn: amrApi.reference, staleTime: Infinity });
 
   const categories = useMemo(() => {
     const syndromes = reference.data?.syndromes ?? [];
@@ -59,7 +59,7 @@ export default function MoreScreen() {
       />
 
       <SectionTitle>Syndrome guidance</SectionTitle>
-      <ErrorText error={reference.error} />
+      <ErrorText error={reference.error} onRetry={() => reference.refetch()} retrying={reference.isFetching} />
       {reference.isLoading ? (
         <Loading />
       ) : (

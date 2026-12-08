@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Platform,
   Pressable,
   RefreshControl,
@@ -14,7 +15,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -46,7 +47,20 @@ export function useToneColors(tone: Tone) {
   }
 }
 
-export function Screen({
+/**
+ * Long, unbounded lists render through a virtualised FlatList instead of
+ * mapping every row into the ScrollView. `header` holds whatever sits above
+ * the rows (search box, filters, errors) and scrolls with them.
+ */
+export interface ScreenList<T> {
+  data: readonly T[];
+  renderItem: (item: T, index: number) => React.ReactElement | null;
+  keyExtractor: (item: T, index: number) => string;
+  header?: ReactNode;
+  empty?: ReactNode;
+}
+
+export function Screen<T = unknown>({
   title,
   subtitle,
   children,
@@ -56,6 +70,7 @@ export function Screen({
   onRefresh,
   refreshing = false,
   footer,
+  list,
   testID,
 }: {
   title?: string;
@@ -67,12 +82,29 @@ export function Screen({
   onRefresh?: () => void;
   refreshing?: boolean;
   footer?: ReactNode;
+  /** When set, the body is a FlatList and `children` is ignored. */
+  list?: ScreenList<T>;
   testID?: string;
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  // Pull-to-refresh does nothing in a browser, so the web build gets a button.
+  const webRefresh =
+    onRefresh && Platform.OS === "web" ? (
+      <Pressable
+        onPress={onRefresh}
+        disabled={refreshing}
+        style={({ pressed }) => [styles.backBtn, { marginLeft: 0, backgroundColor: pressed ? c.muted : "transparent", opacity: refreshing ? 0.5 : 1 }]}
+        accessibilityRole="button"
+        accessibilityLabel="Refresh"
+        testID="button-refresh"
+      >
+        {refreshing ? <ActivityIndicator size="small" color={c.primary} /> : <Feather name="refresh-cw" size={19} color={c.foreground} />}
+      </Pressable>
+    ) : null;
+  const refreshControl = onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined;
   const header =
-    title || back || right ? (
+    title || back || right || webRefresh ? (
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         {back ? (
           <Pressable
@@ -97,6 +129,7 @@ export function Screen({
             </Text>
           ) : null}
         </View>
+        {webRefresh}
         {right}
       </View>
     ) : (
@@ -106,14 +139,32 @@ export function Screen({
   return (
     <View style={{ flex: 1, backgroundColor: c.background }} testID={testID}>
       {header}
-      {scroll ? (
+      {list ? (
+        <FlatList
+          style={{ flex: 1 }}
+          data={list.data}
+          renderItem={({ item, index }) => list.renderItem(item, index)}
+          keyExtractor={list.keyExtractor}
+          ListHeaderComponent={list.header ? <View style={styles.listHeader}>{list.header}</View> : null}
+          ListEmptyComponent={list.empty ? <>{list.empty}</> : null}
+          ItemSeparatorComponent={ListGap}
+          contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 110 }]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+          refreshControl={refreshControl}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={12}
+          maxToRenderPerBatch={12}
+          windowSize={9}
+        />
+      ) : scroll ? (
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}
           keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined
-          }
+          automaticallyAdjustKeyboardInsets
+          refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
         >
           {children}
@@ -124,6 +175,10 @@ export function Screen({
       {footer}
     </View>
   );
+}
+
+function ListGap() {
+  return <View style={{ height: 12 }} />;
 }
 
 export function Card({
@@ -239,13 +294,19 @@ export function Button({
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, error, children, testID }: { label: string; hint?: string; error?: string; children: ReactNode; testID?: string }) {
   const c = useColors();
   return (
     <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: c.mutedForeground }]}>{label}</Text>
+      <Text style={[styles.fieldLabel, { color: error ? c.bad : c.mutedForeground }]}>{label}</Text>
       {children}
-      {hint ? <Text style={[styles.hint, { color: c.mutedForeground }]}>{hint}</Text> : null}
+      {error ? (
+        <Text style={[styles.hint, { color: c.bad, fontFamily: fonts.medium }]} testID={testID ? `${testID}-error` : undefined}>
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text style={[styles.hint, { color: c.mutedForeground }]}>{hint}</Text>
+      ) : null}
     </View>
   );
 }
@@ -401,7 +462,7 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-export function ErrorText({ error }: { error: unknown }) {
+export function ErrorText({ error, onRetry, retrying = false }: { error: unknown; onRetry?: () => void; retrying?: boolean }) {
   const c = useColors();
   if (!error) return null;
   const message = error instanceof Error ? error.message : String(error);
@@ -409,6 +470,11 @@ export function ErrorText({ error }: { error: unknown }) {
     <View style={[styles.errorBox, { backgroundColor: c.badSoft, borderColor: c.bad + "66" }]} testID="text-error">
       <Feather name="alert-circle" size={16} color={c.bad} />
       <Text style={[styles.errorText, { color: c.bad }]}>{message}</Text>
+      {onRetry ? (
+        <Pressable onPress={onRetry} disabled={retrying} accessibilityRole="button" style={[styles.retryBtn, { borderColor: c.bad + "66", opacity: retrying ? 0.5 : 1 }]} testID="button-retry">
+          {retrying ? <ActivityIndicator size="small" color={c.bad} /> : <Text style={[styles.retryText, { color: c.bad }]}>Retry</Text>}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -438,9 +504,13 @@ export function Bullets({ items, tone }: { items: string[]; tone?: Tone }) {
   );
 }
 
-export function Body({ children, muted = false, style }: { children: ReactNode; muted?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Body({ children, muted = false, style, testID }: { children: ReactNode; muted?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
   const c = useColors();
-  return <Text style={[styles.body, { color: muted ? c.mutedForeground : c.foreground }, style as never]}>{children}</Text>;
+  return (
+    <Text style={[styles.body, { color: muted ? c.mutedForeground : c.foreground }, style as never]} testID={testID}>
+      {children}
+    </Text>
+  );
 }
 
 export function Heading({ children }: { children: ReactNode }) {
@@ -461,6 +531,10 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontFamily: fonts.bold, letterSpacing: -0.4 },
   subtitle: { fontSize: 14, marginTop: 2, fontFamily: fonts.regular },
   content: { padding: 16, gap: 12 },
+  listContent: { padding: 16 },
+  listHeader: { gap: 12, marginBottom: 12 },
+  retryBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, minWidth: 64, alignItems: "center" },
+  retryText: { fontSize: 13, fontFamily: fonts.semibold },
   card: { borderWidth: 1, padding: 14, gap: 8 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, marginBottom: 2 },
   sectionTitle: { fontSize: 12, fontFamily: fonts.semibold, letterSpacing: 1, textTransform: "uppercase" },

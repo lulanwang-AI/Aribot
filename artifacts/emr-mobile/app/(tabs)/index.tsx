@@ -1,33 +1,40 @@
-import { Feather } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
+import Feather from "@expo/vector-icons/Feather";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Card, Chip, Empty, ErrorText, ListRow, Loading, Screen, SectionTitle, fonts } from "@/components/ui";
+import { Card, Chip, ErrorText, ListRow, Screen, SectionState, SectionTitle, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
 import { useAuth } from "@/lib/auth";
-import { appointmentTone, emrApi, encounterTone, formatDateTime, formatISODate, formatTime, patientLine, shiftISODate, titleCase, todayISO, usePatients } from "@/lib/emr";
+import { appointmentTone, emrApi, encounterTone, formatDateTime, formatISODate, formatTime, patientLine, shiftISODate, titleCase, todayISO, usePatients, useRefetchOnFocus } from "@/lib/emr";
 
 export default function TodayScreen() {
   const c = useColors();
   const { user } = useAuth();
   const [date, setDate] = useState(todayISO());
-  const appointments = useQuery({ queryKey: ["appointments", date], queryFn: () => emrApi.appointments(date) });
+  const appointments = useQuery({ queryKey: ["appointments", date], queryFn: () => emrApi.appointments(date), placeholderData: keepPreviousData });
   const encounters = useQuery({ queryKey: ["encounters"], queryFn: emrApi.encounters });
   const patients = usePatients();
 
+  function refresh() {
+    void appointments.refetch();
+    void encounters.refetch();
+    void patients.refetch();
+  }
+  useRefetchOnFocus(refresh);
+
   const isToday = date === todayISO();
+  // While the next day loads, yesterday's rows stay visible but dimmed and are
+  // not presented as that day's schedule.
+  const showingOtherDay = appointments.isPlaceholderData;
   const openEncounters = (encounters.data ?? []).filter((e) => e.status !== "closed").slice(0, 6);
 
   return (
     <Screen
       title={isToday ? "Today" : "Schedule"}
       subtitle={user?.name ? `${user.name} · ${formatISODate(date)}` : formatISODate(date)}
-      onRefresh={() => {
-        appointments.refetch();
-        encounters.refetch();
-      }}
+      onRefresh={refresh}
       refreshing={appointments.isRefetching || encounters.isRefetching}
       right={
         <View style={styles.dateNav}>
@@ -44,25 +51,29 @@ export default function TodayScreen() {
       }
       testID="screen-today"
     >
-      <ErrorText error={appointments.error || encounters.error || patients.error} />
+      <ErrorText error={patients.error} onRetry={() => patients.refetch()} testID="text-patients-error" />
       <SectionTitle>Appointments</SectionTitle>
-      {appointments.isLoading || patients.isLoading ? (
-        <Loading label="Loading the schedule" />
-      ) : (appointments.data ?? []).length === 0 ? (
-        <Empty text={`Nothing booked for ${formatISODate(date)}.`} icon="calendar" />
-      ) : (
+      <SectionState
+        query={appointments}
+        isEmpty={(appointments.data ?? []).length === 0 && !showingOtherDay}
+        emptyText={`Nothing booked for ${formatISODate(date)}.`}
+        emptyIcon="calendar"
+        what="the schedule"
+        testID="section-appointments"
+      />
+      {appointments.isSuccess ? (
         (appointments.data ?? []).map((a) => {
           const p = patients.byId.get(a.patientId);
           return (
-            <Card key={a.id} onPress={() => router.push(`/patient/${a.patientId}`)} testID={`row-appointment-${a.id}`}>
+            <Card key={a.id} style={showingOtherDay ? { opacity: 0.4 } : undefined} onPress={() => router.push(`/patient/${a.patientId}`)} testID={`row-appointment-${a.id}`}>
               <View style={styles.apptRow}>
                 <View style={[styles.time, { backgroundColor: c.primarySoft }]}>
                   <Text style={[styles.timeText, { color: c.primary }]}>{formatTime(a.appointmentTime)}</Text>
                   <Text style={[styles.duration, { color: c.primary }]}>{a.duration} min</Text>
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.apptName, { color: c.foreground }]}>{p?.name ?? "Patient"}</Text>
-                  <Text style={[styles.apptMeta, { color: c.mutedForeground }]}>{patientLine(p)}</Text>
+                  <Text style={[styles.apptName, { color: c.foreground }]}>{p?.name ?? (patients.isPending ? "Loading patient" : "Patient")}</Text>
+                  {p ? <Text style={[styles.apptMeta, { color: c.mutedForeground }]}>{patientLine(p)}</Text> : null}
                   <Text style={[styles.apptReason, { color: c.foreground }]}>{a.reason}</Text>
                   <Text style={[styles.apptMeta, { color: c.mutedForeground }]}>
                     {a.provider} · {a.department} · {titleCase(a.visitType)}
@@ -73,14 +84,11 @@ export default function TodayScreen() {
             </Card>
           );
         })
-      )}
+      ) : null}
 
       <SectionTitle>Open encounters</SectionTitle>
-      {encounters.isLoading ? (
-        <Loading />
-      ) : openEncounters.length === 0 ? (
-        <Empty text="No open encounters." icon="file-text" />
-      ) : (
+      <SectionState query={encounters} isEmpty={openEncounters.length === 0} emptyText="No open encounters." emptyIcon="file-text" what="open encounters" testID="section-encounters" />
+      {encounters.isSuccess ? (
         openEncounters.map((e) => (
           <ListRow
             key={e.id}
@@ -93,7 +101,7 @@ export default function TodayScreen() {
             testID={`row-encounter-${e.id}`}
           />
         ))
-      )}
+      ) : null}
     </Screen>
   );
 }

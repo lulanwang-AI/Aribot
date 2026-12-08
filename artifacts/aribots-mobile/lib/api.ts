@@ -39,6 +39,33 @@ function getBaseUrl(): string {
   return "";
 }
 
+/** Absolute URL for a server path such as a relative `avatarUrl`. */
+export function resolveUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  if (/^(https?:|data:|blob:|file:)/i.test(path)) return path;
+  return `${getBaseUrl()}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+/** True when the server rejected our credentials (as opposed to a network failure). */
+export function isAuthError(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 401 || err.status === 403);
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+/** Registered by the auth provider: called when the server rejects the stored token. */
+export function setUnauthorizedHandler(fn: (() => void) | null) {
+  unauthorizedHandler = fn;
+}
+
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const token = await getToken();
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -46,55 +73,47 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   return headers;
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+async function errorFrom(res: { status: number; statusText?: string; json: () => Promise<any> }, sentToken: boolean): Promise<ApiError> {
+  const body = await res.json().catch(() => null);
+  const message =
+    (body && (typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : "")) ||
+    (res.status === 401 ? "Your session has expired. Please sign in again." : res.statusText || `Request failed (${res.status})`);
+  // Only a 401 on a request that carried our token means the session is dead.
+  if (res.status === 401 && sentToken) unauthorizedHandler?.();
+  return new ApiError(message, res.status);
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = await getAuthHeaders();
-  const res = await fetch(`${getBaseUrl()}${path}`, { headers });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `HTTP ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(`${getBaseUrl()}${path}`, {
+      ...options,
+      headers: { ...headers, ...(options.headers as Record<string, string> | undefined) },
+    });
+  } catch {
+    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
   }
+  if (!res.ok) throw await errorFrom(res, !!headers.Authorization);
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  const headers = await getAuthHeaders();
-  const res = await fetch(`${getBaseUrl()}${path}`, {
-    method: "POST",
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `HTTP ${res.status}`);
-  }
-  return res.json();
+export function apiGet<T>(path: string): Promise<T> {
+  return request<T>(path);
 }
 
-export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
-  const headers = await getAuthHeaders();
-  const res = await fetch(`${getBaseUrl()}${path}`, {
-    method: "PATCH",
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `HTTP ${res.status}`);
-  }
-  return res.json();
+export function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, { method: "POST", body: body !== undefined ? JSON.stringify(body) : undefined });
+}
+
+export function apiPatch<T>(path: string, body?: unknown): Promise<T> {
+  return request<T>(path, { method: "PATCH", body: body !== undefined ? JSON.stringify(body) : undefined });
 }
 
 // Compatibility helper consumed by the existing Clinical Workflow screens.
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers = await getAuthHeaders();
-  const res = await fetch(`${getBaseUrl()}${path}`, {
-    ...options, headers: { ...headers, ...options.headers },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || err.error || `HTTP ${res.status}`);
-  }
-  return res.json();
+export function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  return request<T>(path, options);
 }
 
 export interface AriImageAttachment {
@@ -102,55 +121,98 @@ export interface AriImageAttachment {
   data: string; // base64 (no data: prefix)
 }
 
-export async function streamAriChat(
-  query: string,
-  mode: "ari" | "er",
-  capability: string | null,
-  onDelta: (text: string) => void,
-  onDone: () => void,
-  onError: (msg: string) => void,
-  images?: AriImageAttachment[]
-): Promise<void> {
-  const { fetch: expoFetch } = await import("expo/fetch");
-  const headers = await getAuthHeaders();
-  const baseUrl = getBaseUrl();
+export interface AriHistoryTurn {
+  role: "user" | "assistant";
+  text: string;
+}
 
-  const res = await expoFetch(`${baseUrl}/api/mobile/ari/chat`, {
-    method: "POST",
-    headers: { ...headers, Accept: "text/event-stream" },
-    body: JSON.stringify({ query, mode, capability, images: images?.length ? images : undefined }),
-  });
+export interface AriStreamOptions {
+  query: string;
+  mode: "ari" | "er";
+  capability?: string | null;
+  images?: AriImageAttachment[];
+  /** Prior turns of this conversation, oldest first. */
+  history?: AriHistoryTurn[];
+  signal?: AbortSignal;
+  onDelta: (text: string) => void;
+}
 
-  if (!res.ok) {
-    onError("Failed to connect to Ari");
-    return;
-  }
+export type AriStreamResult = { status: "done" } | { status: "aborted" } | { status: "error"; message: string };
 
-  const reader = (res.body as any).getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+/**
+ * Streams an Ari answer. Always resolves (never throws) so callers can clear
+ * their streaming state in one place.
+ *
+ * The server frames each delta as one SSE event and splits embedded newlines
+ * across several `data:` lines, so an event's data lines are joined with "\n".
+ */
+export async function streamAriChat(opts: AriStreamOptions): Promise<AriStreamResult> {
+  const { query, mode, capability, images, history, signal, onDelta } = opts;
+  try {
+    const { fetch: expoFetch } = await import("expo/fetch");
+    const headers = await getAuthHeaders();
+    const res = await expoFetch(`${getBaseUrl()}/api/mobile/ari/chat`, {
+      method: "POST",
+      headers: { ...headers, Accept: "text/event-stream" },
+      body: JSON.stringify({
+        query,
+        mode,
+        capability: capability ?? null,
+        images: images?.length ? images : undefined,
+        history: history?.length ? history.slice(-10) : undefined,
+      }),
+      signal,
+    });
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
+    if (!res.ok) {
+      const err = await errorFrom(res as any, !!headers.Authorization);
+      return { status: "error", message: err.message };
+    }
+    if (!res.body) return { status: "error", message: "Ari returned an empty response." };
 
-    for (const line of lines) {
-      if (line.startsWith("data: ")) {
-        const data = line.slice(6);
-        if (data.trim()) onDelta(data);
-      } else if (line.startsWith("event: done")) {
-        onDone();
-        return;
-      } else if (line.startsWith("event: error")) {
-        onError("Ari encountered an error");
+    const reader = (res.body as any).getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let outcome: AriStreamResult | null = null;
+
+    const handleEvent = (raw: string) => {
+      let event = "message";
+      const data: string[] = [];
+      for (const line of raw.split("\n")) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data.push(line.startsWith("data: ") ? line.slice(6) : line.slice(5));
+      }
+      if (event === "done") { outcome = { status: "done" }; return; }
+      if (event === "error") {
+        let message = "Ari encountered an error.";
+        try { const p = JSON.parse(data.join("\n")); if (typeof p?.message === "string") message = p.message; } catch {}
+        outcome = { status: "error", message };
         return;
       }
+      if (data.length) onDelta(data.join("\n"));
+    };
+
+    while (!outcome) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+      let sep: number;
+      while (!outcome && (sep = buffer.indexOf("\n\n")) !== -1) {
+        handleEvent(buffer.slice(0, sep));
+        buffer = buffer.slice(sep + 2);
+      }
     }
+    if (outcome) {
+      try { await reader.cancel(); } catch {}
+      return outcome;
+    }
+    // The connection closed without the server's `done` event: the answer is
+    // incomplete and must not be presented as finished.
+    return { status: "error", message: "The connection dropped before Ari finished answering." };
+  } catch (err: any) {
+    if (signal?.aborted || err?.name === "AbortError") return { status: "aborted" };
+    return { status: "error", message: "Can't reach Ari. Check your connection and try again." };
   }
-  onDone();
 }
 
 // ── Ari voice: speech-to-text ───────────────────────────────────────────────
@@ -172,12 +234,30 @@ export async function transcribeAriAudio(uri: string, mimeType: string): Promise
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     body: form,
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `HTTP ${res.status}`);
-  }
+  if (!res.ok) throw await errorFrom(res, !!token);
   const data = await res.json();
   return (data.text || "").trim();
+}
+
+/** The TTS endpoint rejects longer inputs with 413. */
+export const ARI_TTS_MAX_CHARS = 4000;
+
+/** Trim text to the TTS limit, ending on a sentence where possible. */
+export function clampForSpeech(text: string): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= ARI_TTS_MAX_CHARS) return clean;
+  const cut = clean.slice(0, ARI_TTS_MAX_CHARS);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return end > ARI_TTS_MAX_CHARS * 0.6 ? cut.slice(0, end + 1) : cut;
+}
+
+/** Free the audio produced by synthesizeAriSpeech (blob URL on web, cache file on native). */
+export async function releaseAriSpeech(uri: string): Promise<void> {
+  try {
+    if (Platform.OS === "web") { URL.revokeObjectURL(uri); return; }
+    const FileSystem = await import("expo-file-system/legacy");
+    await FileSystem.deleteAsync(uri, { idempotent: true });
+  } catch {}
 }
 
 export async function synthesizeAriSpeech(text: string): Promise<string> {
@@ -185,12 +265,9 @@ export async function synthesizeAriSpeech(text: string): Promise<string> {
   const res = await fetch(`${getBaseUrl()}/api/mobile/ari/voice/tts`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text: clampForSpeech(text) }),
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `HTTP ${res.status}`);
-  }
+  if (!res.ok) throw await errorFrom(res, !!headers.Authorization);
   const blob = await res.blob();
   if (Platform.OS === "web") {
     return URL.createObjectURL(blob);

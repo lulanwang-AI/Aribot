@@ -27,6 +27,30 @@ export type * from "../../api-server/src/amr/types";
 
 export type StewardshipCaseView = StewardshipCase & { hoursToReview: number; reviewDue: boolean };
 
+/**
+ * The worklist projection served by GET /api/amr/cases?view=summary: the
+ * fields a list row needs, without the intake, the empiric recommendation,
+ * the timeline or the cultures (about 25 KB a case in the full record).
+ */
+export type StewardshipCaseSummary = Omit<StewardshipCaseView, "intake" | "empiric" | "timeline" | "cultures" | "targeted"> & {
+  targeted?: Pick<NonNullable<StewardshipCase["targeted"]>, "action" | "actionLabel">;
+};
+
+export const caseKeys = {
+  /** Prefix shared by every case list, for invalidation. */
+  lists: ["amr", "cases"] as const,
+  summary: ["amr", "cases", "summary"] as const,
+  detail: (id: string | undefined) => ["amr", "case", id] as const,
+  metrics: ["amr", "metrics"] as const,
+  reference: ["amr", "reference"] as const,
+};
+
+/** Reduces a full record to the worklist projection, to patch the cached list. */
+export function toCaseSummary(record: StewardshipCaseView): StewardshipCaseSummary {
+  const { intake: _intake, empiric: _empiric, timeline: _timeline, cultures: _cultures, targeted, ...rest } = record;
+  return { ...rest, targeted: targeted ? { action: targeted.action, actionLabel: targeted.actionLabel } : undefined };
+}
+
 export interface ReferenceData {
   knowledgeBaseVersion: string;
   syndromes: Pick<
@@ -74,6 +98,7 @@ export const amrApi = {
   antibiogram: (regionId: string) => api<AntibiogramView>(`/api/amr/antibiogram/${encodeURIComponent(regionId)}`),
   metrics: () => api<StewardshipMetrics>("/api/amr/metrics"),
   cases: () => api<StewardshipCaseView[]>("/api/amr/cases"),
+  caseSummaries: () => api<StewardshipCaseSummary[]>("/api/amr/cases?view=summary"),
   case: (id: string) => api<StewardshipCaseView>(`/api/amr/cases/${encodeURIComponent(id)}`),
   previewEmpiric: (intake: Intake) => api<EmpiricRecommendation>("/api/amr/recommend/empiric", { method: "POST", body: { intake } }),
   createCase: (payload: { mrn: string; patientLabel: string; ward: string; assignedTo: string; intake: Intake }) =>
