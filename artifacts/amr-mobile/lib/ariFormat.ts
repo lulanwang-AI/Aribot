@@ -61,7 +61,9 @@ function fromJson(line: string, sectionTitle: (id: string) => string): AriBlock 
   return null;
 }
 
-const LABEL = /^(?:[-*]\s+)?\**\s*ari_(section|claim|citation|step)\s*(\d+)?\s*\**\s*:?\s*\**\s*(.*)$/i;
+// Accepts "ari_claim: x", "**ari_step 4**", "> **ari_claim:** x" and
+// "ari_citation (PubMed): x".
+const LABEL = /^(?:>\s*)?(?:[-*]\s+)?\**\s*ari_(section|claim|citation|step)\s*(\d+)?\s*(?:\([^)]*\))?\s*:?\s*\**\s*:?\s*(.*)$/i;
 
 /** "ari_claim: text", "**ari_step 4**" and similar label forms. */
 function fromLabel(line: string, sectionTitle: (id: string) => string): AriBlock | null {
