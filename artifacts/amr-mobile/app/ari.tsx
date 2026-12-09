@@ -1,12 +1,14 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AriProse } from "@/components/AriProse";
 import { Screen, fonts } from "@/components/ui";
 import { useColors } from "@/hooks/useColors";
 import { streamAriChat, type AriTurn } from "@/lib/api";
+import { parseAriAnswer } from "@/lib/ariFormat";
 
 interface Message {
   id: string;
@@ -17,47 +19,46 @@ interface Message {
 }
 
 /**
- * Ari answers in prose with occasional single-line JSON markers
- * ({"ari_section": ...}, {"ari_claim": ...}, {"ari_citation": ...},
- * {"ari_step": ...}). The renderer turns those into headings, steps and
- * sources and leaves everything else as text.
+ * Ari answers in Markdown prose with structured markers for sections, steps,
+ * verified claims and sources. `parseAriAnswer` accepts the JSON-line form and
+ * the looser label form the model sometimes writes.
  */
-function AriText({ text }: { text: string }) {
+function AriText({ text, streaming }: { text: string; streaming?: boolean }) {
   const c = useColors();
-  const blocks: React.ReactNode[] = [];
-  let prose: string[] = [];
-  const flush = () => {
-    const body = prose.join("\n").trim();
-    if (body) blocks.push(<Text key={`p${blocks.length}`} style={[styles.ariBody, { color: c.foreground }]}>{body}</Text>);
-    prose = [];
-  };
-  for (const line of text.split("\n")) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-      let parsed: Record<string, unknown> | null = null;
-      try {
-        parsed = JSON.parse(trimmed);
-      } catch {
-        parsed = null;
-      }
-      if (parsed) {
-        flush();
-        if (typeof parsed.ari_section === "string") {
-          blocks.push(<Text key={`s${blocks.length}`} style={[styles.ariSection, { color: c.primary }]}>{parsed.ari_section.replace(/_/g, " ")}</Text>);
-        } else if (typeof parsed.ari_claim === "string") {
-          blocks.push(<Text key={`c${blocks.length}`} style={[styles.ariBody, { color: c.foreground }]}>{parsed.ari_claim}</Text>);
-        } else if (typeof parsed.ari_citation === "string") {
-          blocks.push(<Text key={`t${blocks.length}`} style={[styles.ariCite, { color: c.mutedForeground }]}>Source: {parsed.ari_citation}{typeof parsed.evidence_class === "string" ? ` (${parsed.evidence_class})` : ""}</Text>);
-        } else if (typeof parsed.ari_step === "number") {
-          blocks.push(<Text key={`n${blocks.length}`} style={[styles.ariBody, { color: c.foreground }]}>{parsed.ari_step}. {typeof parsed.description === "string" ? parsed.description : ""}</Text>);
+  const { blocks, trailing } = useMemo(() => parseAriAnswer(text, { streaming }), [text, streaming]);
+  const prose = { color: c.foreground, mutedColor: c.mutedForeground, linkColor: c.primary, fontSize: 14 };
+  return (
+    <View style={{ gap: 8 }}>
+      {blocks.map((block, i) => {
+        if (block.type === "section") return <Text key={i} style={[styles.ariSection, { color: c.primary }]}>{block.title}</Text>;
+        if (block.type === "step") {
+          return (
+            <View key={i} style={styles.ariRow}>
+              <Text style={[styles.ariStep, { color: c.primary }]}>{block.stepNumber ?? "•"}</Text>
+              <View style={{ flex: 1 }}>{block.content ? <AriProse text={block.content} {...prose} /> : null}</View>
+            </View>
+          );
         }
-        continue;
-      }
-    }
-    prose.push(line.replace(/<\/?ari_section[^>]*>/g, ""));
-  }
-  flush();
-  return <View style={{ gap: 6 }}>{blocks}</View>;
+        if (block.type === "claim") {
+          return (
+            <View key={i} style={[styles.ariClaim, { borderLeftColor: c.primary }]}>
+              <AriProse inline text={block.content} {...prose} />
+              {block.source ? <Text style={[styles.ariCite, { color: c.mutedForeground }]}>Verified against {block.source}</Text> : null}
+            </View>
+          );
+        }
+        if (block.type === "citation") {
+          return (
+            <View key={i}>
+              <AriProse inline text={`Source: ${block.source ?? ""}${block.content ? ` (${block.content})` : ""}${block.title ? ` ${block.title}` : ""}`} {...prose} color={c.mutedForeground} fontSize={12} />
+            </View>
+          );
+        }
+        return <AriProse key={i} text={block.content} {...prose} />;
+      })}
+      {trailing.trim() ? <Text style={[styles.ariBody, { color: c.foreground }]}>{trailing}</Text> : null}
+    </View>
+  );
 }
 
 export default function AriScreen() {
@@ -204,7 +205,7 @@ export default function AriScreen() {
             {m.role === "user" ? (
               <Text style={[styles.userText, { color: c.primaryForeground }]}>{m.text}</Text>
             ) : m.text ? (
-              <AriText text={m.text} />
+              <AriText text={m.text} streaming={m.streaming} />
             ) : m.streaming ? (
               <Text style={[styles.ariBody, { color: c.mutedForeground }]}>Ari is thinking…</Text>
             ) : null}
@@ -229,6 +230,9 @@ const styles = StyleSheet.create({
   userText: { fontSize: 15, fontFamily: fonts.regular, lineHeight: 21 },
   ariBody: { fontSize: 14, fontFamily: fonts.regular, lineHeight: 21 },
   ariSection: { fontSize: 12, fontFamily: fonts.semibold, textTransform: "uppercase", letterSpacing: 0.8, marginTop: 6 },
+  ariRow: { flexDirection: "row", gap: 10 },
+  ariStep: { fontSize: 14, fontFamily: fonts.semibold, minWidth: 16 },
+  ariClaim: { borderLeftWidth: 3, paddingLeft: 10, gap: 2 },
   ariCite: { fontSize: 12, fontFamily: fonts.regular, fontStyle: "italic" },
   error: { fontSize: 13, fontFamily: fonts.medium, marginTop: 6 },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1 },
