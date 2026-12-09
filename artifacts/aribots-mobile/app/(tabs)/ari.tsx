@@ -1,5 +1,6 @@
 import React, { memo, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
+  Linking,
   View,
   Text,
   StyleSheet,
@@ -24,6 +25,8 @@ import { useColors } from "@/hooks/useColors";
 import { streamAriChat, transcribeAriAudio, synthesizeAriSpeech, releaseAriSpeech, AriImageAttachment, AriHistoryTurn } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { AriProse } from "@/components/AriProse";
+import { parseAriAnswer, toPlainText } from "@/lib/ariFormat";
 import { ARI_CAPABILITIES } from "@/constants/ariCapabilities";
 import { AriSession, loadSessions, saveSession, deleteSession } from "@/lib/ariHistory";
 import * as Haptics from "expo-haptics";
@@ -53,15 +56,6 @@ function toHistory(messages: Message[]): AriHistoryTurn[] {
     .filter(m => !m.local && !m.streaming && m.content.trim() && m.content !== "(image)")
     .slice(-HISTORY_TURNS)
     .map(m => ({ role: m.role, text: m.content.slice(0, HISTORY_TURN_CHARS) }));
-}
-
-/** Readable text of an answer, without the structured JSON block syntax. Used for read-aloud. */
-function toSpokenText(content: string): string {
-  const { blocks } = parseAriBlocks(content, false);
-  return blocks
-    .map(b => (b.type === "section" ? b.title || "" : b.type === "citation" ? "" : b.content))
-    .filter(Boolean)
-    .join("\n");
 }
 
 /**
@@ -94,89 +88,7 @@ async function downscaleWebImage(uri: string): Promise<{ data: string; mediaType
   }
 }
 
-// Parser for Ari's structured block stream — mirrors the web app's parser
-// (artifacts/aribots-web/src/shared/ari/blocks.ts). The managed-agent system
-// prompt instructs the model to interleave JSON blocks (one per line) with
-// Markdown prose:
-//   { "ari_section": "<capability>", "mode": "ari" | "er" }
-//   { "ari_claim": "<text>", "verified": <bool>, "verification_source": "<text>" }
-//   { "ari_citation": "<source>", "doi_or_url": "<url>", "evidence_class": "<class>" }
-//   { "ari_step": <n>, "description": "<text>", "status": "complete|partial|no_result" }
-interface AriBlock {
-  type: "section" | "claim" | "step" | "citation" | "text";
-  title?: string;
-  source?: string;
-  content: string;
-  stepNumber?: number;
-}
-
-function tryParseStructuredLine(line: string): AriBlock | null {
-  const t = line.trim();
-  if (!t.startsWith("{") || !t.endsWith("}")) return null;
-  let parsed: any;
-  try {
-    parsed = JSON.parse(t);
-  } catch {
-    return null;
-  }
-  if (!parsed || typeof parsed !== "object") return null;
-
-  if (typeof parsed.ari_section === "string") {
-    const cap = ARI_CAPABILITIES.find(c => c.id === parsed.ari_section);
-    return { type: "section", title: cap ? cap.displayName : parsed.ari_section, content: "" };
-  }
-  if (typeof parsed.ari_claim === "string") {
-    return { type: "claim", content: parsed.ari_claim, source: typeof parsed.verification_source === "string" ? parsed.verification_source : undefined };
-  }
-  if (typeof parsed.ari_citation === "string") {
-    return { type: "citation", source: parsed.ari_citation, content: typeof parsed.evidence_class === "string" ? parsed.evidence_class : "" };
-  }
-  if (typeof parsed.ari_step === "number") {
-    return { type: "step", stepNumber: parsed.ari_step, content: typeof parsed.description === "string" ? parsed.description : "" };
-  }
-  return null;
-}
-
-function parseCommittedLines(fullText: string, blocks: AriBlock[]): void {
-  const proseBuffer: string[] = [];
-  let proseHadContent = false;
-  const flushProse = () => {
-    while (proseBuffer.length && proseBuffer[proseBuffer.length - 1] === "") proseBuffer.pop();
-    while (proseBuffer.length && proseBuffer[0] === "") proseBuffer.shift();
-    if (proseBuffer.length === 0) { proseBuffer.length = 0; proseHadContent = false; return; }
-    blocks.push({ type: "text", content: proseBuffer.join("\n") });
-    proseBuffer.length = 0;
-    proseHadContent = false;
-  };
-  for (const line of fullText.split("\n")) {
-    const structured = tryParseStructuredLine(line);
-    if (structured) { flushProse(); blocks.push(structured); continue; }
-    if (line.trim().length === 0 && !proseHadContent) continue;
-    proseBuffer.push(line);
-    if (line.trim().length > 0) proseHadContent = true;
-  }
-  flushProse();
-}
-
-/**
- * Parse an Ari response into ordered blocks. During streaming, only lines
- * before the last newline are committed to structured parsing — the trailing
- * fragment is returned raw so a half-arrived JSON line renders as live-typing
- * text instead of flickering between prose and a block.
- */
-function parseAriBlocks(text: string, streaming = false): { blocks: AriBlock[]; trailing: string } {
-  if (!streaming) {
-    const blocks: AriBlock[] = [];
-    parseCommittedLines(text, blocks);
-    if (blocks.length === 0 && text.trim()) blocks.push({ type: "text", content: text.trim() });
-    return { blocks, trailing: "" };
-  }
-  const lastNewline = text.lastIndexOf("\n");
-  if (lastNewline === -1) return { blocks: [], trailing: text };
-  const blocks: AriBlock[] = [];
-  parseCommittedLines(text.slice(0, lastNewline), blocks);
-  return { blocks, trailing: text.slice(lastNewline + 1) };
-}
+const sectionTitle = (id: string) => ARI_CAPABILITIES.find(c => c.id === id)?.displayName ?? id.replace(/[_-]+/g, " ");
 
 // Memoised: a finished answer is parsed once and never again while later
 // answers stream in.
@@ -188,7 +100,7 @@ const AriMessageContent = memo(function AriMessageContent({ text, isDark, isStre
   const mutedBorder = isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.72)";
   const mutedTxt = isDark ? "#9db0c2" : "#5a6c7d";
 
-  const { blocks, trailing } = useMemo(() => parseAriBlocks(text, isStreaming), [text, isStreaming]);
+  const { blocks, trailing } = useMemo(() => parseAriAnswer(text, { streaming: isStreaming, sectionTitle }), [text, isStreaming]);
   if (blocks.length === 0 && trailing.trim()) {
     return (
       <View>
@@ -208,13 +120,15 @@ const AriMessageContent = memo(function AriMessageContent({ text, isDark, isStre
         if (block.type === "section") return (
           <View key={i} style={[s.sectionBlock, { borderLeftColor: primary, backgroundColor: accent }]}>
             {block.title ? <Text style={[s.sectionTitle, { color: primary }]}>{block.title}</Text> : null}
-            <Text style={[s.sectionText, { color: txt }]}>{block.content}</Text>
           </View>
         );
         if (block.type === "claim") return (
           <View key={i} style={[s.claimBlock, { backgroundColor: accent, borderColor: primary + "40" }]}>
             <Feather name="check-circle" size={16} color={primary} />
-            <Text style={[s.claimText, { color: txt }]}>{block.content}</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AriProse inline text={block.content} color={txt} mutedColor={mutedTxt} linkColor={primary} fontSize={14} />
+              {block.source ? <Text style={[s.citationText, { color: mutedTxt }]}>{block.source}</Text> : null}
+            </View>
           </View>
         );
         if (block.type === "step") return (
@@ -222,19 +136,26 @@ const AriMessageContent = memo(function AriMessageContent({ text, isDark, isStre
             <LinearGradient colors={["#2a7bff","#12b5c9"]} style={s.stepDot}>
               <Text style={s.stepNum}>{block.stepNumber ?? i + 1}</Text>
             </LinearGradient>
-            <Text style={[s.stepText, { color: txt }]}>{block.content}</Text>
+            <View style={{ flex: 1 }}>
+              {block.content ? <AriProse text={block.content} color={txt} mutedColor={mutedTxt} linkColor={primary} fontSize={14} /> : null}
+            </View>
           </View>
         );
         if (block.type === "citation") return (
           <View key={i} style={[s.citationBlock, { backgroundColor: muted, borderColor: mutedBorder }]}>
             <Feather name="book-open" size={14} color={primary} />
             <View style={{ flex: 1 }}>
-              {block.source ? <Text style={[s.citationSource, { color: primary }]}>{block.source}</Text> : null}
+              {block.source ? <AriProse inline text={block.source} color={txt} mutedColor={mutedTxt} linkColor={primary} fontSize={13} /> : null}
+              {block.title ? (
+                <Text style={[s.citationText, { color: primary, textDecorationLine: "underline" }]} onPress={() => { if (/^https?:\/\//.test(block.title ?? "")) Linking.openURL(block.title as string).catch(() => {}); }}>
+                  {block.title}
+                </Text>
+              ) : null}
               {block.content ? <Text style={[s.citationText, { color: mutedTxt }]}>{block.content}</Text> : null}
             </View>
           </View>
         );
-        return <Text key={i} style={[s.msgText, { color: txt }]}>{block.content}</Text>;
+        return <AriProse key={i} text={block.content} color={txt} mutedColor={mutedTxt} linkColor={primary} />;
       })}
       {trailing.trim() ? <Text style={[s.msgText, { color: txt }]}>{trailing}</Text> : null}
       {isStreaming && <ActivityIndicator size="small" color={primary} style={{ alignSelf: "flex-start" }} />}
@@ -613,7 +534,7 @@ export default function AriScreen() {
     try {
       // Speak the readable text, not the raw JSON block syntax. The API layer
       // trims it to the endpoint's length limit.
-      const uri = await synthesizeAriSpeech(toSpokenText(msg.content) || msg.content);
+      const uri = await synthesizeAriSpeech(toPlainText(msg.content) || msg.content);
       if (speechReqRef.current !== reqId) {
         releaseAriSpeech(uri);
         return; // user cancelled or started another read-aloud meanwhile
@@ -1021,15 +942,11 @@ const s = StyleSheet.create({
   msgTextUser: { color: "#fff", fontSize: 15, fontFamily: "Inter_400Regular", lineHeight: 22 },
   sectionBlock: { borderLeftWidth: 3, paddingLeft: 12, paddingVertical: 8, paddingRight: 8, borderRadius: 8, gap: 4 },
   sectionTitle: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
-  sectionText: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 21 },
   claimBlock: { flexDirection: "row", alignItems: "flex-start", padding: 10, borderRadius: 10, borderWidth: 1, gap: 8 },
-  claimText: { flex: 1, fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
   stepBlock: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   stepDot: { width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 1 },
   stepNum: { color: "#fff", fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  stepText: { flex: 1, fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
   citationBlock: { flexDirection: "row", padding: 10, borderRadius: 10, borderWidth: 1, gap: 8, alignItems: "flex-start" },
-  citationSource: { fontSize: 12, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   citationText: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
   inputBar: { borderTopWidth: 1 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: 14, paddingTop: 12, gap: 10 },
