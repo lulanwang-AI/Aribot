@@ -1,6 +1,28 @@
+import { Cpu, Lightbulb, Users } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ActionLink, CtaBand, PageHero } from "@/components/site/PageBlocks";
-import { FaqSection, OurVisionSection, TeamSection } from "@/components/site/sections";
+import { ButtonLink, CardGrid, CtaBand, PageHero, Section, SectionHeader, Statement } from "@/components/site/system";
+import { FaqAccordion, TeamGrid } from "@/components/site/visuals/about";
+
+const VISION = [
+  {
+    icon: Lightbulb,
+    meta: "Our story",
+    title: "Started in an infectious disease practice",
+    body: "Our CEO, Dr. Chet Chea (Anucheat Chea, MD), is a board-certified Infectious Disease specialist in Kentfield, CA with 21 years of clinical experience treating HIV/AIDS, sepsis, antimicrobial resistance, and complex infections. A graduate of Ross University School of Medicine, Dr. Chea believes that integrating modern AI technology is essential to advancing medical science, enhancing patient care, and empowering clinicians in the pursuit of better outcomes.",
+  },
+  {
+    icon: Users,
+    meta: "Our people",
+    title: "Clinicians and engineers in one team",
+    body: "Our multidisciplinary team of clinicians, engineers, and advisors works on the gap between technology and medicine. Physicians and a clinical pharmacist review what Ari says in their own fields.",
+  },
+  {
+    icon: Cpu,
+    meta: "Our technology",
+    title: "Built for clinical data from the start",
+    body: "Ari runs on Anthropic's Claude behind a PHI guard, with server-side access control and an audit trail that never stores question text. The whitepaper and security pages describe the architecture in detail.",
+  },
+];
 
 export default function AboutPage() {
   return (
@@ -9,25 +31,43 @@ export default function AboutPage() {
       description="ARIbots is built by physicians for physicians: our vision, the team behind Ari, and answers to the questions clinicians ask us most."
     >
       <PageHero
-        eyebrow="About ARIbots"
-        title={
-          <>
-            Built by physicians,
-            <br />
-            <span className="text-[#75d4cf]">for physicians.</span>
-          </>
-        }
+        kicker="About ARIbots"
+        title="Built by physicians, for physicians."
         lede="Ari started as a clinical question tool for an infectious disease practice. It grew into a platform because the questions never stop at the answer: they continue into the prescription, the record and the next encounter."
         actions={
           <>
-            <ActionLink href="/request-demo" testId="link-about-demo">Talk to the team</ActionLink>
-            <ActionLink href="/whitepaper" variant="outline" testId="link-about-whitepaper">Read the whitepaper</ActionLink>
+            <ButtonLink href="/request-demo" arrow testId="link-about-demo">Talk to the team</ButtonLink>
+            <ButtonLink href="/whitepaper" variant="secondary" testId="link-about-whitepaper">Read the whitepaper</ButtonLink>
           </>
         }
       />
-      <OurVisionSection />
-      <TeamSection />
-      <FaqSection />
+
+      <Section id="vision" tone="paper">
+        <SectionHeader index="01" kicker="Vision" title="Why we build Ari" lede="Three things shape the platform: where it came from, who builds it, and how it is engineered." />
+        <CardGrid items={VISION} />
+      </Section>
+
+      <Section id="principle" tone="deep">
+        <Statement attribution="How we work">
+          Ari organises context and surfaces evidence. The clinician decides.
+        </Statement>
+      </Section>
+
+      <Section id="team" tone="tint">
+        <SectionHeader
+          index="02"
+          kicker="Team"
+          title="The people behind Ari"
+          lede="Clinicians, engineers and operators who understand that better care depends on better connective tissue."
+        />
+        <TeamGrid />
+      </Section>
+
+      <Section id="faq" tone="paper" width="narrow">
+        <SectionHeader index="03" kicker="Questions" title="What clinicians ask us most" />
+        <FaqAccordion />
+      </Section>
+
       <CtaBand
         title="Still have a question?"
         body="Clinicians, pharmacy leaders and compliance teams all ask different things. Send us yours."

@@ -1,10 +1,4 @@
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { ActionBadge, Pill } from "@/components/amr/primitives";
-import { SiteLayout } from "@/components/site/SiteLayout";
-import type { StewardshipAction } from "@/lib/amr";
 import {
-  ArrowRight,
   ClipboardList,
   Clock,
   Droplets,
@@ -13,407 +7,270 @@ import {
   History,
   Scale,
   ShieldAlert,
-  ShieldCheck,
   Syringe,
 } from "lucide-react";
+import { SiteLayout } from "@/components/site/SiteLayout";
+import {
+  ButtonLink,
+  Card,
+  CardGrid,
+  Cite,
+  CountUp,
+  CtaBand,
+  PageHero,
+  References,
+  Reveal,
+  Section,
+  SectionHeader,
+  Stagger,
+  Statement,
+  Steps,
+  TextLink,
+} from "@/components/site/system";
+import { AntibiogramVisual, ReviewVisual } from "@/components/site/visuals/amr";
 
 /**
  * Public product page for Ari AMR (/products/ari-amr, also /ari-amr and /amr).
  *
- * The audience is the people who have to sign off on the programme: pharmacy
- * directors, ID physicians and stewardship committee chairs. All of them have
- * been sold a black box before, so the page argues the way the product does -
- * by saying exactly what is measured, where the susceptibility figures come
- * from, and what the engine will not claim. No customer names, no invented
- * results, no borrowed credibility.
+ * The audience is the people who sign off on a stewardship programme:
+ * pharmacy directors, ID physicians and committee chairs. The page argues
+ * the way the product does, by saying exactly what is measured, where the
+ * susceptibility figures come from, and what the engine will not claim.
+ * No customer names, no invented results.
  *
- * Every claim below is checkable against the shipped types: the fourteen
- * intake questions are Q1 to Q14 on `Intake`, the reported figures are fields
- * on `StewardshipMetrics`, and the regimen guarantees are fields on
- * `RegimenRecommendation`. Nothing is described that the payload cannot show.
+ * Every claim is checkable against the shipped types: the fourteen intake
+ * questions are Q1 to Q14 on `Intake`, the reported figures are fields on
+ * `StewardshipMetrics`, and the regimen guarantees are fields on
+ * `RegimenRecommendation`.
  */
 
-const HOW_IT_WORKS: {
-  id: "screen" | "start" | "reassess";
-  step: string;
-  title: string;
-  lead: string;
-  body: string;
-  icon: typeof ClipboardList;
-}[] = [
+const HOW_IT_WORKS = [
   {
-    id: "screen",
-    step: "Step 1",
-    title: "Screen",
-    lead: "Fourteen questions, asked once.",
+    meta: "Before the first dose",
+    title: "Screen: fourteen questions, asked once",
     body:
       "Symptoms and onset, where the patient lives, travel, sick contacts, the suspected source, comorbidities, current medicines and any antibiotics in the last 90 days, allergies with the actual reaction, care setting, home environment, urinary catheter, tracheostomy, ventilator and implanted hardware. Each answer reweights the organism differential rather than adding to a score.",
-    icon: ClipboardList,
   },
   {
-    id: "start",
-    step: "Step 2",
-    title: "Start",
-    lead: "Ranked empiric regimens, with the dose already worked out.",
+    meta: "At the point of prescribing",
+    title: "Start: ranked empiric regimens, dose already worked out",
     body:
-      "Each option arrives with its agents, the route, the dose adjusted for creatinine clearance, the planned duration and the monitoring that goes with it. The narrowest regimen that still meets the coverage target is the one marked recommended, and the ranking says in words why it won.",
-    icon: Syringe,
+      "Each option arrives with its agents, the route, the dose adjusted for creatinine clearance, the planned duration and the monitoring that goes with it. The narrowest regimen that still meets the coverage target is marked recommended, and the ranking says in words why it won.",
   },
   {
-    id: "reassess",
-    step: "Step 3",
-    title: "Reassess",
-    lead: "The 48 to 72 hour checkpoint, booked the moment therapy starts.",
+    meta: "48 to 72 hours later",
+    title: "Reassess: one recorded decision",
     body:
-      "Cultures, susceptibilities and how the patient has actually responded go in. One recorded decision comes out, with the stop date attached to it.",
-    icon: Clock,
+      "The checkpoint is booked the moment therapy starts. Cultures, susceptibilities and how the patient has responded go in. One decision comes out: stop, narrow, continue, escalate or switch to oral, with the stop date attached.",
   },
 ];
 
-const REVIEW_ACTIONS: { action: StewardshipAction; label: string }[] = [
-  { action: "stop", label: "Stop" },
-  { action: "de_escalate", label: "Narrow" },
-  { action: "continue", label: "Continue" },
-  { action: "escalate", label: "Escalate" },
-  { action: "switch_iv_to_po", label: "Switch to oral" },
-];
-
-const METRICS: { label: string; unit: string; description: string }[] = [
+const METRICS = [
   {
-    label: "Days of therapy",
-    unit: "therapy days, by agent and by case",
-    description:
-      "Antimicrobial days accumulated per agent per patient. It is the denominator the broad-spectrum figure is read against, and it is reported as a count rather than as a rate against a patient-days figure the app does not hold.",
+    title: "Days of therapy",
+    meta: "Therapy days, by agent and by case",
+    body: "Antimicrobial days accumulated per agent per patient. Reported as a count rather than as a rate against a patient-days figure the app does not hold.",
   },
   {
-    label: "De-escalation rate",
-    unit: "share of empiric courses",
-    description:
-      "Empiric courses narrowed or stopped at the 48 to 72 hour review, rather than continued on the original agent by default. The stop rate is carried alongside it.",
+    title: "De-escalation rate",
+    meta: "Share of empiric courses",
+    body: "Empiric courses narrowed or stopped at the 48 to 72 hour review, rather than continued on the original agent by default. The stop rate is carried alongside it.",
   },
   {
-    label: "Broad-spectrum share",
-    unit: "share of all therapy days",
-    description:
-      "Days spent on broad, extended and reserve tier agents as a proportion of all therapy days, with the raw day count printed next to the ratio so the denominator is never hidden.",
+    title: "Broad-spectrum share",
+    meta: "Share of all therapy days",
+    body: "Days on broad, extended and reserve tier agents as a proportion of all therapy days, with the raw day count printed next to the ratio so the denominator is never hidden.",
   },
   {
-    label: "IV to oral candidates",
-    unit: "courses meeting the oral switch criteria",
-    description:
-      "Courses that clear the oral bioavailability, absorption and tolerating-oral criteria. Each one opens to the case, where the review record shows whether the switch was actually made.",
+    title: "IV to oral candidates",
+    meta: "Courses meeting the oral switch criteria",
+    body: "Courses that clear the oral bioavailability, absorption and tolerating-oral criteria. Each opens to the case, where the review record shows whether the switch was made.",
   },
   {
-    label: "Restricted agent use",
-    unit: "cases per restricted agent",
-    description:
-      "Cases carrying an agent that needs stewardship pre-authorisation, each with the indication documented at the time it was started.",
+    title: "Restricted agent use",
+    meta: "Cases per restricted agent",
+    body: "Cases carrying an agent that needs stewardship pre-authorisation, each with the indication documented at the time it was started.",
   },
   {
-    label: "Review timeliness",
-    unit: "reviews completed, due and overdue",
-    description:
-      "How many 48 to 72 hour reviews have been completed, how many are still inside their window, and how many are running past it. Each overdue case carries its own clock.",
+    title: "Review timeliness",
+    meta: "Completed, due and overdue",
+    body: "How many 48 to 72 hour reviews are complete, how many are inside their window, and how many are running past it. Each overdue case carries its own clock.",
   },
 ];
 
-const DEFENSIBLE: { title: string; body: string; icon: typeof FlaskConical }[] = [
+const DEFENSIBLE = [
   {
-    title: "Expected coverage against a named differential",
-    body:
-      "Every regimen states the weighted percent of the differential it is expected to cover, organism by organism, and marks what it misses. The differential is listed with the reason each organism is on it, so a disagreement can be about the organism rather than about the algorithm.",
     icon: FlaskConical,
+    title: "Expected coverage against a named differential",
+    body: "Every regimen states the weighted percent of the differential it is expected to cover, organism by organism, and marks what it misses. Each organism is listed with the reason it is there.",
   },
   {
-    title: "The antibiogram, and where it came from",
-    body:
-      "Susceptibility figures carry the region, the data source and the month they were last updated. A facility running its own CLSI-interpreted isolate data is labelled as such, and a region still on a shipped default profile is labelled as that.",
     icon: Grid3x3,
+    title: "The antibiogram, and where it came from",
+    body: "Susceptibility figures carry the region, the data source and the month they were last updated. Facility CLSI-interpreted data is labelled as such, and a region on a shipped default profile is labelled as that.",
   },
   {
-    title: "Allergy cross-reactivity assessed, not assumed",
-    body:
-      "A recorded allergy is read as a reaction and a severity, not a checkbox. Cross-reactivity is scored by allergy class with the published risk where one exists, and the verdict is stated plainly: contraindicated, avoid, or acceptable with caution.",
     icon: ShieldAlert,
+    title: "Allergy cross-reactivity assessed, not assumed",
+    body: "An allergy is read as a reaction and a severity, not a checkbox. Cross-reactivity is scored by class with the published risk where one exists: contraindicated, avoid, or acceptable with caution.",
   },
   {
-    title: "Doses adjusted to creatinine clearance",
-    body:
-      "Renal dosing is applied from the patient's clearance and the band that produced the dose is printed next to it. Dialysis and hepatic impairment are taken as inputs, and the agent's own pregnancy position and caveats are carried with the dose.",
     icon: Droplets,
+    title: "Doses adjusted to creatinine clearance",
+    body: "Renal dosing is applied from the patient's clearance and the band that produced the dose is printed next to it. Dialysis, hepatic impairment and pregnancy caveats are carried with the dose.",
   },
   {
-    title: "A stated spectrum cost",
-    body:
-      "Each regimen carries the ecological cost of the agents in it. Broadening is a visible trade rather than a silent one, which is what makes ranking the narrowest adequate regimen first something a committee can defend.",
     icon: Scale,
+    title: "A stated spectrum cost",
+    body: "Each regimen carries the ecological cost of its agents. Broadening is a visible trade rather than a silent one, which is what makes narrowest-adequate-first defensible to a committee.",
   },
   {
-    title: "Deterministic and versioned",
-    body:
-      "The same intake against the same antibiogram and the same knowledge base version returns the same ranked regimens, and that version is stamped on the recommendation. Nothing reaching a prescriber is generated prose dressed up as a rule.",
     icon: History,
+    title: "Deterministic and versioned",
+    body: "The same intake against the same antibiogram and knowledge base version returns the same ranked regimens, and that version is stamped on the recommendation. No generated prose dressed up as a rule.",
   },
 ];
 
-const WARD_REALITIES: { heading: string; body: string }[] = [
+const WARD_REALITIES = [
   {
-    heading: "Empiric therapy starts before the cultures",
-    body:
-      "The first dose is given against a differential, not against an organism. Getting it right means reasoning from the syndrome, the care setting, this patient's exposures and the resistance pattern where they live, in the few minutes that actually exist.",
+    icon: Syringe,
+    title: "Empiric therapy starts before the cultures",
+    body: "The first dose is given against a differential, not an organism: the syndrome, the care setting, this patient's exposures and the local resistance pattern, in the few minutes that exist.",
   },
   {
-    heading: "The 48 to 72 hour window is where stewardship is won or lost",
-    body:
-      "By then the culture is back and the patient has declared themselves. That is the moment therapy can be stopped, narrowed to the isolate, escalated to cover a gap, or moved to oral. Miss it and a broad empiric course quietly becomes a seven-day one.",
+    icon: Clock,
+    title: "The 48 to 72 hour window decides the course",
+    body: "By then the culture is back and the patient has declared themselves. Miss the window and a broad empiric course quietly becomes a seven-day one.",
   },
   {
-    heading: "Nothing on a ward schedules that conversation",
-    body:
-      "Handovers move, the team changes, and the review depends on somebody remembering. This tool exists to make that window a booked decision with a due time, a checklist and one recorded outcome, rather than an accident of who happened to be on that morning.",
+    icon: ClipboardList,
+    title: "Nothing on a ward schedules that conversation",
+    body: "Handovers move and teams change. Ari AMR makes the review a booked decision with a due time, a checklist and one recorded outcome.",
   },
 ];
 
-/** The sidebar's shield mark, reused so signed-out and signed-in look like one product. */
+const REFERENCES = [
+  {
+    n: 1,
+    text: "Antimicrobial Resistance Collaborators. Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis. Lancet. 2022;399:629-655.",
+    href: "https://doi.org/10.1016/S0140-6736(21)02724-0",
+    id: "doi:10.1016/S0140-6736(21)02724-0",
+  },
+  {
+    n: 2,
+    text: "Barlam TF, Cosgrove SE, Abbo LM, et al. Implementing an antibiotic stewardship program: guidelines by the Infectious Diseases Society of America and the Society for Healthcare Epidemiology of America. Clin Infect Dis. 2016;62:e51-77.",
+    href: "https://doi.org/10.1093/cid/ciw118",
+    id: "doi:10.1093/cid/ciw118",
+  },
+];
 
 export default function AriAmrPage() {
   return (
     <SiteLayout
-      theme="amr"
       loginHref="/sign-in?product=amr"
       title="Ari AMR | Antimicrobial Stewardship by ARIbots"
       description="Ari AMR supports evidence-based antimicrobial stewardship with case intake, ranked empiric regimens, antibiograms, and auditable 48-to-72-hour review."
     >
+      <PageHero
+        kicker="Ari AMR · Antimicrobial stewardship"
+        title="Get the empiric agent right on the first dose. Narrow it on the third day."
+        lede="Ari ranks empiric regimens against the organisms this patient is likely to have and the resistance pattern where they live, and puts the narrowest adequate one first. Then it drives the 48 to 72 hour decision that usually gets skipped."
+        actions={
+          <>
+            <ButtonLink href="/sign-in?product=amr" arrow testId="link-hero-signin">Sign in</ButtonLink>
+            <ButtonLink href="/guidance" variant="secondary" testId="link-hero-guidance">See how it decides</ButtonLink>
+            <ButtonLink href="/sign-in?product=amr" variant="secondary" testId="link-hero-demo">Try demo access</ButtonLink>
+          </>
+        }
+        meta={["Deterministic", "Versioned knowledge base", "Runs on your antibiogram", "Demo uses seeded sample data"]}
+        aside={<AntibiogramVisual />}
+      />
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Hero                                                             */}
-      {/* ---------------------------------------------------------------- */}
-      <section id="hero" className="relative scroll-mt-16 overflow-hidden border-b border-border/60 bg-gradient-to-b from-primary/[0.08] via-background to-background">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[46rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+      <Section id="why" tone="tint">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <SectionHeader
+            index="01"
+            kicker="Why stewardship"
+            title="Resistance is shaped one prescription at a time"
+            lede={
+              <>
+                The IDSA and SHEA guideline names prospective audit and feedback and preauthorisation as core stewardship
+                interventions<Cite n={2} />. Both depend on someone reviewing the course at the right moment. Ari AMR books that moment
+                and records what was decided.
+              </>
+            }
+            action={<TextLink href="/stewardship" testId="link-amr-stewardship">The full context</TextLink>}
+          />
+          <Reveal delay={0.1}>
+            <div className="rounded-2xl border border-[#dbe5e1] bg-white p-8">
+              <div className="font-display text-[3.4rem] font-medium leading-none tracking-[-0.02em] text-[#0c2230]">
+                <CountUp value={1.27} decimals={2} suffix="M" />
+                <Cite n={1} />
+              </div>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#3d5561]">
+                Deaths worldwide directly attributable to bacterial antimicrobial resistance in 2019.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section id="how-it-works">
+        <SectionHeader
+          index="02"
+          kicker="How it works"
+          title="Three points of contact per course"
+          lede="One screening pass before the first dose, one ranked choice at the point of prescribing, one decision when the cultures come back. Nothing else asks for the clinician's time."
         />
-        <div className="relative mx-auto w-full max-w-6xl px-6 py-16 lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <Pill className="border-primary/25 bg-primary/10 text-primary">
-              <ShieldCheck aria-hidden="true" className="h-3 w-3 shrink-0" />
-              Antimicrobial stewardship
-            </Pill>
-
-            <h1 className="mt-5 text-3xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              Get the empiric agent right on the first dose. Narrow it on the third day.
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Ari ranks empiric regimens against the organisms this patient is actually likely to
-              have and the resistance pattern where they live, and puts the narrowest adequate one
-              first. Then it drives the 48 to 72 hour decision that usually gets skipped: stop,
-              narrow, escalate, or switch to oral.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg">
-                <Link href="/sign-in?product=amr" data-testid="link-hero-signin">
-                  Sign in
-                  <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/guidance" data-testid="link-hero-guidance">
-                  See how it decides
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="ghost">
-                <Link href="/sign-in?product=amr" data-testid="link-hero-demo">
-                  Try demo access
-                </Link>
-              </Button>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-1.5">
-              <Pill className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300" data-testid="badge-amr-sample-data">
-                Demo uses seeded sample data
-              </Pill>
-              <Pill className="border-border bg-muted text-muted-foreground">Deterministic</Pill>
-              <Pill className="border-border bg-muted text-muted-foreground">Versioned knowledge base</Pill>
-              <Pill className="border-border bg-muted text-muted-foreground">Auditable case by case</Pill>
-              <Pill className="border-border bg-muted text-muted-foreground">Runs on your antibiogram</Pill>
-            </div>
-            <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-              The same intake against the same antibiogram returns the same ranked regimens every
-              time, with the knowledge base version stamped on the recommendation. Susceptibility
-              comes from your own facility's CLSI-interpreted data once it is loaded, not from a
-              national average.
-            </p>
-          </div>
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+          <Steps steps={HOW_IT_WORKS} />
+          <Reveal delay={0.15} className="lg:mt-12">
+            <ReviewVisual />
+          </Reveal>
         </div>
-      </section>
+      </Section>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* How it works                                                     */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="mx-auto w-full max-w-6xl px-6 py-14 lg:px-8 lg:py-20">
-        <div className="max-w-2xl">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Three points of contact per course
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            One screening pass before the first dose, one ranked choice at the point of prescribing,
-            one decision when the cultures come back. Nothing else asks for the clinician's time.
-          </p>
-        </div>
+      <Section id="metrics" tone="tint">
+        <SectionHeader
+          index="03"
+          kicker="What the programme reports"
+          title="Six figures a committee can open"
+          lede="These are defined here rather than illustrated with numbers from somebody else's hospital, because the only ones worth reading are your own. Every figure traces back to the cases behind it."
+        />
+        <CardGrid items={METRICS} />
+      </Section>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {HOW_IT_WORKS.map((card) => (
-            <article
-              key={card.id}
-              className="flex flex-col rounded-xl border border-card-border bg-card p-5"
-              data-testid={`card-how-${card.id}`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-                >
-                  <card.icon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {card.step}
-                  </p>
-                  <h3 className="text-sm font-semibold leading-tight text-foreground">{card.title}</h3>
-                </div>
-              </div>
+      <Section id="defensible">
+        <SectionHeader
+          index="04"
+          kicker="Show the working"
+          title="A recommendation a prescriber can interrogate"
+          lede="Advice that cannot be taken apart is advice a clinician is right not to trust. Every regimen shows its working before anyone is asked to accept it."
+        />
+        <CardGrid items={DEFENSIBLE} columns={2} />
+      </Section>
 
-              <p className="mt-4 text-sm font-medium leading-snug text-foreground">{card.lead}</p>
-              <p className="mt-2 flex-1 text-xs leading-relaxed text-muted-foreground">{card.body}</p>
-
-              {card.id === "reassess" && (
-                <div className="mt-4 border-t border-border/60 pt-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    The five outcomes
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {REVIEW_ACTIONS.map((item) => (
-                      <ActionBadge key={item.action} action={item.action} label={item.label} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </article>
+      <Section id="wards" tone="deep">
+        <Statement attribution="Built for the way wards work">
+          Stewardship is won or lost in a window nobody schedules. Ari AMR puts it on the list.
+        </Statement>
+        <Stagger className="mt-14 grid gap-5 md:grid-cols-3">
+          {WARD_REALITIES.map((w) => (
+            <Card key={w.title} {...w} tone="dark" />
           ))}
-        </div>
-      </section>
+        </Stagger>
+      </Section>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* What the programme reports                                       */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="border-y border-border/60 bg-muted/30">
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              What the programme reports
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Stewardship is judged on a small number of figures, and a committee cannot defend one
-              it cannot open. These are the measures the app keeps. They are defined here rather than
-              illustrated with numbers from somebody else's hospital, because the only ones worth
-              reading are your own.
-            </p>
-          </div>
+      <Section id="references" tone="tint" width="narrow">
+        <References items={REFERENCES} />
+      </Section>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {METRICS.map((metric) => (
-              <div
-                key={metric.label}
-                className="rounded-lg border border-card-border bg-card p-4"
-                data-testid={`metric-${metric.label.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {metric.label}
-                </p>
-                <p className="mt-1 text-[11px] font-medium text-primary">{metric.unit}</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{metric.description}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            Every figure traces back to the individual cases behind it, so a number that looks wrong
-            can be opened, read and corrected at the case rather than argued about in the abstract.
-          </p>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Why the recommendation is defensible                             */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="mx-auto w-full max-w-6xl px-6 py-14 lg:px-8 lg:py-20">
-        <div className="max-w-2xl">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            A recommendation a prescriber can interrogate
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Advice that cannot be taken apart is advice a clinician is right not to trust. Every
-            regimen shows its working before anyone is asked to accept it.
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {DEFENSIBLE.map((item) => (
-            <article
-              key={item.title}
-              className="rounded-xl border border-card-border bg-card p-5"
-              data-testid={`card-defensible-${item.title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-            >
-              <div className="flex gap-3">
-                <span aria-hidden="true" className="mt-0.5 shrink-0 text-primary">
-                  <item.icon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-semibold leading-snug text-foreground">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Built for the way wards actually work                            */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="border-t border-border/60 bg-gradient-to-b from-primary/[0.05] to-background">
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 lg:px-8 lg:py-20">
-          <h2 className="max-w-2xl text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Built for the way wards actually work
-          </h2>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {WARD_REALITIES.map((item) => (
-              <div key={item.heading} className="border-l-2 border-primary/40 pl-4">
-                <h3 className="text-sm font-semibold leading-snug text-foreground">{item.heading}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button asChild>
-              <Link href="/sign-in?product=amr" data-testid="link-cta-signin">
-                Sign in
-                <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/guidance" data-testid="link-cta-guidance">
-                See how it decides
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
+      <CtaBand
+        title="Run it on your own antibiogram"
+        body="Sign in with the demo account to see a seeded ward, or book a walkthrough with a clinician on our team using your service's cases."
+        primary={{ label: "Sign in", href: "/sign-in?product=amr", testId: "link-cta-signin" }}
+        secondary={{ label: "See how it decides", href: "/guidance", testId: "link-cta-guidance" }}
+      />
     </SiteLayout>
   );
 }
