@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ButtonLink, CtaBand, PageHero, Section, SectionHeader, Split, Stagger, TextLink, PhotoBand } from "@/components/site/system";
+import { ButtonLink, CtaBand, PageHero, Section, SectionHeader, Split, Stagger, TextLink, PhotoBand, BlendBand } from "@/components/site/system";
 import { RoleVisual } from "@/components/site/visuals/solutions";
 
 const ROLES = [
@@ -145,6 +145,14 @@ export default function SolutionsPage() {
           />
         </Section>
       ))}
+
+      <BlendBand
+        photo={{ name: "care-team", alt: "Three clinicians discussing a case around a tablet" }}
+        kicker="Shared safeguards"
+        title="Every role, one set of safeguards."
+        body="The PHI guard, the citations and the audit trail sit underneath every workspace, whichever door a team comes through."
+        action={<TextLink href="/security" testId="link-solutions-blend-security">How we protect clinical data</TextLink>}
+      />
 
       <Section id="fit" tone="paper">
         <SectionHeader

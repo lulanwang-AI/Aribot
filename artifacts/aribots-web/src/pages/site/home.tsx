@@ -14,6 +14,7 @@ import {
   Steps,
   TextLink,
   PhotoBand,
+  BlendBand,
 } from "@/components/site/system";
 import { AriAnswerMock, WorkspaceDiagram } from "@/components/site/visuals/home";
 
@@ -97,7 +98,7 @@ export default function HomePage() {
         />
       </Section>
 
-      <Section id="stewardship" tone="deep">
+      <Section id="stewardship" tone="deep" photo={{ name: "scientist-screen", alt: "A scientist analysing laboratory data on a computer screen" }}>
         <SectionHeader
           index="03"
           kicker="Why stewardship"
@@ -141,6 +142,14 @@ export default function HomePage() {
           action={<TextLink href="/science" testId="link-home-science">Read our methods and limits</TextLink>}
         />
       </Section>
+
+      <BlendBand
+        photo={{ name: "physician-records", alt: "A physician reviewing patient records on a tablet at a ward desk" }}
+        kicker="At the point of care"
+        title="Evidence, stewardship and the record, connected."
+        body="Intelligence, stewardship and the medical record stay in conversation, and every claim Ari makes arrives with its source."
+        action={<TextLink href="/how-it-works" testId="link-home-blend-how">See how Ari answers</TextLink>}
+      />
 
       <Section id="trust">
         <SectionHeader

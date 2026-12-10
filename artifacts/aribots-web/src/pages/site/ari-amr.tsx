@@ -252,7 +252,7 @@ export default function AriAmrPage() {
         <CardGrid items={DEFENSIBLE} columns={2} />
       </Section>
 
-      <Section id="wards" tone="deep">
+      <Section id="wards" tone="deep" photo={{ name: "hallway-consult", alt: "Two clinicians consulting a chart in a hospital corridor", blend: "center" }}>
         <Statement attribution="Built for the way wards work">
           Stewardship is won or lost in a window nobody schedules. Ari AMR puts it on the list.
         </Statement>

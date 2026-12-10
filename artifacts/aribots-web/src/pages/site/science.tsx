@@ -160,7 +160,7 @@ export default function SciencePage() {
         />
       </Section>
 
-      <Section id="why" tone="deep">
+      <Section id="why" tone="deep" photo={{ name: "physician-tablet", alt: "A physician reading clinical results on a tablet", blend: "center" }}>
         <div className="mb-8 flex justify-center">
           <Kicker index="03" tone="dark">Why this matters</Kicker>
         </div>

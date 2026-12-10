@@ -41,14 +41,14 @@ export default function AboutPage() {
           </>
         }
       />
-      <PhotoBand photos={[{ name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Research" }, { name: "care-team", alt: "Three clinicians discussing a case around a tablet", label: "Clinicians" }]} />
+      <PhotoBand photos={[{ name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Research" }]} />
 
       <Section id="vision" tone="paper">
         <SectionHeader index="01" kicker="Vision" title="Why we build Ari" lede="Three things shape the platform: where it came from, who builds it, and how it is engineered." />
         <CardGrid items={VISION} />
       </Section>
 
-      <Section id="principle" tone="deep">
+      <Section id="principle" tone="deep" photo={{ name: "care-team", alt: "Three clinicians discussing a case around a tablet", blend: "center" }}>
         <Statement attribution="How we work">
           Ari organises context and surfaces evidence. The clinician decides.
         </Statement>

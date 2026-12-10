@@ -129,7 +129,7 @@ export default function PlatformPage() {
         <CardGrid items={GUARANTEES} />
       </Section>
 
-      <Section id="statement" tone="deep">
+      <Section id="statement" tone="deep" photo={{ name: "physician-records", alt: "A physician reviewing patient records on a tablet", blend: "center" }}>
         <Statement attribution="Platform principle">
           The model is one component. The guard, the citations and the audit trail are what make it fit for clinical work.
         </Statement>
