@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -451,3 +451,15 @@
   .landing-shell section#hero h1 { font-size: 2.8rem; }
   .landing-shell section#applications { padding-top: 5rem; padding-bottom: 5rem; }
 }
+
+/* Public marketing site: one shell for every page (see components/site/system.tsx). */
+.site-shell {
+  background: #fafbf9;
+  color: #0c2230;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.site-shell ::selection { background: #c7ebe4; color: #0c2230; }
+.site-shell .font-display { font-optical-sizing: auto; }
+html:has(.site-shell) { scroll-padding-top: 5rem; }

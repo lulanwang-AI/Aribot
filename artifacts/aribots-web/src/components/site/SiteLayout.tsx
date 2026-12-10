@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ChevronDown, Mail, Menu, MessageSquare, Phone, X } from "lucide-react";
+import { ChevronDown, Mail, Menu, Phone, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ScrollProgress } from "./system";
 import aribotLogoPath from "@assets/aribot-mark-primary-1024_1777274279204.png";
 import { ComplianceBadges } from "./ComplianceBadges";
 
@@ -14,12 +16,31 @@ export const PRODUCT_LINKS = [
   { label: "Ari EMR", href: "/products/ari-emr", blurb: "The longitudinal patient record" },
 ] as const;
 
+/** Top-level navigation. Groups open as menus; plain entries are links. */
+export const NAV_GROUPS = [
+  {
+    label: "Products",
+    items: [
+      ...PRODUCT_LINKS,
+      { label: "Mobile apps", href: "/mobile", blurb: "All three workspaces on iOS, Android and the web" },
+      { label: "Platform overview", href: "/platform", blurb: "How the three workspaces share one system" },
+    ],
+  },
+  {
+    label: "Approach",
+    items: [
+      { label: "How Ari works", href: "/how-it-works", blurb: "From a clinical question to a cited answer" },
+      { label: "Science & evidence", href: "/science", blurb: "Our methods, evaluation and limits" },
+      { label: "Why stewardship", href: "/stewardship", blurb: "The antimicrobial resistance problem, in numbers" },
+      { label: "Security & privacy", href: "/security", blurb: "How clinical data is protected" },
+    ],
+  },
+] as const;
+
 const PRIMARY_LINKS = [
-  { label: "Platform", href: "/platform" },
-  { label: "Mobile", href: "/mobile" },
-  { label: "Security", href: "/security" },
-  { label: "About", href: "/about" },
+  { label: "Solutions", href: "/solutions" },
   { label: "Whitepaper", href: "/whitepaper" },
+  { label: "About", href: "/about" },
 ] as const;
 
 const SOCIAL_LINKS = [
@@ -48,209 +69,221 @@ function isActive(location: string, href: string) {
   return location === href || location.startsWith(`${href}/`);
 }
 
+type NavItem = { label: string; href: string; blurb?: string };
+
+function NavMenu({ label, items, location }: { label: string; items: readonly NavItem[]; location: string }) {
+  const [open, setOpen] = useState(false);
+  const active = items.some((i) => isActive(location, i.href));
+  useEffect(() => setOpen(false), [location]);
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-[14px] transition-colors ${active ? "font-semibold text-[#0c2230]" : "text-[#3d5561] hover:text-[#0c2230]"}`}
+        data-testid={`link-nav-${label.toLowerCase()}`}
+      >
+        {label}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.18 }}
+            className="absolute left-1/2 top-full -translate-x-1/2 pt-2"
+            data-testid={`menu-${label.toLowerCase()}`}
+          >
+            <div className="w-[22rem] rounded-2xl border border-[#dbe5e1] bg-white p-2 shadow-[0_24px_60px_-28px_rgba(12,34,48,0.4)]">
+              {items.map((p) => (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className={`block rounded-xl px-4 py-3 transition-colors hover:bg-[#f0f5f3] ${isActive(location, p.href) ? "bg-[#f0f5f3]" : ""}`}
+                  data-testid={`link-nav-${p.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                >
+                  <div className="text-[14px] font-semibold text-[#0c2230]">{p.label}</div>
+                  {p.blurb && <div className="mt-0.5 text-[13px] text-[#6b8089]">{p.blurb}</div>}
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function SiteHeader({ loginHref = "/sign-in" }: { loginHref?: string }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [productsOpen, setProductsOpen] = useState(false);
-  const productsActive = location.startsWith("/products") || location === "/ari-amr" || location === "/amr";
+  const [scrolled, setScrolled] = useState(false);
 
+  useEffect(() => setMobileOpen(false), [location]);
   useEffect(() => {
-    setMobileOpen(false);
-    setProductsOpen(false);
-  }, [location]);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const linkClass = (active: boolean) =>
-    `text-sm transition-colors ${active ? "text-white font-semibold" : "text-white/80 hover:text-[#4A90D9]"}`;
+  const flatClass = (active: boolean) =>
+    `rounded-full px-3 py-2 text-[14px] transition-colors ${active ? "font-semibold text-[#0c2230]" : "text-[#3d5561] hover:text-[#0c2230]"}`;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#111]/90 backdrop-blur-md border-b border-white/10" data-testid="site-header">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-        <Link href="/" className="flex items-center gap-3" data-testid="link-navbar-logo">
-          <img src={aribotLogoPath} alt="ARIbots" className="h-9 w-9 rounded object-contain" />
-          <span className="text-white font-semibold tracking-tight hidden sm:inline">ARIbots</span>
+    <nav
+      className={`fixed left-0 right-0 top-0 z-50 border-b backdrop-blur-xl transition-colors duration-300 ${
+        scrolled || mobileOpen ? "border-[#dbe5e1] bg-[#fafbf9]/90" : "border-transparent bg-[#fafbf9]/60"
+      }`}
+      data-testid="site-header"
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5" data-testid="link-navbar-logo">
+          <img src={aribotLogoPath} alt="ARIbots" className="h-8 w-8 rounded object-contain" />
+          <span className="font-semibold tracking-tight text-[#0c2230]">ARIbots</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-7">
-          <div
-            className="relative"
-            onMouseEnter={() => setProductsOpen(true)}
-            onMouseLeave={() => setProductsOpen(false)}
-          >
-            <button
-              type="button"
-              onClick={() => setProductsOpen((v) => !v)}
-              aria-expanded={productsOpen}
-              className={`${linkClass(productsActive)} inline-flex items-center gap-1`}
-              data-testid="link-nav-products"
-            >
-              Products
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${productsOpen ? "rotate-180" : ""}`} />
-            </button>
-            {productsOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3" data-testid="menu-products">
-                <div className="w-80 rounded-2xl border border-white/10 bg-[#141a21] p-2 shadow-2xl">
-                  {PRODUCT_LINKS.map((p) => (
-                    <Link
-                      key={p.href}
-                      href={p.href}
-                      className={`block rounded-xl px-4 py-3 transition-colors hover:bg-white/5 ${isActive(location, p.href) ? "bg-white/5" : ""}`}
-                      data-testid={`link-nav-${p.label.toLowerCase().replace(/\s+/g, "-")}`}
-                    >
-                      <div className="text-sm font-semibold text-white">{p.label}</div>
-                      <div className="text-xs text-white/50 mt-0.5">{p.blurb}</div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+        <div className="hidden items-center gap-1 lg:flex">
+          {NAV_GROUPS.map((g) => (
+            <NavMenu key={g.label} label={g.label} items={g.items} location={location} />
+          ))}
           {PRIMARY_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={linkClass(isActive(location, l.href))}
-              data-testid={`link-nav-${l.label.toLowerCase()}`}
-            >
+            <Link key={l.href} href={l.href} className={flatClass(isActive(location, l.href))} data-testid={`link-nav-${l.label.toLowerCase()}`}>
               {l.label}
             </Link>
           ))}
-          <Link href={loginHref} className={linkClass(false)} data-testid="link-nav-login">
+        </div>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link href={loginHref} className={flatClass(false)} data-testid="link-nav-login">
             Sign in
           </Link>
           <Link
             href="/request-demo"
-            className="text-sm font-semibold px-5 py-2 bg-[#4A90D9] text-white rounded-full hover:bg-[#5BA0E9] transition-colors"
+            className="rounded-full bg-[#0c2230] px-5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#0f766e]"
             data-testid="link-nav-request-demo"
           >
             Request a demo
           </Link>
         </div>
 
-        <div className="md:hidden flex items-center gap-3">
+        <div className="flex items-center gap-2 lg:hidden">
           <Link
             href="/request-demo"
-            className="text-xs font-semibold px-4 py-1.5 bg-[#4A90D9] text-white rounded-full hover:bg-[#5BA0E9] transition-colors"
+            className="rounded-full bg-[#0c2230] px-4 py-1.5 text-xs font-semibold text-white"
             data-testid="link-mobile-request-demo"
           >
             Request demo
           </Link>
           <button
             type="button"
-            className="text-white"
+            className="p-2 text-[#0c2230]"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             data-testid="button-mobile-menu"
           >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden bg-[#111]/95 border-t border-white/10 px-4 pb-4" data-testid="menu-mobile">
-          <p className="pt-3 pb-1 text-[10px] uppercase tracking-widest text-white/40 font-semibold">Products</p>
-          {PRODUCT_LINKS.map((p) => (
-            <Link
-              key={p.href}
-              href={p.href}
-              className="block py-2.5 pl-3 text-white/80 hover:text-[#4A90D9] transition-colors text-sm"
-              data-testid={`link-mobile-${p.label.toLowerCase().replace(/\s+/g, "-")}`}
-            >
-              {p.label}
-            </Link>
-          ))}
-          <div className="my-2 h-px bg-white/10" />
-          {PRIMARY_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="block py-2.5 text-white/80 hover:text-[#4A90D9] transition-colors text-sm"
-              data-testid={`link-mobile-${l.label.toLowerCase()}`}
-            >
-              {l.label}
-            </Link>
-          ))}
-          <Link href={loginHref} className="block py-2.5 text-white/80 hover:text-[#4A90D9] transition-colors text-sm" data-testid="link-mobile-login">
-            Sign in
-          </Link>
-          <a
-            href={CONTACT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block py-2.5 text-white/80 hover:text-[#4A90D9] transition-colors text-sm"
-            data-testid="link-mobile-contact"
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-[#dbe5e1] bg-[#fafbf9] px-5 lg:hidden"
+            data-testid="menu-mobile"
           >
-            Contact
-          </a>
-        </div>
-      )}
+            {NAV_GROUPS.map((g) => (
+              <div key={g.label} className="border-b border-[#dbe5e1] py-3">
+                <p className="pb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6b8089]">{g.label}</p>
+                {g.items.map((p) => (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    className="block py-2 text-[15px] text-[#0c2230]"
+                    data-testid={`link-mobile-${p.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+            <div className="py-3">
+              {PRIMARY_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="block py-2 text-[15px] text-[#0c2230]" data-testid={`link-mobile-${l.label.toLowerCase()}`}>
+                  {l.label}
+                </Link>
+              ))}
+              <Link href={loginHref} className="block py-2 text-[15px] text-[#0c2230]" data-testid="link-mobile-login">
+                Sign in
+              </Link>
+              <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="block py-2 text-[15px] text-[#0c2230]" data-testid="link-mobile-contact">
+                Contact
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
 
+const FOOTER_COLUMNS = [
+  {
+    title: "Products",
+    links: [...PRODUCT_LINKS, { label: "Mobile apps", href: "/mobile" }, { label: "Platform overview", href: "/platform" }],
+  },
+  {
+    title: "Approach",
+    links: [
+      { label: "How Ari works", href: "/how-it-works" },
+      { label: "Science & evidence", href: "/science" },
+      { label: "Why stewardship", href: "/stewardship" },
+      { label: "Solutions by role", href: "/solutions" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About & team", href: "/about" },
+      { label: "Security & compliance", href: "/security" },
+      { label: "Whitepaper", href: "/whitepaper" },
+      { label: "Request a demo", href: "/request-demo" },
+    ],
+  },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="bg-[#0b0f14] border-t border-white/8 py-14" data-testid="site-footer">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
+    <footer className="bg-[#0b1e28] pb-10 pt-16 text-white" data-testid="site-footer">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div className="grid gap-12 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2.5">
               <img src={aribotLogoPath} alt="ARIbots" className="h-8 w-8 rounded object-contain" />
-              <span className="text-white font-semibold text-lg">ARI bots</span>
+              <span className="text-lg font-semibold">ARIbots</span>
             </div>
-            <p className="text-white/40 text-sm leading-relaxed">
-              A connected clinical infrastructure layer for the people and systems that carry care forward.
+            <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/55">
+              Clinical intelligence, antimicrobial stewardship and the patient record, connected and built with physicians.
             </p>
-            <Link href="/security" className="mt-5 inline-block text-white/70 hover:text-white transition-colors" data-testid="link-footer-compliance">
-              <ComplianceBadges size="sm" />
-            </Link>
-          </div>
-
-          <div>
-            <h4 className="text-white/70 text-xs uppercase tracking-widest font-semibold mb-4">Products</h4>
-            <ul className="space-y-2">
-              {[...PRODUCT_LINKS, { label: "Mobile apps", href: "/mobile" }].map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-white/40 hover:text-[#4A90D9] text-sm transition-colors" data-testid={`link-footer-${item.href.replace(/\//g, "-").slice(1)}`}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white/70 text-xs uppercase tracking-widest font-semibold mb-4">Company</h4>
-            <ul className="space-y-2">
-              {[
-                { label: "Platform", href: "/platform" },
-                { label: "Security & compliance", href: "/security" },
-                { label: "About & team", href: "/about" },
-                { label: "Whitepaper", href: "/whitepaper" },
-                { label: "Request a demo", href: "/request-demo" },
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-white/40 hover:text-[#4A90D9] text-sm transition-colors" data-testid={`link-footer-${item.href.slice(1)}`}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white/70 text-xs uppercase tracking-widest font-semibold mb-4">Contact Us</h4>
-            <ul className="space-y-3 mb-5">
-              <li className="flex items-center gap-2 text-white/50 text-sm">
-                <Phone className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
-                <a href={CONTACT_PHONE.href} className="hover:text-[#4A90D9] transition-colors">{CONTACT_PHONE.display}</a>
+            <ul className="mt-6 space-y-2 text-[14px] text-white/60">
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 text-[#7dd3c8]" />
+                <a href={CONTACT_PHONE.href} className="hover:text-white">{CONTACT_PHONE.display}</a>
               </li>
-              <li className="flex items-center gap-2 text-white/50 text-sm">
-                <Mail className="w-3.5 h-3.5 text-[#4A90D9] shrink-0" />
-                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-[#4A90D9] transition-colors">{CONTACT_EMAIL}</a>
+              <li className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 text-[#7dd3c8]" />
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white">{CONTACT_EMAIL}</a>
               </li>
             </ul>
-            <div className="flex items-center gap-3 mb-5">
+            <div className="mt-6 flex items-center gap-2">
               {SOCIAL_LINKS.map((s) => (
                 <a
                   key={s.label}
@@ -258,61 +291,58 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-[#4A90D9]/20 hover:border-[#4A90D9]/40 transition-colors group"
+                  className="group flex h-8 w-8 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-[#7dd3c8]/60"
                   data-testid={`link-social-${s.label.toLowerCase().split(" ")[0]}`}
                 >
-                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-white/40 group-hover:fill-[#4A90D9] transition-colors">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-white/50 transition-colors group-hover:fill-[#7dd3c8]">
                     <path d={s.path} />
                   </svg>
                 </a>
               ))}
             </div>
-            <a
-              href={CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4A90D9]/10 border border-[#4A90D9]/30 text-[#4A90D9] text-xs font-medium hover:bg-[#4A90D9]/20 transition-colors"
-              data-testid="link-footer-contact"
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              Send Us a Message
-            </a>
           </div>
+
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h4 className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">{col.title}</h4>
+              <ul className="mt-4 space-y-2.5">
+                {col.links.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[14px] text-white/70 transition-colors hover:text-white"
+                      data-testid={`link-footer-${item.href.replace(/\//g, "-").slice(1)}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-white/30 text-xs">
-            © {new Date().getFullYear()} ARI bots. All rights reserved. Clinical context, connected.
-          </p>
-          <p className="text-white/30 text-xs">
-            HIPAA compliant · SOC 2 compliant ·{" "}
-            <Link href="/security" className="hover:text-white/60 transition-colors">How we protect clinical data</Link>
-          </p>
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] text-white/40">© {new Date().getFullYear()} ARIbots. Clinical decision support for licensed professionals. Not a substitute for clinical judgement.</p>
+          <Link href="/security" className="text-white/60 transition-colors hover:text-white" data-testid="link-footer-compliance">
+            <ComplianceBadges size="sm" />
+          </Link>
         </div>
       </div>
     </footer>
   );
 }
 
+/** Kept for call sites that still pass a theme; every public page now shares one shell. */
 export type SiteTheme = "landing" | "dark" | "amr";
 
-const THEME_CLASS: Record<SiteTheme, string> = {
-  // The editorial light system the marketing sections were designed against.
-  landing: "landing-shell min-h-screen",
-  // Long-form reading surface (whitepaper).
-  dark: "min-h-screen bg-[#0e1117] text-white",
-  // The stewardship product page keeps its own token-driven dark theme.
-  amr: "amr-public-theme dark min-h-screen bg-background text-foreground",
-};
-
 /**
- * Shell for every public page: fixed header, footer, page metadata, and
- * scroll-to-top on navigation (or to the hash target when there is one).
+ * Shell for every public page: fixed header, reading-progress bar, footer,
+ * page metadata, and scroll-to-top on navigation.
  */
 export function SiteLayout({
   title,
   description,
-  theme = "landing",
   loginHref,
   children,
 }: {
@@ -338,8 +368,9 @@ export function SiteLayout({
   }, [location]);
 
   return (
-    <div className={THEME_CLASS[theme]}>
+    <div className="site-shell min-h-screen">
       <SiteHeader loginHref={loginHref} />
+      <ScrollProgress />
       <main className="pt-16">{children}</main>
       <SiteFooter />
     </div>

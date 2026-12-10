@@ -117,6 +117,7 @@ export default {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        display: ["'Source Serif 4'", "Georgia", "serif"],
       },
       keyframes: {
         "accordion-down": {

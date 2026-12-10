@@ -61,6 +61,10 @@ import SecurityPage from "@/pages/site/security";
 import AboutPage from "@/pages/site/about";
 import RequestDemoPage from "@/pages/site/request-demo";
 import Whitepaper from "@/pages/site/whitepaper";
+import HowItWorksPage from "@/pages/site/how-it-works";
+import SciencePage from "@/pages/site/science";
+import StewardshipPage from "@/pages/site/stewardship";
+import SolutionsPage from "@/pages/site/solutions";
 import { ClerkAuthScreen } from "@/components/auth/clerk-auth-screen";
 import { AuthContext } from "@/lib/auth";
 import { STANDALONE } from "@/lib/amr";
@@ -94,6 +98,10 @@ const PUBLIC_PAGES: Record<string, ComponentType> = {
   "/about": AboutPage,
   "/request-demo": RequestDemoPage,
   "/whitepaper": Whitepaper,
+  "/how-it-works": HowItWorksPage,
+  "/science": SciencePage,
+  "/stewardship": StewardshipPage,
+  "/solutions": SolutionsPage,
 };
 type AuthProduct = "aribots" | "amr";
 
