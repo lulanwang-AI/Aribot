@@ -11,6 +11,7 @@ import {
   SectionHeader,
   SpecList,
   Stagger,
+  PhotoBand,
 } from "@/components/site/system";
 
 const PRINCIPLES = [
@@ -91,6 +92,7 @@ export default function SecurityPage() {
           </Frame>
         }
       />
+      <PhotoBand photos={[{ name: "hallway-consult", alt: "Two clinicians consulting a chart in a hospital corridor", label: "Clinical data" }]} />
 
       <Section id="principles" tone="paper">
         <SectionHeader

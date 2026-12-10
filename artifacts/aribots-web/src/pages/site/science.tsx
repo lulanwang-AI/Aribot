@@ -16,6 +16,7 @@ import {
   Statement,
   Steps,
   type Reference,
+  PhotoBand,
 } from "@/components/site/system";
 
 const REFS: Reference[] = [
@@ -114,6 +115,7 @@ export default function SciencePage() {
         aside={<AnswerAnatomy />}
         meta={["Methods, not marketing claims", "Limitations listed", "Sources: Nature, CID"]}
       />
+      <PhotoBand photos={[{ name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Evidence" }, { name: "scientist-screen", alt: "A scientist analysing laboratory data on a computer screen", label: "Evaluation" }]} />
 
       <Section id="principles" tone="tint">
         <SectionHeader

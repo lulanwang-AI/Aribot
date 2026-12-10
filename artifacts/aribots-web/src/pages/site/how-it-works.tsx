@@ -13,6 +13,7 @@ import {
   Steps,
   Stagger,
   type StepItem,
+  PhotoBand,
 } from "@/components/site/system";
 import { AnswerAnatomy, PipelineVisual } from "@/components/site/visuals/how-it-works";
 
@@ -115,6 +116,7 @@ export default function HowItWorksPage() {
         meta={["7 stages", "PHI screened server-side", "Question stored as a hash"]}
         aside={<PipelineVisual />}
       />
+      <PhotoBand photos={[{ name: "physician-tablet", alt: "A physician reading clinical results on a tablet", label: "The question" }]} />
 
       <Section id="pipeline" tone="paper">
         <SectionHeader

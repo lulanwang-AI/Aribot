@@ -11,6 +11,7 @@ import {
   Stagger,
   Steps,
   TextLink,
+  PhotoBand,
 } from "@/components/site/system";
 import { PhoneTrio } from "@/components/site/visuals/mobile";
 
@@ -181,6 +182,7 @@ export default function MobilePage() {
         meta={["Three apps", "One account", "Same demo dataset"]}
         aside={<PhoneTrio />}
       />
+      <PhotoBand photos={[{ name: "tablet-closeup", alt: "A clinician holding a tablet beside a stethoscope", label: "On the move" }]} />
 
       <Section id="apps" tone="tint">
         <SectionHeader
