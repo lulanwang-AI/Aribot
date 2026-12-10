@@ -26,6 +26,7 @@ import {
   Statement,
   Steps,
   TextLink,
+  PhotoBand,
 } from "@/components/site/system";
 import { AntibiogramVisual, ReviewVisual } from "@/components/site/visuals/amr";
 
@@ -185,6 +186,7 @@ export default function AriAmrPage() {
         meta={["Deterministic", "Versioned knowledge base", "Runs on your antibiogram", "Demo uses seeded sample data"]}
         aside={<AntibiogramVisual />}
       />
+      <PhotoBand photos={[{ name: "clinical-pharmacist", alt: "A clinical pharmacist working at a hospital pharmacy computer", label: "Stewardship pharmacists" }]} />
 
       <Section id="why" tone="tint">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">

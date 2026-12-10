@@ -15,6 +15,7 @@ import {
   StatRow,
   Steps,
   type Reference,
+  PhotoBand,
 } from "@/components/site/system";
 
 const REFS: Reference[] = [
@@ -149,6 +150,7 @@ export default function StewardshipPage() {
         aside={<HeroFigure />}
         meta={["Sources: Lancet, JAMA, CID, CDC", "5 peer-reviewed and public references"]}
       />
+      <PhotoBand photos={[{ name: "scientist-screen", alt: "A scientist analysing laboratory data on a computer screen", label: "Microbiology" }, { name: "clinical-pharmacist", alt: "A clinical pharmacist working at a hospital pharmacy computer", label: "Prescribing" }]} />
 
       <Section id="burden" tone="tint">
         <SectionHeader

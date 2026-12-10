@@ -13,6 +13,7 @@ import {
   StatRow,
   Steps,
   TextLink,
+  PhotoBand,
 } from "@/components/site/system";
 import { AriAnswerMock, WorkspaceDiagram } from "@/components/site/visuals/home";
 
@@ -72,6 +73,7 @@ export default function HomePage() {
       description="ARIbots connects clinical intelligence, antimicrobial stewardship and the longitudinal patient record for physicians, pharmacists and care teams."
     >
       <HomeHero />
+      <PhotoBand photos={[{ name: "care-team", alt: "Three clinicians discussing a case around a tablet", label: "Care teams" }]} />
 
       <Section id="products" tone="tint">
         <SectionHeader

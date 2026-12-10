@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ButtonLink, CtaBand, PageHero, Section, SectionHeader, Split, Stagger, TextLink } from "@/components/site/system";
+import { ButtonLink, CtaBand, PageHero, Section, SectionHeader, Split, Stagger, TextLink, PhotoBand } from "@/components/site/system";
 import { RoleVisual } from "@/components/site/visuals/solutions";
 
 const ROLES = [
@@ -118,6 +118,7 @@ export default function SolutionsPage() {
         meta={["4 roles", "3 workspaces", "1 set of safeguards"]}
         aside={<RoleVisual role="physician" />}
       />
+      <PhotoBand photos={[{ name: "physician-tablet", alt: "A physician reading clinical results on a tablet", label: "Physicians" }, { name: "clinical-pharmacist", alt: "A clinical pharmacist at a hospital pharmacy computer", label: "Pharmacists" }, { name: "ward-round", alt: "Clinicians on a ward round reviewing a chart", label: "Care teams" }]} />
 
       {ROLES.map((r, i) => (
         <Section key={r.id} id={r.id} tone={i % 2 === 0 ? "paper" : "tint"}>

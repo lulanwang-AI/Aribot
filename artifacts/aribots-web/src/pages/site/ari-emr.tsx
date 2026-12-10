@@ -20,6 +20,7 @@ import {
   SpecList,
   Split,
   Steps,
+  PhotoBand,
 } from "@/components/site/system";
 import { EncounterTimeline, SoapNoteVisual } from "@/components/site/visuals/emr";
 
@@ -112,6 +113,7 @@ export default function AriEmrProductPage() {
         meta={["One application", "One database", "Every chart view logged"]}
         aside={<EncounterTimeline />}
       />
+      <PhotoBand photos={[{ name: "physician-records", alt: "A physician reviewing patient records on a tablet at a ward desk", label: "The record" }]} />
 
       <Section id="features" tone="tint">
         <SectionHeader

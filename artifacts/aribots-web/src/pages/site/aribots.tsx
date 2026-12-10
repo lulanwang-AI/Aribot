@@ -11,6 +11,7 @@ import {
   Split,
   Steps,
   TextLink,
+  PhotoBand,
 } from "@/components/site/system";
 import { AriAnswerMock } from "@/components/site/visuals/home";
 
@@ -92,6 +93,7 @@ export default function AribotsProductPage() {
           </div>
         }
       />
+      <PhotoBand photos={[{ name: "physician-tablet", alt: "A physician reading clinical results on a tablet", label: "Physicians" }]} />
 
       <Section id="capabilities" tone="tint">
         <SectionHeader

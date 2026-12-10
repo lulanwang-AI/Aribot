@@ -1,6 +1,6 @@
 import { Children, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "wouter";
-import { motion, useInView, useReducedMotion, useScroll, useSpring, type Variants } from "framer-motion";
+import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 /**
@@ -332,7 +332,7 @@ export function PageHero({
           transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
-      <div className={`relative mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8 ${aside ? "grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center" : ""}`}>
+      <div className={`relative mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8 ${aside ? "grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center" : ""}`}>
         <div className={aside ? "" : "max-w-3xl"}>
           <Reveal y={12}>
             <Kicker>{kicker}</Kicker>
@@ -636,7 +636,7 @@ export function Split({
   action?: ReactNode;
 }) {
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-2 lg:gap-16">
       <Reveal className={reverse ? "lg:order-2" : ""}>
         {kicker && <Kicker index={index}>{kicker}</Kicker>}
         <h3 className="mt-4 font-display text-[1.75rem] font-medium leading-[1.15] tracking-[-0.015em] text-[#0c2230] md:text-[2.1rem]">{title}</h3>
@@ -729,5 +729,104 @@ export function CtaBand({
         </div>
       </Reveal>
     </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- photos */
+
+export type PhotoName =
+  | "care-team"
+  | "clinical-pharmacist"
+  | "hallway-consult"
+  | "lab-scientists"
+  | "physician-records"
+  | "physician-tablet"
+  | "scientist-screen"
+  | "tablet-closeup"
+  | "ward-round";
+
+/** Licensed Adobe Stock photographs, served as 800w and 1600w WebP from public/images/site. */
+export function photoSrc(name: PhotoName, width: 800 | 1600 = 1600) {
+  return `${import.meta.env.BASE_URL}images/site/${name}-${width}.webp`;
+}
+
+/**
+ * A photograph in the site's frame: rounded, softly tinted toward the
+ * palette, with a slow zoom-out as it scrolls through the viewport.
+ */
+export function Photo({
+  name,
+  alt,
+  label,
+  className = "",
+  aspect = "aspect-[4/3]",
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+  priority = false,
+}: {
+  name: PhotoName;
+  alt: string;
+  label?: string;
+  className?: string;
+  aspect?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const eased = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
+  const zoom = useTransform(eased, [0, 1], [1.12, 1]);
+  return (
+    <div
+      ref={ref}
+      className={`relative overflow-hidden rounded-[1.5rem] border border-[#dbe5e1] bg-[#e2f1ed] shadow-[0_30px_80px_-45px_rgba(12,34,48,0.45)] ${aspect} ${className}`}
+      data-testid={`photo-${name}`}
+    >
+      <motion.img
+        src={photoSrc(name)}
+        srcSet={`${photoSrc(name, 800)} 800w, ${photoSrc(name, 1600)} 1600w`}
+        sizes={sizes}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={reduce ? undefined : { scale: zoom }}
+      />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(11,30,40,0.55)),linear-gradient(120deg,rgba(15,118,110,0.10),transparent_50%)] mix-blend-multiply" />
+      {label && (
+        <div className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#0c2230] backdrop-blur md:bottom-5 md:left-5">
+          {label}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The photo band that follows each page hero: one wide image, or two or
+ * three images side by side, each with an optional role label.
+ */
+export function PhotoBand({
+  photos,
+}: {
+  photos: { name: PhotoName; alt: string; label?: string }[];
+}) {
+  const single = photos.length === 1;
+  return (
+    <section className="relative bg-[#fafbf9] pb-4 md:pb-8" data-testid="photo-band">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+        <Stagger className={`grid gap-4 md:gap-5 ${single ? "" : photos.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+          {photos.map((p, i) => (
+            <Photo
+              key={p.name}
+              {...p}
+              aspect={single ? "aspect-[4/3] md:aspect-[21/9]" : "aspect-[4/3]"}
+              sizes={single ? "(min-width: 1152px) 1152px, 100vw" : "(min-width: 768px) 50vw, 100vw"}
+              priority={i === 0}
+            />
+          ))}
+        </Stagger>
+      </div>
+    </section>
   );
 }

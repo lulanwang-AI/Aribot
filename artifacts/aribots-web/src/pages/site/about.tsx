@@ -1,6 +1,6 @@
 import { Cpu, Lightbulb, Users } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ButtonLink, CardGrid, CtaBand, PageHero, Section, SectionHeader, Statement } from "@/components/site/system";
+import { ButtonLink, CardGrid, CtaBand, PageHero, Section, SectionHeader, Statement, PhotoBand } from "@/components/site/system";
 import { FaqAccordion, TeamGrid } from "@/components/site/visuals/about";
 
 const VISION = [
@@ -41,6 +41,7 @@ export default function AboutPage() {
           </>
         }
       />
+      <PhotoBand photos={[{ name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Research" }, { name: "care-team", alt: "Three clinicians discussing a case around a tablet", label: "Clinicians" }]} />
 
       <Section id="vision" tone="paper">
         <SectionHeader index="01" kicker="Vision" title="Why we build Ari" lede="Three things shape the platform: where it came from, who builds it, and how it is engineered." />

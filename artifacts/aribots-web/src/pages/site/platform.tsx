@@ -10,6 +10,7 @@ import {
   Statement,
   TextLink,
   PageHero,
+  PhotoBand,
 } from "@/components/site/system";
 import { PipelineStrip, WorkspaceDiagram } from "@/components/site/visuals/home";
 
@@ -95,6 +96,7 @@ export default function PlatformPage() {
         meta={["One model setting", "One sign-in", "One audit trail"]}
         aside={<WorkspaceDiagram />}
       />
+      <PhotoBand photos={[{ name: "ward-round", alt: "Clinicians walking a hospital corridor while reviewing a patient chart", label: "One system, every role" }]} />
 
       <Section id="workspaces" tone="tint">
         <SectionHeader
