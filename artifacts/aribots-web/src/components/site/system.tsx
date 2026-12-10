@@ -212,6 +212,7 @@ export function Section({
   width = "wide",
   className = "",
   border = true,
+  photo,
 }: {
   id?: string;
   tone?: Tone;
@@ -219,6 +220,8 @@ export function Section({
   width?: "wide" | "narrow" | "text";
   className?: string;
   border?: boolean;
+  /** Deep sections only: a photograph behind the content, blended into the band. */
+  photo?: { name: PhotoName; alt: string; blend?: "left" | "center" };
 }) {
   const max = width === "wide" ? "max-w-6xl" : width === "narrow" ? "max-w-4xl" : "max-w-3xl";
   return (
@@ -227,9 +230,44 @@ export function Section({
       data-tone={tone}
       className={`relative overflow-hidden py-20 md:py-28 ${TONE_CLASS[tone]} ${border && tone !== "deep" ? "border-t border-[#dbe5e1]" : ""} ${className}`}
     >
-      {tone === "deep" && <DeepBackdrop />}
+      {tone === "deep" && (photo ? <PhotoLayer {...photo} /> : <DeepBackdrop />)}
       <div className={`relative mx-auto w-full ${max} px-5 sm:px-6 lg:px-8`}>{children}</div>
     </section>
+  );
+}
+
+/**
+ * Full-bleed photograph behind a deep section. "left" keeps the left of the
+ * band solid for text and lets the photo show through on the right;
+ * "center" dims the whole photo evenly for centred statements.
+ */
+function PhotoLayer({ name, alt, blend = "left" }: { name: PhotoName; alt: string; blend?: "left" | "center" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  return (
+    <div ref={ref} aria-hidden={false} className="pointer-events-none absolute inset-0 overflow-hidden" data-testid={`backdrop-${name}`}>
+      <motion.img
+        src={photoSrc(name)}
+        srcSet={`${photoSrc(name, 800)} 800w, ${photoSrc(name, 1600)} 1600w`}
+        sizes="100vw"
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover"
+        style={reduce ? undefined : { y }}
+      />
+      {blend === "center" ? (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(11,30,40,0.72),rgba(11,30,40,0.9))]" />
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,30,40,0.78),rgba(11,30,40,0.94))] md:hidden" />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#0b1e28_0%,#0b1e28_34%,rgba(11,30,40,0.82)_52%,rgba(11,30,40,0.35)_78%,rgba(11,30,40,0.2)_100%)] md:block" />
+        </>
+      )}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(45,212,191,0.14),transparent_55%)]" />
+    </div>
   );
 }
 
@@ -826,6 +864,81 @@ export function PhotoBand({
             />
           ))}
         </Stagger>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Half-blended band: a photograph fills one side of the section and fades
+ * into the paper background, with short text on the other side.
+ */
+export function BlendBand({
+  id,
+  photo,
+  kicker,
+  index,
+  title,
+  body,
+  action,
+  side = "right",
+  tone = "paper",
+}: {
+  id?: string;
+  photo: { name: PhotoName; alt: string };
+  kicker?: string;
+  index?: string;
+  title: ReactNode;
+  body?: ReactNode;
+  action?: ReactNode;
+  side?: "left" | "right";
+  tone?: "paper" | "tint";
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1.12, 1.02]);
+  const bg = tone === "tint" ? "#f0f5f3" : "#fafbf9";
+  const rgb = tone === "tint" ? "240,245,243" : "250,251,249";
+  const toward = side === "right" ? "90deg" : "270deg";
+  return (
+    <section
+      ref={ref}
+      id={id}
+      className="relative overflow-hidden border-t border-[#dbe5e1]"
+      style={{ backgroundColor: bg }}
+      data-testid={`blend-${photo.name}`}
+    >
+      <div className={`relative h-64 overflow-hidden sm:h-80 md:absolute md:inset-y-0 md:h-auto md:w-[64%] ${side === "right" ? "md:right-0" : "md:left-0"}`}>
+        <motion.img
+          src={photoSrc(photo.name)}
+          srcSet={`${photoSrc(photo.name, 800)} 800w, ${photoSrc(photo.name, 1600)} 1600w`}
+          sizes="(min-width: 768px) 64vw, 100vw"
+          alt={photo.alt}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={reduce ? undefined : { scale }}
+        />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(120deg,rgba(15,118,110,0.12),transparent_55%)] mix-blend-multiply" />
+        <div
+          aria-hidden
+          className="absolute inset-0 md:hidden"
+          style={{ background: `linear-gradient(180deg, rgba(${rgb},0) 45%, rgba(${rgb},1) 100%)` }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 hidden md:block"
+          style={{ background: `linear-gradient(${toward}, rgba(${rgb},1) 0%, rgba(${rgb},0.85) 18%, rgba(${rgb},0.35) 42%, rgba(${rgb},0) 65%)` }}
+        />
+      </div>
+      <div className="relative mx-auto flex w-full max-w-6xl px-5 pb-16 sm:px-6 md:min-h-[520px] md:items-center md:py-24 lg:px-8">
+        <Reveal className={`max-w-md ${side === "left" ? "md:ml-auto" : ""}`}>
+          {kicker && <Kicker index={index}>{kicker}</Kicker>}
+          <h2 className="mt-4 font-display text-[2rem] font-medium leading-[1.12] tracking-[-0.02em] text-[#0c2230] md:text-[2.6rem]">{title}</h2>
+          {body && <p className="mt-5 text-[17px] leading-relaxed text-[#3d5561]">{body}</p>}
+          {action && <div className="mt-7">{action}</div>}
+        </Reveal>
       </div>
     </section>
   );

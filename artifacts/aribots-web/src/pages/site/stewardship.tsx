@@ -16,6 +16,8 @@ import {
   Steps,
   type Reference,
   PhotoBand,
+  BlendBand,
+  TextLink,
 } from "@/components/site/system";
 
 const REFS: Reference[] = [
@@ -232,6 +234,15 @@ export default function StewardshipPage() {
           }
         />
       </Section>
+
+      <BlendBand
+        side="left"
+        photo={{ name: "clinical-pharmacist", alt: "A clinical pharmacist working at a hospital pharmacy computer" }}
+        kicker="At the order"
+        title="Stewardship works best when the evidence is in front of the prescriber."
+        body="Programme guidance becomes practice at the moment of the order. That is where Ari AMR puts the antibiogram, the guideline and the review clock."
+        action={<TextLink href="/products/ari-amr" testId="link-stewardship-blend-amr">Explore Ari AMR</TextLink>}
+      />
 
       <Section id="programmes">
         <SectionHeader

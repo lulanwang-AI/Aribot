@@ -11,7 +11,7 @@ import {
   Stagger,
   Steps,
   TextLink,
-  PhotoBand,
+  BlendBand,
 } from "@/components/site/system";
 import { PhoneTrio } from "@/components/site/visuals/mobile";
 
@@ -182,7 +182,6 @@ export default function MobilePage() {
         meta={["Three apps", "One account", "Same demo dataset"]}
         aside={<PhoneTrio />}
       />
-      <PhotoBand photos={[{ name: "tablet-closeup", alt: "A clinician holding a tablet beside a stethoscope", label: "On the move" }]} />
 
       <Section id="apps" tone="tint">
         <SectionHeader
@@ -197,6 +196,15 @@ export default function MobilePage() {
           ))}
         </Stagger>
       </Section>
+
+      <BlendBand
+        side="left"
+        tone="tint"
+        photo={{ name: "tablet-closeup", alt: "A clinician holding a tablet beside a stethoscope" }}
+        kicker="On the move"
+        title="The same answers, from the corridor."
+        body="All three workspaces run on iOS, Android and the web, with the same safeguards as the desktop apps."
+      />
 
       <Section id="platform">
         <SectionHeader
