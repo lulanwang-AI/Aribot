@@ -10,7 +10,18 @@ import {
   Users,
 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ActionLink, AudienceSection, CtaBand, FeatureGrid, PageHero, StepsSection } from "@/components/site/PageBlocks";
+import {
+  ButtonLink,
+  CardGrid,
+  CtaBand,
+  PageHero,
+  Section,
+  SectionHeader,
+  SpecList,
+  Split,
+  Steps,
+} from "@/components/site/system";
+import { EncounterTimeline, SoapNoteVisual } from "@/components/site/visuals/emr";
 
 const FEATURES = [
   {
@@ -56,29 +67,29 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: "Audit and compliance",
-    body: "Every request is written to the audit log, every chart view to the data access log, with security events and compliance reports available to the compliance officer.",
+    body: "Every request is written to the audit log, every chart view to the data access log, with security events and compliance reports for the compliance officer.",
   },
 ];
 
 const STEPS = [
-  { step: "Step 1", title: "Check in", body: "The visit appears on the schedule with the reason, provider and location; status moves from scheduled to checked in." },
-  { step: "Step 2", title: "Review the chart", body: "Active problems, current medications, allergies, the latest vitals and recent results are one screen, and Ari can answer questions about them." },
-  { step: "Step 3", title: "Document with Ari", body: "Dictate or type, let Ari structure the SOAP note from the chart context, then edit and sign. Ari marks where clinician input is still needed." },
-  { step: "Step 4", title: "Code, bill, follow up", body: "Ari suggests codes from an allowed library and the documentation; charges and claims are filed; follow-up lands in the in-basket and the CRM." },
+  { meta: "Front desk", title: "Check in", body: "The visit appears on the schedule with the reason, provider and location. Status moves from scheduled to checked in." },
+  { meta: "Before the room", title: "Review the chart", body: "Active problems, current medications, allergies, the latest vitals and recent results on one screen, and Ari can answer questions about them." },
+  { meta: "In the encounter", title: "Document with Ari", body: "Dictate or type, let Ari structure the SOAP note from the chart context, then edit and sign. Ari marks where clinician input is still needed." },
+  { meta: "After the visit", title: "Code, bill, follow up", body: "Ari suggests codes from an allowed library and the documentation. Charges and claims are filed, and follow-up lands in the in-basket and the CRM." },
 ];
 
 const AUDIENCES = [
   {
-    role: "Clinicians",
-    gets: "A chart that is fast to read and a note that is fast to finish, with Ari doing the restructuring and never the diagnosing.",
+    term: "Clinicians",
+    detail: "A chart that is fast to read and a note that is fast to finish, with Ari doing the restructuring and never the diagnosing.",
   },
   {
-    role: "Practice and revenue managers",
-    gets: "Scheduling, charges, claims, payer coverage and collections in one place, with code suggestions grounded in what was actually documented.",
+    term: "Practice and revenue managers",
+    detail: "Scheduling, charges, claims, payer coverage and collections in one place, with code suggestions grounded in what was actually documented.",
   },
   {
-    role: "Compliance officers",
-    gets: "Audit logs, per-patient data access logs, security events and compliance reports that are generated from the same database the care team works in.",
+    term: "Compliance officers",
+    detail: "Audit logs, per-patient data access logs, security events and compliance reports generated from the same database the care team works in.",
   },
 ];
 
@@ -89,41 +100,59 @@ export default function AriEmrProductPage() {
       description="Ari EMR is the operational record: patient charts, scheduling, encounters and Ari-assisted notes, DICOM imaging, billing, CRM, in-basket and audit logging."
     >
       <PageHero
-        eyebrow="Ari EMR"
-        title={
-          <>
-            Carry the story
-            <br />
-            <span className="text-[#75d4cf]">forward.</span>
-          </>
-        }
-        lede="The operational record for patient charts, imaging, appointments, care operations, reporting and billing, so what the team learns in one encounter is still there in the next."
+        kicker="Ari EMR · The patient record"
+        title="Carry the story forward."
+        lede="The operational record for charts, imaging, appointments, care operations, reporting and billing, so what the team learns in one encounter is still there in the next."
         actions={
           <>
-            <ActionLink href="/ari-emr/" external testId="link-emr-open">Open Ari EMR</ActionLink>
-            <ActionLink href="/request-demo" variant="outline" testId="link-emr-demo">Request a demo</ActionLink>
+            <ButtonLink href="/ari-emr/" external arrow testId="link-emr-open">Open Ari EMR</ButtonLink>
+            <ButtonLink href="/request-demo" variant="secondary" testId="link-emr-demo">Request a demo</ButtonLink>
           </>
         }
+        meta={["One application", "One database", "Every chart view logged"]}
+        aside={<EncounterTimeline />}
       />
-      <FeatureGrid
-        id="features"
-        eyebrow="What is in the record"
-        title="Everything an encounter needs, and what comes after it"
-        body="Built as one application on one database, so the chart, the schedule, the bill and the audit trail always agree."
-        items={FEATURES}
-      />
-      <StepsSection
-        id="workflow"
-        eyebrow="An encounter in Ari EMR"
-        title="From check-in to follow-up"
-        body="Ari assists at the documentation and coding steps. The clinician reviews and signs; the system records who did what."
-        steps={STEPS}
-      />
-      <AudienceSection
-        id="audience"
-        title="One record, three jobs"
-        audiences={AUDIENCES}
-      />
+
+      <Section id="features" tone="tint">
+        <SectionHeader
+          index="01"
+          kicker="What is in the record"
+          title="Everything an encounter needs, and what comes after it"
+          lede="Built as one application on one database, so the chart, the schedule, the bill and the audit trail always agree."
+        />
+        <CardGrid items={FEATURES} />
+      </Section>
+
+      <Section id="notes">
+        <Split
+          index="02"
+          kicker="Documentation"
+          title="Ari restructures. The clinician decides."
+          body="Ari drafts the note from the chart and what was said in the room, and leaves a visible gap wherever judgement is required. Nothing is signed until a clinician has read it."
+          points={[
+            "SOAP structure from dictation or free text",
+            "Assessment left for the clinician when the chart does not support one",
+            "Summarise, expand or restructure without adding facts",
+          ]}
+          visual={<SoapNoteVisual />}
+        />
+      </Section>
+
+      <Section id="workflow" tone="tint">
+        <SectionHeader
+          index="03"
+          kicker="An encounter in Ari EMR"
+          title="From check-in to follow-up"
+          lede="Ari assists at the documentation and coding steps. The clinician reviews and signs, and the system records who did what."
+        />
+        <Steps steps={STEPS} />
+      </Section>
+
+      <Section id="audience">
+        <SectionHeader index="04" kicker="Who it is for" title="One record, three jobs" />
+        <SpecList rows={AUDIENCES} />
+      </Section>
+
       <CtaBand
         title="Open the EMR"
         body="Sign in with your clinician account or the shared demo account, or book a walkthrough with our team."

@@ -211,7 +211,7 @@ export default function SciencePage() {
           rows={[
             {
               term: "Peer-reviewed literature",
-              detail: "Published clinical research cited by title, journal and year in Ari's answers, so each claim can be traced to the paper it rests on.",
+              detail: "In Ari mode, retrieval runs through live research sources: PubMed, bioRxiv and medRxiv preprints, ClinicalTrials.gov, ChEMBL and Open Targets. Each claim is cited by title, journal and DOI so it can be traced to the paper it rests on. ER mode skips retrieval and says so at the top of the answer.",
             },
             {
               term: "Society guidelines",
