@@ -1,6 +1,16 @@
 import { Cpu, Lightbulb, Users } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ButtonLink, CardGrid, CtaBand, PageHero, Section, SectionHeader, Statement, PhotoBand } from "@/components/site/system";
+import {
+  ButtonLink,
+  CardGrid,
+  CtaBand,
+  PageHero,
+  Section,
+  SectionHeader,
+  Statement,
+  PhotoBand,
+  BlendBand,
+} from "@/components/site/system";
 import { FaqAccordion, TeamGrid } from "@/components/site/visuals/about";
 
 const VISION = [
@@ -63,6 +73,14 @@ export default function AboutPage() {
         />
         <TeamGrid />
       </Section>
+
+      <BlendBand
+        id="together"
+        photo={{ name: "team-tablets", alt: "A medical team reviewing patient information on tablets around a table" }}
+        kicker="Around the case"
+        title="Answers a whole team can check together."
+        body="Every Ari answer shows the sources it drew on, so the conversation around a case starts from shared evidence."
+      />
 
       <Section id="faq" tone="paper" width="narrow">
         <SectionHeader index="03" kicker="Questions" title="What clinicians ask us most" />

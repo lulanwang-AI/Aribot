@@ -12,6 +12,7 @@ import {
   Steps,
   TextLink,
   BlendBand,
+  PhotoBand,
 } from "@/components/site/system";
 import { PhoneTrio } from "@/components/site/visuals/mobile";
 
@@ -182,6 +183,8 @@ export default function MobilePage() {
         meta={["Three apps", "One account", "Same demo dataset"]}
         aside={<PhoneTrio />}
       />
+
+      <PhotoBand photos={[{ name: "corridor-tablet", alt: "A doctor in scrubs using a tablet in a hospital corridor", label: "Tablet" }, { name: "rounds-phone", alt: "A doctor checking a smartphone in a hospital corridor", label: "Phone" }]} />
 
       <Section id="apps" tone="tint">
         <SectionHeader

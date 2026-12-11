@@ -171,6 +171,15 @@ export default function StewardshipPage() {
         />
       </Section>
 
+      <BlendBand
+        id="microbiology"
+        photo={{ name: "petri-dish", alt: "A gloved hand holding a petri dish with bacterial growth" }}
+        kicker="Microbiology"
+        title="Resistance is measured one culture at a time."
+        body="Every antibiogram is built from individual isolates tested in a local laboratory. Stewardship turns that local picture into prescribing that holds up for the next patient."
+        action={<TextLink href="/science" testId="link-stewardship-blend-science">How Ari uses the evidence</TextLink>}
+      />
+
       <Section id="trajectory">
         <Split
           index="02"

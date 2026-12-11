@@ -115,7 +115,7 @@ export default function SciencePage() {
         aside={<AnswerAnatomy />}
         meta={["Methods, not marketing claims", "Limitations listed", "Sources: Nature, CID"]}
       />
-      <PhotoBand photos={[{ name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Evidence" }, { name: "scientist-screen", alt: "A scientist analysing laboratory data on a computer screen", label: "Evaluation" }]} />
+      <PhotoBand photos={[{ name: "lab-microscope", alt: "A scientist examining a sample under a microscope beside a data screen", label: "Laboratory" }, { name: "lab-scientists", alt: "Two scientists in a laboratory reviewing results on a tablet", label: "Evidence" }, { name: "scientist-screen", alt: "A scientist analysing laboratory data on a computer screen", label: "Evaluation" }]} />
 
       <Section id="principles" tone="tint">
         <SectionHeader
