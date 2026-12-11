@@ -773,14 +773,23 @@ export function CtaBand({
 /* ---------------------------------------------------------------- photos */
 
 export type PhotoName =
+  | "bacterial-colonies"
   | "care-team"
+  | "case-conference"
   | "clinical-pharmacist"
+  | "corridor-tablet"
   | "hallway-consult"
+  | "lab-microscope"
   | "lab-scientists"
+  | "nurse-charting"
+  | "petri-dish"
+  | "physician-desk"
   | "physician-records"
   | "physician-tablet"
+  | "rounds-phone"
   | "scientist-screen"
   | "tablet-closeup"
+  | "team-tablets"
   | "ward-round";
 
 /** Licensed Adobe Stock photographs, served as 800w and 1600w WebP from public/images/site. */

@@ -1,6 +1,13 @@
 import { Mail, Phone } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_PHONE, SiteLayout } from "@/components/site/SiteLayout";
-import { Kicker, PageHero, Reveal, Section, Steps } from "@/components/site/system";
+import {
+  Kicker,
+  PageHero,
+  Reveal,
+  Section,
+  Steps,
+  PhotoBand,
+} from "@/components/site/system";
 import { DemoForm } from "@/components/site/visuals/demo-form";
 
 const CALL_STEPS = [
@@ -34,6 +41,8 @@ export default function RequestDemoPage() {
         lede="Tell us who you are and what your service handles. A clinician on our team will walk you through the workspace that fits, using your kinds of questions, antibiograms and chart work."
         meta={["About 30 minutes", "Led by a clinician", "Reply within 1 to 2 business days"]}
       />
+      <PhotoBand photos={[{ name: "case-conference", alt: "A clinician presenting on a tablet to colleagues in a conference room", label: "Bring your team" }]} />
+
       <Section id="request" tone="tint">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div>

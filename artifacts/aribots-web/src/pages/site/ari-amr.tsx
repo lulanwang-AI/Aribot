@@ -27,6 +27,7 @@ import {
   Steps,
   TextLink,
   PhotoBand,
+  BlendBand,
 } from "@/components/site/system";
 import { AntibiogramVisual, ReviewVisual } from "@/components/site/visuals/amr";
 
@@ -216,6 +217,15 @@ export default function AriAmrPage() {
           </Reveal>
         </div>
       </Section>
+
+      <BlendBand
+        id="organism"
+        side="left"
+        photo={{ name: "bacterial-colonies", alt: "Bacterial colonies growing on a blood agar plate in a microbiology laboratory" }}
+        kicker="When the culture comes back"
+        title="The organism is known. The decision should be ready."
+        body="Cultures, susceptibilities and how the patient has responded go in. Ari AMR returns one decision, stop, narrow, continue, escalate or switch to oral, with the stop date attached."
+      />
 
       <Section id="how-it-works">
         <SectionHeader

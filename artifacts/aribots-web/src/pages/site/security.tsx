@@ -12,6 +12,7 @@ import {
   SpecList,
   Stagger,
   PhotoBand,
+  BlendBand,
 } from "@/components/site/system";
 
 const PRINCIPLES = [
@@ -128,6 +129,15 @@ export default function SecurityPage() {
           </div>
         </Stagger>
       </Section>
+
+      <BlendBand
+        id="workstation"
+        side="left"
+        photo={{ name: "nurse-charting", alt: "A clinician typing at a hospital workstation" }}
+        kicker="At the workstation"
+        title="Every chart opened and every note written, on the record."
+        body="Ari EMR writes its own audit and access records to the same database the care team works in, so reports reflect what actually happened."
+      />
 
       <Section id="data-handling" tone="paper">
         <SectionHeader

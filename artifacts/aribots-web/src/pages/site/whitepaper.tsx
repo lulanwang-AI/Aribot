@@ -1,7 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, Brain, ClipboardList, FileText, FlaskConical, Pill, Shield, Stethoscope } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ButtonLink, CtaBand, Kicker, PageHero, Reveal, Section, Stagger } from "@/components/site/system";
+import {
+  ButtonLink,
+  CtaBand,
+  Kicker,
+  PageHero,
+  Reveal,
+  Section,
+  Stagger,
+  PhotoBand,
+} from "@/components/site/system";
 
 const TOC = [
   { id: "wp-abstract", n: "", title: "Abstract" },
@@ -193,6 +202,8 @@ export default function Whitepaper() {
           </>
         }
       />
+
+      <PhotoBand photos={[{ name: "physician-desk", alt: "A physician working at a computer in a clinic office", label: "Clinical practice" }, { name: "lab-microscope", alt: "A scientist examining a sample under a microscope beside a data screen", label: "Evidence" }]} />
 
       <Section id="article" tone="paper">
         <div className="grid gap-12 lg:grid-cols-[14rem_1fr] lg:gap-16">

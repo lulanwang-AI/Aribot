@@ -21,6 +21,7 @@ import {
   Split,
   Steps,
   PhotoBand,
+  BlendBand,
 } from "@/components/site/system";
 import { EncounterTimeline, SoapNoteVisual } from "@/components/site/visuals/emr";
 
@@ -149,6 +150,15 @@ export default function AriEmrProductPage() {
         />
         <Steps steps={STEPS} />
       </Section>
+
+      <BlendBand
+        id="desk"
+        side="left"
+        photo={{ name: "physician-desk", alt: "A physician working at a computer in a clinic office" }}
+        kicker="At the desk"
+        title="The next clinician starts from what the last one saw."
+        body="Encounters and notes live in one record, so the hand-off is the chart itself rather than a summary of it."
+      />
 
       <Section id="audience">
         <SectionHeader index="04" kicker="Who it is for" title="One record, three jobs" />
