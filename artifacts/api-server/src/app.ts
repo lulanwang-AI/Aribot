@@ -18,6 +18,7 @@ import healthRouter from "./routes/health";
 import statusRouter from "./routes/status";
 import mobileRouter from "./routes/mobile-router";
 import amrRouter from "./amr/routes";
+import { connectorPublicRouter, connectorRouter } from "./connectors/routes";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -50,7 +51,15 @@ app.use(
 );
 app.use(cors({ origin: true, credentials: true }));
 app.use(compressJson());
-app.use(express.json({ limit: "10mb" }));
+app.use(
+  express.json({
+    limit: "10mb",
+    // Webhook signatures are computed over the exact bytes received.
+    verify: (req, _res, buf) => {
+      if (req.url?.startsWith("/api/connectors/hooks/")) (req as any).rawBody = Buffer.from(buf);
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(detachMobileBearer);
 app.use(
@@ -70,7 +79,9 @@ setupAuth(app);
 registerAuthRoutes(app);
 app.use("/api", healthRouter);
 app.use("/api/mobile", mobileRouter);
+app.use("/api/connectors", connectorPublicRouter);
 app.use("/api", requireAuthenticatedWebApi);
+app.use("/api/connectors", connectorRouter);
 app.use("/api", statusRouter);
 app.use("/api/amr", amrRouter);
 

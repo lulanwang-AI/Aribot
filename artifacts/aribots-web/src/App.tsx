@@ -31,6 +31,7 @@ import AmrAri from "@/pages/aribot";
 import AmrAccount from "@/pages/account";
 import AribotsAssistant from "@/pages/aribots-assistant";
 import AribotsAccount from "@/pages/aribots-account";
+import ConnectionsPage from "@/pages/connections";
 import AribotOnboarding from "@/pages/aribot-onboarding";
 import AribotDevBlocks from "@/pages/aribot-dev-blocks";
 import Home from "@/pages/home";
@@ -58,6 +59,7 @@ import AriAmrPage from "@/pages/site/ari-amr";
 import AriEmrProductPage from "@/pages/site/ari-emr";
 import MobilePage from "@/pages/site/mobile";
 import SecurityPage from "@/pages/site/security";
+import IntegrationsPage from "@/pages/site/integrations";
 import AboutPage from "@/pages/site/about";
 import RequestDemoPage from "@/pages/site/request-demo";
 import Whitepaper from "@/pages/site/whitepaper";
@@ -95,6 +97,7 @@ const PUBLIC_PAGES: Record<string, ComponentType> = {
   "/products/ari-emr": AriEmrProductPage,
   "/mobile": MobilePage,
   "/security": SecurityPage,
+  "/integrations": IntegrationsPage,
   "/about": AboutPage,
   "/request-demo": RequestDemoPage,
   "/whitepaper": Whitepaper,
@@ -184,6 +187,7 @@ function AribotsRouter() {
       <Route path="/training" component={Training} />
       <Route path="/doctors" component={Doctors} />
       <Route path="/account" component={AribotsAccount} />
+      <Route path="/connections" component={ConnectionsPage} />
       <Route path="/team" component={Team} />
       <Route path="/telemed" component={Telemed} />
       <Route path="/admin" component={Admin} />

@@ -40,6 +40,7 @@ import {
   FilePlus,
   CheckCircle2,
   History,
+  Plug,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -72,6 +73,7 @@ const secondaryItems = [
 
 const bottomItems = [
   { title: "Dashboard", url: "/home", icon: Home },
+  { title: "Connections", url: "/connections", icon: Plug },
   { title: "Account", url: "/account", icon: Settings },
 ];
 

@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src/**/*", "../api-server/src/amr/**/*"],
+  "include": ["src/**/*", "../api-server/src/amr/**/*", "../api-server/src/connectors/catalog.ts", "../api-server/src/connectors/types.ts"],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
     "noEmit": true,
@@ -14,7 +14,8 @@
       "@/*": ["./src/*"],
       "@shared/*": ["./src/shared/*"],
       "@assets/*": ["../../attached_assets/*"],
-      "@engine/*": ["../api-server/src/amr/*"]
+      "@engine/*": ["../api-server/src/amr/*"],
+      "@connectors/*": ["../api-server/src/connectors/*"]
     }
   },
   "references": [

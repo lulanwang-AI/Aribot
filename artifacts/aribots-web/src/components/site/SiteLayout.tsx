@@ -24,6 +24,7 @@ export const NAV_GROUPS = [
       ...PRODUCT_LINKS,
       { label: "Mobile apps", href: "/mobile", blurb: "All three workspaces on iOS, Android and the web" },
       { label: "Platform overview", href: "/platform", blurb: "How the three workspaces share one system" },
+      { label: "Integrations", href: "/integrations", blurb: "EHRs, labs and clinical tools Ari connects to" },
     ],
   },
   {

@@ -56,6 +56,7 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "src"),
       "@shared": path.resolve(import.meta.dirname, "src", "shared"),
       "@engine": path.resolve(import.meta.dirname, "..", "api-server", "src", "amr"),
+      "@connectors": path.resolve(import.meta.dirname, "..", "api-server", "src", "connectors"),
       "@assets": path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
     },
     dedupe: ["react", "react-dom"],

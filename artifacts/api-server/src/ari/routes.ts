@@ -21,6 +21,7 @@ import {
   isActiveCapability,
 } from "./capabilities";
 import { resolveAuthenticatedUser } from "../auth-setup";
+import { connectedSystemsAddendum, mcpServersForOwner } from "../connectors/ari";
 
 const MCP_BETA_HEADER = "mcp-client-2025-04-04";
 // PDFs need this beta header until Anthropic GAs native PDF input.
@@ -187,7 +188,16 @@ router.post("/chat", requireAriClinician, async (req, res) => {
   const userContent = [...attachmentBlocks, payloadBlock];
 
   const agentConfig = await getAriAgentConfig();
-  const systemPrompt = agentConfig.system + buildClinicianPromptAddendum(licenseType as any);
+  // Systems the clinician connected and allowed Ari to use (EHRs through the
+  // de-identifying gateway, remote MCP servers directly). Skipped in ER mode,
+  // which makes no tool calls.
+  const owner = (await storage.getUser(userId))?.username;
+  const connected =
+    mode !== "er" && owner ? await mcpServersForOwner(owner, req) : { servers: [], names: [] };
+  const systemPrompt =
+    agentConfig.system +
+    buildClinicianPromptAddendum(licenseType as any) +
+    connectedSystemsAddendum(connected.names);
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -235,7 +245,9 @@ router.post("/chat", requireAriClinician, async (req, res) => {
         { role: "user", content: userContent as Anthropic.Beta.BetaContentBlockParam[] },
       ],
       stream: true,
-      ...(mode !== "er" ? { mcp_servers: agentConfig.mcpServers } : {}),
+      ...(mode !== "er"
+        ? { mcp_servers: [...agentConfig.mcpServers, ...connected.servers] as Anthropic.Beta.BetaRequestMCPServerURLDefinition[] }
+        : {}),
     };
     const stream = await anthropic.beta.messages.create(requestBody, {
       headers: { "anthropic-beta": betaHeaders },

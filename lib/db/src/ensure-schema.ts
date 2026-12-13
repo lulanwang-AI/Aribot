@@ -64,6 +64,41 @@ const STATEMENTS = [
     "expire" timestamp(6) NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire")`,
+  `CREATE TABLE IF NOT EXISTS "connector_connections" (
+    "id" varchar PRIMARY KEY DEFAULT gen_random_uuid(),
+    "owner" text NOT NULL,
+    "connector_id" text NOT NULL,
+    "method" text NOT NULL,
+    "label" text NOT NULL,
+    "status" text NOT NULL,
+    "config" jsonb NOT NULL,
+    "secret" text,
+    "ari_enabled" boolean DEFAULT true NOT NULL,
+    "token_expires_at" timestamp with time zone,
+    "last_checked_at" timestamp with time zone,
+    "last_error" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS "connector_connections_owner_idx" ON "connector_connections" ("owner")`,
+  `CREATE TABLE IF NOT EXISTS "connector_oauth_states" (
+    "state" varchar PRIMARY KEY,
+    "owner" text NOT NULL,
+    "connection_id" varchar NOT NULL,
+    "code_verifier" text NOT NULL,
+    "redirect_uri" text NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "connector_events" (
+    "id" varchar PRIMARY KEY DEFAULT gen_random_uuid(),
+    "connection_id" varchar NOT NULL,
+    "owner" text NOT NULL,
+    "kind" text NOT NULL,
+    "ok" boolean NOT NULL,
+    "detail" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS "connector_events_connection_idx" ON "connector_events" ("connection_id", "created_at")`,
 ];
 
 export async function ensureSchema(pool: pg.Pool): Promise<void> {

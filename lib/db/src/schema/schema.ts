@@ -365,3 +365,60 @@ export const sessions = pgTable(
   },
   (t) => [index("IDX_session_expire").on(t.expire)],
 );
+
+/**
+ * A clinician's connection to an outside clinical system (an EHR, a lab, an
+ * integration network or a remote MCP server). `owner` is the stable account
+ * username, because in-memory user ids are reissued on restart. Secrets
+ * (client secrets, API keys, tokens, private keys) are sealed with AES-256-GCM
+ * before they reach `secret`; `config` only ever holds non-secret settings.
+ */
+export const connectorConnections = pgTable(
+  "connector_connections",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    owner: text("owner").notNull(),
+    connectorId: text("connector_id").notNull(),
+    method: text("method").notNull(),
+    label: text("label").notNull(),
+    status: text("status").notNull(),
+    config: jsonb("config").notNull(),
+    secret: text("secret"),
+    ariEnabled: boolean("ari_enabled").notNull().default(true),
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("connector_connections_owner_idx").on(t.owner)],
+);
+
+/** One-time OAuth/SMART authorization state, consumed by the callback. */
+export const connectorOauthStates = pgTable("connector_oauth_states", {
+  state: varchar("state").primaryKey(),
+  owner: text("owner").notNull(),
+  connectionId: varchar("connection_id").notNull(),
+  codeVerifier: text("code_verifier").notNull(),
+  redirectUri: text("redirect_uri").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Connection activity: connects, tests, token refreshes, webhook deliveries
+ * and gateway calls. `detail` carries metadata only (event type, resource
+ * type, HTTP status), never a clinical payload.
+ */
+export const connectorEvents = pgTable(
+  "connector_events",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    connectionId: varchar("connection_id").notNull(),
+    owner: text("owner").notNull(),
+    kind: text("kind").notNull(),
+    ok: boolean("ok").notNull(),
+    detail: jsonb("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("connector_events_connection_idx").on(t.connectionId, t.createdAt)],
+);
