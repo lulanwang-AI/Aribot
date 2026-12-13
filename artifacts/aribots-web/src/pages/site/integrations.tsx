@@ -41,12 +41,12 @@ function ConnectorTile({ c }: { c: ConnectorDef }) {
   const ready = c.methods.length > 0;
   return (
     <div className="flex h-full flex-col gap-3 rounded-2xl border border-[#dbe5e1] bg-white p-5" data-testid={`tile-integration-${c.id}`}>
-      <div className="flex items-center gap-3">
-        <LogoTile connector={c} size={48} />
-        <div className="min-w-0">
-          <p className="truncate text-[16px] font-semibold text-[#0c2230]">{c.name}</p>
-          <p className="truncate text-[13px] text-[#5b707a]">{c.vendor}</p>
-        </div>
+      <div className="flex h-24 items-center justify-center rounded-xl bg-[#f7faf9] px-5">
+        <LogoTile connector={c} variant="wordmark" size={40} />
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-[16px] font-semibold text-[#0c2230]">{c.name}</p>
+        <p className="truncate text-[13px] text-[#5b707a]">{c.vendor}</p>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {interfaceChips(c).map((chip) => (
@@ -57,6 +57,21 @@ function ConnectorTile({ c }: { c: ConnectorDef }) {
         <span className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-[#14b8a6]" : "bg-[#9fb3bb]"}`} />
         {readiness(c)}
       </p>
+    </div>
+  );
+}
+
+const HERO_LOGOS = ["epic", "oracle-health", "meditech", "athenahealth", "redox", "quest", "labcorp", "microsoft-teams", "dynamed"];
+
+function HeroLogoWall() {
+  const items = HERO_LOGOS.map((id) => CONNECTORS.find((c) => c.id === id)).filter((c): c is ConnectorDef => !!c);
+  return (
+    <div className="grid grid-cols-3 gap-3" data-testid="hero-logo-wall">
+      {items.map((c) => (
+        <a key={c.id} href={`#category-${c.category}`} title={c.name} className="flex h-20 items-center justify-center rounded-xl border border-[#dbe5e1] bg-white px-4 shadow-[0_8px_24px_-18px_rgba(12,34,48,.35)]">
+          <LogoTile connector={c} variant="wordmark" size={30} />
+        </a>
+      ))}
     </div>
   );
 }
@@ -73,6 +88,7 @@ export default function IntegrationsPage() {
         kicker="Integrations"
         title="Ari works with the systems your hospital already runs."
         lede="Connect EHRs, health data networks, labs and clinical tools with the access your organization already has. Ari reads from them while it answers, and identifiers are removed before anything reaches the model."
+        aside={<HeroLogoWall />}
         meta={[`${CONNECTORS.length} applications and standards`, `${ready} connect directly`, "SMART on FHIR · REST · Webhooks · MCP"]}
         actions={
           <>
@@ -111,7 +127,7 @@ export default function IntegrationsPage() {
 
       <Section id="trademarks" tone="paper" className="!py-10">
         <p className="max-w-4xl text-[13px] leading-relaxed text-[#5b707a]" data-testid="text-trademark-notice">
-          Product names are trademarks of their respective owners. Listing an application describes how ARIbots can connect to it with the access your organization holds. It does not imply endorsement, certification or partnership by the vendor.
+          Product names and logos are trademarks of their respective owners. Listing an application describes how ARIbots can connect to it with the access your organization holds. It does not imply endorsement, certification or partnership by the vendor.
           Some EHRs require your organization to register the ARIbots app, or to approve it in their marketplace, before a connection can be made.
         </p>
       </Section>

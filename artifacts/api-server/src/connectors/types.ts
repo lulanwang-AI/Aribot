@@ -59,9 +59,9 @@ export interface ConnectorDef {
   summary: string;
   website: string;
   developerPortal?: string;
-  /** Monogram for the logo tile, used until an authorized logo file is supplied. */
+  /** Monogram shown if the logo file is missing or fails to load. */
   monogram: string;
-  /** Optional logo file under /images/integrations. Only add one with the vendor's written permission. */
+  /** Logo file under /images/integrations, taken from the vendor's own website. */
   logo?: string;
   interfaces: {
     fhir?: string;
