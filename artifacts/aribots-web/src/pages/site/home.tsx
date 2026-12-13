@@ -17,6 +17,7 @@ import {
   BlendBand,
 } from "@/components/site/system";
 import { AriAnswerMock, WorkspaceDiagram } from "@/components/site/visuals/home";
+import { IntegrationStrip } from "@/components/connectors/integration-strip";
 
 const TRUST_POINTS = [
   {
@@ -150,6 +151,8 @@ export default function HomePage() {
         body="Intelligence, stewardship and the medical record stay in conversation, and every claim Ari makes arrives with its source."
         action={<TextLink href="/how-it-works" testId="link-home-blend-how">See how Ari answers</TextLink>}
       />
+
+      <IntegrationStrip />
 
       <Section id="trust">
         <SectionHeader
