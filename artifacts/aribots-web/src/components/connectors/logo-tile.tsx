@@ -1,19 +1,51 @@
+import { useState } from "react";
 import type { ConnectorDef } from "@connectors/catalog";
 
+const BASE = import.meta.env.BASE_URL;
+
+export function logoSrc(c: Pick<ConnectorDef, "logo">): string | null {
+  return c.logo ? `${BASE}images/integrations/${c.logo}` : null;
+}
+
 /**
- * The tile that stands in for a vendor's logo. A logo file is shown only when
- * the catalog entry names one, which should happen only with the vendor's
- * written permission; otherwise a neutral monogram is used, so the page never
- * implies an endorsement it does not have.
+ * A vendor's logo, or a neutral monogram when no logo file exists or it fails
+ * to load. "badge" is a compact box for lists and dialogs; "wordmark" lets a
+ * wide logo use the full width it is given.
  */
-export function LogoTile({ connector, size = 44, tone = "light" }: { connector: Pick<ConnectorDef, "name" | "monogram" | "logo">; size?: number; tone?: "light" | "dark" }) {
-  if (connector.logo) {
+export function LogoTile({
+  connector,
+  size = 44,
+  tone = "light",
+  variant = "badge",
+  className = "",
+}: {
+  connector: Pick<ConnectorDef, "name" | "monogram" | "logo">;
+  size?: number;
+  tone?: "light" | "dark";
+  variant?: "badge" | "wordmark";
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = logoSrc(connector);
+  if (src && !failed) {
+    if (variant === "wordmark") {
+      return (
+        <img
+          src={src}
+          alt={`${connector.name} logo`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className={`block max-w-full object-contain ${className}`}
+          style={{ height: size, maxWidth: `min(100%, ${size * 5}px)` }}
+        />
+      );
+    }
     return (
       <span
-        className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#dbe5e1] bg-white"
-        style={{ width: size, height: size }}
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#dbe5e1] bg-white px-2 ${className}`}
+        style={{ width: size * 2.4, height: size }}
       >
-        <img src={`${import.meta.env.BASE_URL}images/integrations/${connector.logo}`} alt={`${connector.name} logo`} className="h-[70%] w-[70%] object-contain" />
+        <img src={src} alt={`${connector.name} logo`} loading="lazy" onError={() => setFailed(true)} className="max-h-[62%] max-w-full object-contain" />
       </span>
     );
   }
@@ -22,7 +54,7 @@ export function LogoTile({ connector, size = 44, tone = "light" }: { connector: 
       aria-hidden
       className={`inline-flex shrink-0 select-none items-center justify-center rounded-xl font-display font-medium tracking-[-0.02em] ${
         tone === "dark" ? "border border-white/15 bg-white/[0.06] text-[#7dd3c8]" : "border border-[#dbe5e1] bg-gradient-to-br from-white to-[#e2f1ed] text-[#0b5d57]"
-      }`}
+      } ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {connector.monogram}

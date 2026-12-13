@@ -223,8 +223,10 @@ export default function ConnectionsPage() {
             {visible.map((c) => (
               <Card key={c.id} className="flex flex-col" data-testid={`card-connector-${c.id}`}>
                 <CardContent className="flex flex-1 flex-col gap-3 p-4">
+                  <div className="flex h-16 items-center justify-center rounded-lg bg-muted/40 px-4">
+                    <LogoTile connector={c} variant="wordmark" size={30} />
+                  </div>
                   <div className="flex items-start gap-3">
-                    <LogoTile connector={c} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="truncate font-semibold">{c.name}</p>
@@ -254,7 +256,7 @@ export default function ConnectionsPage() {
           </div>
         )}
         <p className="text-xs text-muted-foreground">
-          Product names are trademarks of their respective owners. Listing an application describes how ARIbots connects to it and does not imply endorsement by its vendor.
+          Product names and logos are trademarks of their respective owners. Listing an application describes how ARIbots connects to it and does not imply endorsement by its vendor.
         </p>
       </section>
 
@@ -480,7 +482,7 @@ function DetailsDialog({ connector, onClose, onConnect }: { connector: Connector
             <a key={s} className="inline-flex items-center gap-1 text-muted-foreground hover:underline" href={s} target="_blank" rel="noreferrer">Source {i + 1}<ExternalLink className="h-3.5 w-3.5" /></a>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{connector.name} is a trademark of {connector.trademarkOwner}. No endorsement is implied.</p>
+        <p className="text-xs text-muted-foreground">{connector.name} and its logo are trademarks of {connector.trademarkOwner}. No endorsement is implied.</p>
         <DialogFooter>
           {connector.methods.length > 0 ? <Button onClick={onConnect}>Connect</Button> : <Button variant="secondary" onClick={onClose}>Close</Button>}
         </DialogFooter>

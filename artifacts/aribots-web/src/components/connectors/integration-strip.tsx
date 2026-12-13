@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { CONNECTORS } from "@connectors/catalog";
 import { LogoTile } from "./logo-tile";
 import { Reveal, Section, SectionHeader, TextLink } from "@/components/site/system";
@@ -17,13 +18,18 @@ export function IntegrationStrip() {
       />
       <Reveal className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {items.map((c) => (
-          <div key={c.id} className="flex items-center gap-3 rounded-xl border border-[#dbe5e1] bg-white px-3 py-3" data-testid={`strip-integration-${c.id}`}>
-            <LogoTile connector={c} size={36} />
-            <span className="min-w-0 truncate text-[14px] font-medium text-[#0c2230]">{c.name}</span>
-          </div>
+          <Link
+            key={c.id}
+            href="/integrations"
+            title={c.name}
+            className="flex h-24 items-center justify-center rounded-xl border border-[#dbe5e1] bg-white px-5 transition-colors hover:border-[#0f766e]/40"
+            data-testid={`strip-integration-${c.id}`}
+          >
+            <LogoTile connector={c} variant="wordmark" size={34} />
+          </Link>
         ))}
       </Reveal>
-      <p className="mt-5 text-[12px] text-[#5b707a]">Names are trademarks of their respective owners. Listing does not imply endorsement.</p>
+      <p className="mt-5 text-[12px] text-[#5b707a]">Names and logos are trademarks of their respective owners. Listing does not imply endorsement.</p>
     </Section>
   );
 }
