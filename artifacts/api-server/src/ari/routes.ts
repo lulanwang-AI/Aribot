@@ -4,6 +4,7 @@ import { getAriAgentConfig } from "./agentSync";
 import { AriRequestSchema, AriReviewSchema } from "./schema";
 import {
   attachmentBlocks,
+  laneStats,
   normaliseHistory,
   runChatTurn,
   runReview,
@@ -236,7 +237,19 @@ router.post("/chat", requireAriClinician, async (req, res) => {
       stream.sink,
     );
     auditCapability = capability ?? turn.plan.capabilities[0] ?? "auto";
-    stream.sink.event("done", {});
+    stream.sink.event(
+      "done",
+      parsed.data.includeStats
+        ? {
+            stats: {
+              lane: turn.lane,
+              capability: turn.plan.capabilities[0] ?? null,
+              verified: laneStats(turn.result),
+              quick: turn.quick ? laneStats(turn.quick) : null,
+            },
+          }
+        : {},
+    );
     stream.end();
 
     ariAudit.write({
