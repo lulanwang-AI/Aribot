@@ -1,0 +1,79 @@
+{
+  "flow": "ari-verified",
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary",
+      "better": "higher"
+    },
+    {
+      "id": "key_points",
+      "label": "Key points",
+      "kind": "judge",
+      "scale": 1,
+      "better": "higher"
+    },
+    {
+      "id": "no_fail_error",
+      "label": "No fail error",
+      "kind": "binary",
+      "better": "higher"
+    },
+    {
+      "id": "cites_backed",
+      "label": "Cites backed",
+      "kind": "float",
+      "scale": 1,
+      "better": "higher"
+    }
+  ],
+  "perf_fields": [
+    {
+      "id": "quick_s",
+      "label": "Quick take",
+      "unit": "s"
+    },
+    {
+      "id": "answer_s",
+      "label": "Full answer",
+      "unit": "s"
+    },
+    {
+      "id": "tool_calls",
+      "label": "Tool calls"
+    },
+    {
+      "id": "citations",
+      "label": "Citations"
+    },
+    {
+      "id": "words",
+      "label": "Words"
+    },
+    {
+      "id": "blocked",
+      "label": "PHI blocked"
+    }
+  ],
+  "prices": {
+    "claude-opus-5-5": {
+      "in": 4,
+      "out": 20
+    },
+    "claude-sonnet-5-5": {
+      "in": 2,
+      "out": 10
+    },
+    "claude-haiku-5-5": {
+      "in": 0.1,
+      "out": 0.5
+    }
+  },
+  "harness_paths": [
+    "artifacts/api-server/evals/ari-verified/cases.json",
+    "artifacts/api-server/evals/ari-verified/run.sh",
+    "artifacts/api-server/evals/ari-verified/flow-state.json"
+  ],
+  "harness_sha": "1878daf37bf6eca13307eff12c8ee17bf0bffd78869a18c91d5d0ae685abd3fe"
+}
