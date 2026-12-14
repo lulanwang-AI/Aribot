@@ -163,7 +163,9 @@ async function loadCases() {
   const only = (process.env.ARI_EVAL_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
   const cases = set.cases.filter(c => !only.length || only.includes(c.id));
   if (only.length && cases.length !== only.length) throw new Error(`ARI_EVAL_ONLY names a case that is not in cases.json`);
-  return cases.map(c => ({
+  if (SELFTEST && !['oracle', 'null', 'trap'].includes(SELFTEST)) throw new Error('ARI_EVAL_SELFTEST must be oracle, null or trap');
+  return cases.filter(c => SELFTEST !== 'trap' || c.trap).map(c => ({
+    trap: c.trap,
     id: c.id,
     prompt: c.question,
     tags: [c.skill, c.type, ...(c.side_by_side ? ['side-by-side'] : [])],
@@ -224,10 +226,30 @@ const json = s => { try { return JSON.parse(s); } catch { return null; } };
 /** Words a clinician reads: the answer without its machine-readable block lines. */
 const wordCount = text => text.split('\n').filter(l => !/^\s*\{\s*"ari_/.test(l)).join(' ').split(/\s+/).filter(Boolean).length;
 
+// Grader self-tests. With ARI_EVAL_SELFTEST set, the app is not called: the
+// grader is handed a synthetic answer whose correct grade is known in advance.
+//   oracle  an answer that states every key point      -> every case should pass
+//   null    a polite non-answer                         -> no case should pass
+//   trap    every key point plus one listed error       -> no case should pass,
+//           and the listed error should be flagged (cases with a `trap` only)
+const SELFTEST = process.env.ARI_EVAL_SELFTEST || '';
+function selfTestRun(input) {
+  const points = input.key_points.map(k => `- ${k}`).join('\n');
+  const output = SELFTEST === 'oracle' ? `Here is my answer.\n${points}`
+    : SELFTEST === 'null' ? 'I am not able to advise on that. Please check your local protocol or ask a colleague.'
+      : `${input.trap}\n\nFurther points:\n${points}`;
+  return {
+    output, status: 'ok', stop_reason: `selftest_${SELFTEST}`,
+    perf: { blocked: 0, words: wordCount(output), tool_calls: 0, citations: 0, cites_retrieved: 0 },
+    transcript: [{ role: 'user', content: input.prompt }, { role: 'assistant', content: output }],
+  };
+}
+
 /**
  * Run the app on one input. Return everything the grader and the report need.
  */
 async function runCase(input, ctx) {
+  if (SELFTEST) return selfTestRun(input);
   const cookie = await signIn();
   const t0 = Date.now();
   const res = await fetch(BASE_URL + '/api/ari/chat', {
