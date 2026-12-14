@@ -1,41 +1,87 @@
-import type { AriCapabilityId } from "@shared/ari/capabilities";
+import type {
+  AriCapabilityId,
+  AriProduct,
+  AriReviewKind,
+} from "@shared/ari/capabilities";
 import type { AriAttachment } from "@/stores/ariStore";
+
+export interface AriHistoryTurn {
+  role: "user" | "assistant";
+  text: string;
+}
 
 export interface AriChatRequest {
   mode: "ari" | "er";
   // Optional - when omitted/null, Ari auto-infers a capability from the query.
   capability?: AriCapabilityId | null;
+  // Further capabilities the clinician pinned. Their skills and sources load
+  // alongside the primary one.
+  additionalCapabilities?: AriCapabilityId[];
+  // Which product's capability set to infer from when none is chosen.
+  product?: AriProduct;
   query: string;
   attachments?: AriAttachment[];
+  // Earlier turns of this conversation, oldest first. The server keeps no
+  // conversation state.
+  history?: AriHistoryTurn[];
+}
+
+export interface AriReviewRequest {
+  kind: AriReviewKind;
+  title: string;
+  brief: string;
+  capability?: AriCapabilityId | null;
+  product?: AriProduct;
+  history?: AriHistoryTurn[];
+}
+
+/** What the server reports about this clinician's harness. */
+export interface AriContext {
+  connected: string[];
+  quickTake: boolean;
+  guidelineSearch: boolean;
+  promptSource: "console" | "bundled";
+  agentVersion: number | null;
 }
 
 export interface AriStreamCallbacks {
+  /** A text delta of the answer itself. */
   onProgress: (deltaText: string) => void;
+  /**
+   * Any other named event: `meta`, `quick`, `quick_done`, `activity`,
+   * `review`, `evidence`. `data` is the parsed JSON payload.
+   */
+  onEvent?: (name: string, data: any) => void;
   onError?: (message: string) => void;
   onDone?: () => void;
   signal?: AbortSignal;
 }
 
+/** This client understands the harness's event stream. */
+const CLIENT_PROTOCOL = 2;
+
 /**
- * Send an Ari chat request and stream the response.
+ * POST a JSON body and read the Server-Sent Events reply.
  *
- * Streams Server-Sent Events from POST /api/ari/chat. The protocol matches the
- * server in server/ari/routes.ts:
- *   - Each Anthropic text delta is sent as one or more `data:` lines per
- *     event, with a trailing blank line terminating the event. Multi-line
- *     deltas are split into multiple `data:` lines per the SSE spec, and we
- *     re-join them with `\n` here. Successive deltas are concatenated as-is
- *     (no separator) so the assistant prose reconstructs verbatim.
- *   - Completion: `event: done\n\n`.
- *   - Errors: `event: error\ndata: { "message": "..." }\n\n` (sanitized JSON).
+ * The protocol matches artifacts/api-server/src/ari/routes.ts:
+ *   - An unnamed event is a text delta of the answer. A delta that spans lines
+ *     arrives as several `data:` lines, re-joined here with `\n`. Successive
+ *     deltas concatenate with no separator.
+ *   - Named events carry one JSON object: what the harness loaded (`meta`),
+ *     the quick take (`quick`, `quick_done`), each lookup (`activity`), a
+ *     background review Ari started (`review`), and the citation check
+ *     (`evidence`).
+ *   - `done` ends the turn. `error` carries `{ "message": "..." }`.
+ *   - Lines starting with `:` are keep-alive comments and are ignored.
  */
-export async function sendAriMessage(
-  payload: AriChatRequest,
+async function streamAri(
+  path: string,
+  payload: unknown,
   cb: AriStreamCallbacks
 ): Promise<void> {
   let res: Response;
   try {
-    res = await fetch("/api/ari/chat", {
+    res = await fetch(path, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
@@ -97,6 +143,9 @@ export async function sendAriMessage(
           // Ignore other fields (id:, retry:, comments).
         }
 
+        // A keep-alive comment has no data and no event name.
+        if (dataLines.length === 0 && eventName === "message") continue;
+
         const data = dataLines.join("\n");
 
         if (eventName === "done") {
@@ -114,8 +163,21 @@ export async function sendAriMessage(
           cb.onError?.(msg);
           return;
         }
-        // Default `message` event = a text delta. Forward verbatim.
-        if (data.length > 0) cb.onProgress(data);
+        if (eventName === "message") {
+          // A text delta. Forward verbatim.
+          if (data.length > 0) cb.onProgress(data);
+          continue;
+        }
+        if (cb.onEvent) {
+          let parsed: any = null;
+          try {
+            parsed = data ? JSON.parse(data) : {};
+          } catch {
+            // An event this client cannot read is skipped, not fatal.
+            continue;
+          }
+          cb.onEvent(eventName, parsed);
+        }
       }
     }
     // Stream ended without an explicit `done` event - treat as completion.
@@ -133,6 +195,43 @@ export async function sendAriMessage(
       // ignore
     }
   }
+}
+
+/** Send a chat turn and stream the answer. */
+export function sendAriMessage(
+  payload: AriChatRequest,
+  cb: AriStreamCallbacks
+): Promise<void> {
+  return streamAri(
+    "/api/ari/chat",
+    { ...payload, clientProtocol: CLIENT_PROTOCOL },
+    cb
+  );
+}
+
+/**
+ * Start a background review and stream its report. The caller holds the
+ * connection; the chat itself stays free for further questions.
+ */
+export function streamAriReview(
+  payload: AriReviewRequest,
+  cb: AriStreamCallbacks
+): Promise<void> {
+  return streamAri("/api/ari/review", payload, cb);
+}
+
+/** Which systems are connected and which harness features are switched on. */
+export async function fetchAriContext(): Promise<AriContext> {
+  const r = await fetch("/api/ari/context", { credentials: "include" });
+  if (!r.ok) throw new Error(`Ari context unavailable (${r.status}).`);
+  const json = await r.json();
+  return {
+    connected: Array.isArray(json?.connected) ? json.connected : [],
+    quickTake: json?.quickTake !== false,
+    guidelineSearch: json?.guidelineSearch !== false,
+    promptSource: json?.promptSource === "console" ? "console" : "bundled",
+    agentVersion: typeof json?.agentVersion === "number" ? json.agentVersion : null,
+  };
 }
 
 /**

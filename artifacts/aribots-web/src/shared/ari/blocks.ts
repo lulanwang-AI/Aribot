@@ -9,6 +9,11 @@
  *   - { "ari_step": <n>, "description": "<text>", "status": "complete|partial|no_result", "partial_results": "<text>" }
  *
  * Each JSON block lives on its own line. Everything else is prose.
+ *
+ * The current answer format is Markdown with inline [n] markers, then one
+ * numbered `ari_citation` line per reference (with `n`, `title`, `pmid`), and
+ * an optional final { "ari_followups": ["...", "..."] } line. The section,
+ * claim and step shapes are still parsed so saved conversations keep rendering.
  */
 
 export type AriSectionBlock = {
@@ -30,6 +35,14 @@ export type AriCitationBlock = {
   title: string;
   doiOrUrl: string;
   evidenceClass: string;
+  /** Reference number matching the inline [n] markers; 0 when unnumbered. */
+  n: number;
+  pmid: string;
+};
+
+export type AriFollowupsBlock = {
+  kind: "followups";
+  questions: string[];
 };
 
 export type AriStepBlock = {
@@ -50,6 +63,7 @@ export type AriBlock =
   | AriClaimBlock
   | AriCitationBlock
   | AriStepBlock
+  | AriFollowupsBlock
   | AriProseBlock;
 
 const KNOWN_KEYS = new Set([
@@ -57,6 +71,7 @@ const KNOWN_KEYS = new Set([
   "ari_claim",
   "ari_citation",
   "ari_step",
+  "ari_followups",
 ]);
 
 /**
@@ -111,6 +126,27 @@ function tryParseStructured(line: string): AriBlock | null {
         typeof parsed.evidence_class === "string"
           ? parsed.evidence_class
           : "",
+      n:
+        typeof parsed.n === "number" && Number.isFinite(parsed.n)
+          ? Math.max(0, Math.floor(parsed.n))
+          : 0,
+      pmid:
+        typeof parsed.pmid === "string"
+          ? parsed.pmid.trim()
+          : typeof parsed.pmid === "number"
+            ? String(parsed.pmid)
+            : "",
+    };
+  }
+
+  if (Array.isArray(parsed.ari_followups)) {
+    return {
+      kind: "followups",
+      questions: parsed.ari_followups
+        .filter((q: unknown): q is string => typeof q === "string")
+        .map((q: string) => q.trim())
+        .filter((q: string) => q.length > 0)
+        .slice(0, 4),
     };
   }
 
@@ -234,4 +270,22 @@ export function extractProseOnly(blocks: AriBlock[]): string {
     .map((b) => b.text)
     .join("\n\n")
     .trim();
+}
+
+/** The citation blocks of an answer, in order. */
+export function citationsOf(blocks: AriBlock[]): AriCitationBlock[] {
+  return blocks.filter((b): b is AriCitationBlock => b.kind === "citation");
+}
+
+/**
+ * Where a citation's identifier leads. Ari writes a bare DOI, a URL or a
+ * PubMed id; this turns whichever it gave into a link a clinician can open.
+ */
+export function citationHref(c: AriCitationBlock): string {
+  const raw = c.doiOrUrl.trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const doi = raw.replace(/^doi:\s*/i, "");
+  if (/^10\.\d{4,9}\/\S+$/.test(doi)) return `https://doi.org/${doi}`;
+  if (/^\d{4,9}$/.test(c.pmid)) return `https://pubmed.ncbi.nlm.nih.gov/${c.pmid}/`;
+  return "";
 }
