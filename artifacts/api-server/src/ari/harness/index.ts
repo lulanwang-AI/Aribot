@@ -65,6 +65,8 @@ export interface ChatTurnResult {
   plan: TurnPlan;
   lane: AriLane;
   result: LaneResult;
+  /** The quick take's lane result, when one ran to completion. */
+  quick: LaneResult | null;
 }
 
 interface VariantOptions {
@@ -206,6 +208,7 @@ export async function runChatTurn(input: ChatTurnInput, sink: TurnSink): Promise
   }
 
   // The quick take: same question, no tools, a few sentences.
+  let quickResult: LaneResult | null = null;
   const quickAbort = new AbortController();
   const onClientAbort = () => quickAbort.abort();
   input.signal?.addEventListener("abort", onClientAbort);
@@ -232,6 +235,7 @@ export async function runChatTurn(input: ChatTurnInput, sink: TurnSink): Promise
       )
         .then((r) => {
           logLane("quick", startedAt, r);
+          quickResult = r;
           sink.event("quick_done", {});
         })
         .catch((err) => {
@@ -284,7 +288,26 @@ export async function runChatTurn(input: ChatTurnInput, sink: TurnSink): Promise
     });
   }
 
-  return { text: result.text, plan, lane, result };
+  return { text: result.text, plan, lane, result, quick: quickResult };
+}
+
+/** What one lane cost and how it ended, for clients that ask for it. */
+export function laneStats(r: LaneResult) {
+  return {
+    model: r.attempt.model,
+    servedModel: r.servedModel,
+    speed: r.servedSpeed,
+    effort: r.attempt.effort ?? null,
+    variant: r.variantIndex,
+    rounds: r.rounds,
+    stopReason: r.stopReason,
+    inputTokens: r.inputTokens,
+    outputTokens: r.outputTokens,
+    cacheReadTokens: r.cacheReadTokens,
+    cacheWriteTokens: r.cacheWriteTokens,
+    toolCalls: r.evidence.calls,
+    toolCallsFailed: r.evidence.failed,
+  };
 }
 
 export interface ReviewInput {
@@ -376,5 +399,5 @@ export async function runReview(input: ReviewInput, sink: TurnSink): Promise<Cha
     degraded: result.variantIndex > 0,
   });
 
-  return { text: result.text, plan, lane: "deep", result };
+  return { text: result.text, plan, lane: "deep", result, quick: null };
 }

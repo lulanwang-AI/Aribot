@@ -73,7 +73,12 @@ export interface LaneResult {
   rounds: number;
   inputTokens: number;
   outputTokens: number;
+  /** Prompt tokens read from and written to the cache, billed apart from inputTokens. */
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
   servedSpeed: string | null;
+  /** The model the API reports it answered with, which a fallback can change. */
+  servedModel: string | null;
 }
 
 const MAX_SETUP_TRIES = 7;
@@ -155,7 +160,10 @@ interface RoundOutcome {
   stopReason: string;
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
   servedSpeed: string | null;
+  servedModel: string | null;
   emitted: boolean;
 }
 
@@ -181,7 +189,10 @@ async function streamRound(
   let stopReason = "end_turn";
   let inputTokens = 0;
   let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
   let servedSpeed: string | null = null;
+  let servedModel: string | null = null;
   let emitted = false;
   const markOutput = () => {
     if (!emitted) {
@@ -258,7 +269,10 @@ async function streamRound(
     switch (event.type) {
       case "message_start": {
         inputTokens += event.message?.usage?.input_tokens || 0;
+        cacheReadTokens += event.message?.usage?.cache_read_input_tokens || 0;
+        cacheWriteTokens += event.message?.usage?.cache_creation_input_tokens || 0;
         servedSpeed = event.message?.usage?.speed || servedSpeed;
+        servedModel = event.message?.model || servedModel;
         break;
       }
       case "content_block_start": {
@@ -305,7 +319,17 @@ async function streamRound(
     }
   }
 
-  return { blocks: blocks.filter(Boolean), stopReason, inputTokens, outputTokens, servedSpeed, emitted };
+  return {
+    blocks: blocks.filter(Boolean),
+    stopReason,
+    inputTokens,
+    outputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+    servedSpeed,
+    servedModel,
+    emitted,
+  };
 }
 
 function buildBody(req: LaneRequest, variant: LaneVariant, attempt: ModelAttempt, messages: any[]): { body: any; betas: string[] } {
@@ -346,7 +370,10 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
   let rounds = 0;
   let inputTokens = 0;
   let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
   let servedSpeed: string | null = null;
+  let servedModel: string | null = null;
   let stopReason = "end_turn";
 
   let attemptIndex = startIndexFor(req.cacheKey, req.attempts.length);
@@ -398,7 +425,10 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
     rememberGood(req.cacheKey, attemptIndex);
     inputTokens += outcome.inputTokens;
     outputTokens += outcome.outputTokens;
+    cacheReadTokens += outcome.cacheReadTokens;
+    cacheWriteTokens += outcome.cacheWriteTokens;
     servedSpeed = outcome.servedSpeed || servedSpeed;
+    servedModel = outcome.servedModel || servedModel;
     stopReason = outcome.stopReason;
 
     if (outcome.stopReason === "pause_turn") {
@@ -461,7 +491,10 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
     rounds,
     inputTokens,
     outputTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
     servedSpeed,
+    servedModel,
   };
 }
 

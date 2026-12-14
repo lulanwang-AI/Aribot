@@ -32,6 +32,9 @@ export const AriRequestSchema = z.object({
   // evidence, background reviews). Absent = plain text deltas only, which is
   // what older clients and the mobile apps expect.
   clientProtocol: z.number().int().optional(),
+  // true = the closing `done` event carries each lane's model, stop reason and
+  // token counts. Used by the evaluation runner; ordinary clients leave it off.
+  includeStats: z.boolean().optional(),
 });
 
 export type AriRequest = z.infer<typeof AriRequestSchema>;
