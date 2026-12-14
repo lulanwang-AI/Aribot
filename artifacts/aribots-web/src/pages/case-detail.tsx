@@ -208,7 +208,7 @@ export default function CaseDetail({ id }: { id: string }) {
     queryClient.invalidateQueries({ queryKey: ["amr", "case", id] });
     queryClient.invalidateQueries({ queryKey: ["amr", "cases"] });
     queryClient.invalidateQueries({ queryKey: ["amr", "metrics"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["amr", "notifications"] });
   }
 
   const startTherapy = useMutation({

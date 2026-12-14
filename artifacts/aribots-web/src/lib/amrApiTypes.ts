@@ -59,6 +59,14 @@ export interface StewardshipMetrics {
   coverageGapAlerts: { caseId: string; patientLabel: string; message: string; severity: "high" | "medium" }[];
 }
 
+/** Worklist counters shown in the stewardship sidebar. */
+export interface StewardshipNotifications {
+  reviewsDue: number;
+  reviewsOverdue: number;
+  alerts: number;
+  activeCases: number;
+  nextReviewHours: number | null;
+}
 
 export interface AmrApi {
   reference(): Promise<ReferenceData>;
@@ -66,6 +74,7 @@ export interface AmrApi {
   syndrome(id: string): Promise<Syndrome>;
   antibiogram(regionId: string): Promise<AntibiogramView>;
   metrics(): Promise<StewardshipMetrics>;
+  notifications(): Promise<StewardshipNotifications>;
   cases(): Promise<StewardshipCaseView[]>;
   case(id: string): Promise<StewardshipCaseView>;
   explain(intake: Intake): Promise<{

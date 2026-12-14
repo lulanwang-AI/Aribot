@@ -27,15 +27,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { BRAND_NAME, BRAND_TAGLINE, BrandMark } from "@/components/brand-mark";
-import { formatReviewClock } from "@/lib/amr";
+import { amrApi, formatReviewClock } from "@/lib/amr";
 import type { User } from "@shared/schema";
 
-interface Notifications {
-  reviewsDue: number;
-  reviewsOverdue: number;
-  alerts: number;
-  activeCases: number;
-  nextReviewHours: number | null;
+/** A counter from the wire, or 0 when it is missing or not a usable number. */
+function toCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 const WORKLIST = [
@@ -59,10 +56,28 @@ const FOOTER = [
 export function AppSidebar() {
   const [location] = useLocation();
   const { data: user } = useQuery<User>({ queryKey: ["/api/me"] });
-  const { data: notifs } = useQuery<Notifications>({
-    queryKey: ["/api/notifications"],
+  // Stewardship counters come from /api/amr/notifications. The community
+  // /api/notifications feed has a different shape and belongs to the ARIbots sidebar.
+  const { data: notifs } = useQuery({
+    queryKey: ["amr", "notifications"],
+    queryFn: () => amrApi.notifications(),
     refetchInterval: 60_000,
   });
+
+  // Every value is checked before it is rendered, so a partial or unexpected
+  // payload degrades to "none" and empty badges rather than NaN.
+  const counts = {
+    activeCases: toCount(notifs?.activeCases),
+    reviewsDue: toCount(notifs?.reviewsDue),
+  };
+  const reviewsOverdue = toCount(notifs?.reviewsOverdue);
+  const nextReviewHours = notifs?.nextReviewHours;
+  const nextReviewLabel =
+    counts.reviewsDue > 0
+      ? `${counts.reviewsDue} due`
+      : typeof nextReviewHours === "number" && Number.isFinite(nextReviewHours)
+        ? formatReviewClock(nextReviewHours)
+        : "none";
 
   const isActive = (url: string) => {
     const base = url.split("?")[0];
@@ -94,14 +109,11 @@ export function AppSidebar() {
               <span
                 className={cn(
                   "font-mono text-xs font-semibold tabular-nums",
-                  notifs.reviewsOverdue > 0 ? "text-resistant" : "text-primary",
+                  reviewsOverdue > 0 ? "text-resistant" : "text-primary",
                 )}
+                data-testid="text-next-review"
               >
-                {notifs.reviewsDue > 0
-                  ? `${notifs.reviewsDue} due`
-                  : notifs.nextReviewHours !== null
-                    ? formatReviewClock(notifs.nextReviewHours)
-                    : "none"}
+                {nextReviewLabel}
               </span>
             </div>
             <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
@@ -119,8 +131,8 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {WORKLIST.map((item) => {
-                const count = item.badge && notifs ? notifs[item.badge] : 0;
-                const urgent = item.badge === "reviewsDue" && (notifs?.reviewsOverdue ?? 0) > 0;
+                const count = item.badge ? counts[item.badge] : 0;
+                const urgent = item.badge === "reviewsDue" && reviewsOverdue > 0;
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton

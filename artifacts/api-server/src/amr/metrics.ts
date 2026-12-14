@@ -35,6 +35,17 @@ export interface StewardshipMetrics {
   }[];
 }
 
+/** Worklist counters behind the stewardship sidebar. */
+export interface StewardshipNotifications {
+  reviewsDue: number;
+  reviewsOverdue: number;
+  /** High-severity coverage gap alerts. */
+  alerts: number;
+  activeCases: number;
+  /** Hours until the soonest upcoming 48 hour review, or null when none is pending. */
+  nextReviewHours: number | null;
+}
+
 function activeAgentIds(record: StewardshipCase): string[] {
   if (record.targeted?.regimen.length) return record.targeted.regimen.map((a) => a.agentId);
   const selected = record.empiric?.regimens.find((r) => r.id === record.selectedRegimenId);
@@ -142,5 +153,23 @@ export function computeMetrics(all: StewardshipCase[]): StewardshipMetrics {
       .map(([syndromeId, entry]) => ({ syndromeId, ...entry }))
       .sort((a, b) => b.cases - a.cases),
     coverageGapAlerts,
+  };
+}
+
+/** Sidebar counters over a caseload, derived from the same metrics the
+ *  dashboard shows so the two can never disagree. */
+export function computeNotifications(all: StewardshipCase[]): StewardshipNotifications {
+  const metrics = computeMetrics(all);
+  const upcoming = all
+    .filter((c) => !c.targeted && !["completed", "stopped"].includes(c.status))
+    .map(hoursToReview)
+    .filter((hours) => Number.isFinite(hours) && hours > 0)
+    .sort((a, b) => a - b);
+  return {
+    reviewsDue: metrics.reviewsDue,
+    reviewsOverdue: metrics.reviewsOverdue,
+    alerts: metrics.coverageGapAlerts.filter((a) => a.severity === "high").length,
+    activeCases: metrics.activeCases,
+    nextReviewHours: upcoming[0] ?? null,
   };
 }
