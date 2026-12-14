@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion, LayoutGroup } from "framer-motion";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
@@ -12,21 +11,29 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { LogOut, Moon, Sun } from "lucide-react";
+import { Info, LogOut, Moon, PanelLeft, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useAriStore, type AriMode } from "@/stores/ariStore";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/hooks/use-theme";
 import { ExplainerSheet } from "@/components/ari/ExplainerSheet";
 import { HistorySheet } from "@/components/ari/HistorySheet";
-import aribotLogoPath from "@assets/aribot-mark-primary-1024_1777274279204.png";
 
 interface TopBarProps {
   onClear: () => void;
-  /** Which product this chat belongs to; sets the line under the name. */
-  product?: "aribots" | "amr";
+  /**
+   * "sidebar" when the left panel already carries history, theme and sign-out,
+   * so the bar only needs the panel toggle, the chat name and the mode.
+   */
+  shell?: "sidebar" | "standalone";
 }
 
-export function TopBar({ onClear, product = "amr" }: TopBarProps) {
+export function TopBar({ onClear, shell = "standalone" }: TopBarProps) {
+  const { toggleSidebar } = useSidebar();
+  const title = useAriStore(
+    (s) => s.tabs.find((t) => t.id === s.activeTabId)?.title || "New chat"
+  );
   const auth = useAuth();
   const { theme, setTheme } = useTheme();
   const mode = useAriStore((s) => s.mode);
@@ -34,6 +41,7 @@ export function TopBar({ onClear, product = "amr" }: TopBarProps) {
   const messages = useAriStore((s) => s.messages);
   const resetSession = useAriStore((s) => s.resetSession);
   const isDark = theme === "dark";
+  const hasMessages = messages.length > 0;
 
   const [pendingMode, setPendingMode] = useState<AriMode | null>(null);
 
@@ -58,137 +66,115 @@ export function TopBar({ onClear, product = "amr" }: TopBarProps) {
   const isSwitchToEr = pendingMode === "er";
 
   const isEr = mode === "er";
+  const inShell = shell === "sidebar";
+
+  const iconButton =
+    "h-8 w-8 text-muted-foreground hover:text-foreground";
 
   return (
     <>
       <div
-        className="relative flex flex-row items-center justify-between gap-2 border-b border-border bg-background/70 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3"
+        className={cn(
+          "flex h-12 shrink-0 items-center justify-between gap-2 px-3 sm:px-4",
+          isEr && "shadow-[inset_0_2px_0_0_rgb(225,29,72)]"
+        )}
         data-testid="topbar-ari"
       >
-        {/* Thin accent line that crossfades between Ari and ER tints -
-            two stacked layers with opacity transitions ensure a smooth,
-            deterministic animation (browsers can't tween gradient strings). */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,rgba(56,189,248,0)_0%,rgba(99,102,241,0.55)_50%,rgba(167,139,250,0)_100%)]"
-          initial={false}
-          animate={{ opacity: isEr ? 0 : 1 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-[linear-gradient(90deg,rgba(244,63,94,0)_0%,rgba(244,63,94,0.7)_50%,rgba(251,146,60,0)_100%)]"
-          initial={false}
-          animate={{ opacity: isEr ? 1 : 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-        />
-        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:flex-1 sm:shrink sm:gap-3">
-          <img
-            src={aribotLogoPath}
-            alt="Aribot"
-            className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
-            data-testid="img-ari-logo"
-          />
-          <div className="min-w-0">
-            <h1
-              className="flex items-center gap-2 text-base font-semibold leading-tight"
-              data-testid="text-ari-title"
-            >
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          {inShell ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={iconButton}
+                onClick={toggleSidebar}
+                aria-label="Toggle the left panel"
+                title="Toggle the left panel"
+                data-testid="button-sidebar-toggle"
+              >
+                <PanelLeft className="h-4 w-4" />
+              </Button>
+              {hasMessages && (
+                <h1
+                  className="min-w-0 truncate text-sm font-medium text-foreground"
+                  data-testid="text-ari-title"
+                  title={title}
+                >
+                  {title}
+                </h1>
+              )}
+            </>
+          ) : (
+            <h1 className="px-1 text-sm font-semibold text-foreground" data-testid="text-ari-title">
               Ari
-              <span
-                className="hidden rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline"
-                data-testid="badge-ari-version"
-              >
-                V3.0
-              </span>
             </h1>
-            <p className="hidden text-xs text-muted-foreground md:block">
-              {product === "amr"
-                ? "Stewardship assistant - primary-source citations, fail-closed gating"
-                : "Clinical assistant - sourced answers, every reference checked"}
-            </p>
-          </div>
+          )}
         </div>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-none sm:gap-2 md:gap-3">
-          <Tabs
-            value={mode}
-            onValueChange={(v) => handleModeChange(v as AriMode)}
-          >
-            <LayoutGroup id="ari-mode-tabs">
-              <TabsList
-                data-testid="tabs-ari-mode"
-                className={
-                  "relative transition-colors duration-500 " +
-                  (isEr
-                    ? "bg-rose-100/70 dark:bg-rose-950/40"
-                    : "bg-primary/60")
-                }
+        <div className="flex shrink-0 items-center gap-1">
+          <Tabs value={mode} onValueChange={(v) => handleModeChange(v as AriMode)}>
+            <TabsList className="h-8 gap-0.5 rounded-lg bg-muted p-0.5" data-testid="tabs-ari-mode">
+              <TabsTrigger
+                value="ari"
+                title="Verified: reads guidelines and literature, and checks every reference"
+                className="h-7 rounded-md px-2.5 text-xs font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                data-testid="tab-ari-mode-ari"
               >
-                <TabsTrigger
-                  value="ari"
-                  data-testid="tab-ari-mode-ari"
-                  className="relative z-10 transition-colors data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none"
-                >
-                  {!isEr && (
-                    <motion.span
-                      layoutId="ari-mode-pill"
-                      aria-hidden
-                      className="absolute inset-0 -z-10 rounded-sm bg-gradient-to-br from-primary/10 via-primary/10 to-primary/10 shadow-sm"
-                      transition={{ type: "spring", stiffness: 320, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative">
-                    Verified<span className="hidden sm:inline">&nbsp;mode</span>
-                  </span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="er"
-                  data-testid="tab-ari-mode-er"
-                  className="relative z-10 transition-colors data-[state=active]:bg-transparent data-[state=active]:text-white data-[state=active]:shadow-none"
-                >
-                  {isEr && (
-                    <motion.span
-                      layoutId="ari-mode-pill"
-                      aria-hidden
-                      className="absolute inset-0 -z-10 rounded-sm bg-gradient-to-br from-rose-600 via-red-600 to-orange-700 shadow-sm dark:from-rose-600 dark:via-red-700 dark:to-orange-700"
-                      transition={{ type: "spring", stiffness: 320, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative">
-                    Rapid<span className="hidden sm:inline">&nbsp;mode</span>
-                  </span>
-                </TabsTrigger>
-              </TabsList>
-            </LayoutGroup>
+                Verified
+              </TabsTrigger>
+              <TabsTrigger
+                value="er"
+                title="Rapid: answers from the model alone, with no sources checked"
+                className="h-7 rounded-md px-2.5 text-xs font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-rose-600 data-[state=active]:shadow-sm dark:data-[state=active]:text-rose-400"
+                data-testid="tab-ari-mode-er"
+              >
+                Rapid
+              </TabsTrigger>
+            </TabsList>
           </Tabs>
-          <HistorySheet />
-          <ExplainerSheet />
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            data-testid="button-ari-theme-toggle"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {isDark ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </Button>
-          {auth?.signOut && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={auth.signOut}
-              data-testid="button-ari-signout"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut className="h-4 w-4 sm:mr-1.5" />
-              <span className="hidden sm:inline">Sign out</span>
-            </Button>
+          {!inShell && <HistorySheet />}
+          <ExplainerSheet
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={iconButton}
+                aria-label="What can Ari do?"
+                title="What can Ari do?"
+                data-testid="button-ari-explainer"
+              >
+                <Info className="h-4 w-4" />
+              </Button>
+            }
+          />
+          {!inShell && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={iconButton}
+                onClick={() => setTheme(isDark ? "light" : "dark")}
+                data-testid="button-ari-theme-toggle"
+                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
+              {auth?.signOut && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={iconButton}
+                  onClick={auth.signOut}
+                  data-testid="button-ari-signout"
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>

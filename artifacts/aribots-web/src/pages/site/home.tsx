@@ -75,6 +75,7 @@ export default function HomePage() {
       description="ARIbots connects clinical intelligence, antimicrobial stewardship and the longitudinal patient record for physicians, pharmacists and care teams."
     >
       <HomeHero />
+      <IntegrationStrip />
       <PhotoBand photos={[{ name: "care-team", alt: "Three clinicians discussing a case around a tablet", label: "Care teams" }]} />
 
       <Section id="products" tone="tint">
@@ -151,8 +152,6 @@ export default function HomePage() {
         body="Intelligence, stewardship and the medical record stay in conversation, and every claim Ari makes arrives with its source."
         action={<TextLink href="/how-it-works" testId="link-home-blend-how">See how Ari answers</TextLink>}
       />
-
-      <IntegrationStrip />
 
       <Section id="trust">
         <SectionHeader

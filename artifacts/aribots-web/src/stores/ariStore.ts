@@ -137,14 +137,24 @@ export interface AriTab {
   // Bumped every time a message is added or streamed into. Used to sort
   // the History panel so the most recent conversations float to the top.
   updatedAt: number;
+  // The project this conversation is filed under, if any.
+  projectId?: string | null;
   // Telemetry helper - not persisted across reloads on purpose.
   _erSessionStart?: ErSessionStart;
+}
+
+/** A named folder of conversations, shown in the left panel. */
+export interface AriProject {
+  id: string;
+  name: string;
+  createdAt: number;
 }
 
 interface AriState {
   // Tab management ────────────────────────────────────────────
   tabs: AriTab[];
   activeTabId: string;
+  projects: AriProject[];
 
   // Mirrored from the active tab so existing selectors keep working.
   mode: AriMode;
@@ -161,12 +171,19 @@ interface AriState {
   _erSessionStart?: ErSessionStart;
 
   // Tab actions
-  newTab: () => string;
+  newTab: (options?: { projectId?: string | null }) => string;
   closeTab: (id: string) => void;
   switchTab: (id: string) => void;
   renameTab: (id: string, title: string) => void;
   // History actions - wipe every saved conversation and start a fresh tab.
   clearHistory: () => void;
+
+  // Projects - folders of conversations.
+  createProject: (name: string) => string;
+  renameProject: (id: string, name: string) => void;
+  /** Removes the folder. Its conversations stay, unfiled. */
+  deleteProject: (id: string) => void;
+  moveTabToProject: (tabId: string, projectId: string | null) => void;
 
   // Existing actions - operate on the active tab.
   setMode: (mode: AriMode) => void;
@@ -205,6 +222,7 @@ interface AriState {
 // balance between long-term recall and keeping the persisted blob small
 // enough to load fast on every page open.
 const MAX_HISTORY_TABS = 100;
+const MAX_PROJECTS = 50;
 
 const PERSIST_KEY = "ari-session";
 
@@ -399,12 +417,14 @@ function deriveTitleFromUserMessage(text: string): string {
 interface PersistedAri {
   tabs: AriTab[];
   activeTabId: string;
+  projects: AriProject[];
 }
 
 const INITIAL_TAB = createTab();
 const INITIAL_STATE = {
   tabs: [INITIAL_TAB],
   activeTabId: INITIAL_TAB.id,
+  projects: [] as AriProject[],
   ...mirror(INITIAL_TAB),
 };
 
@@ -414,8 +434,28 @@ export const useAriStore = create<AriState>()(
       ...INITIAL_STATE,
 
       // ── Tab actions ───────────────────────────────────────────
-      newTab: () => {
-        const tab = createTab();
+      newTab: (options) => {
+        const state = get();
+        const projectId =
+          options?.projectId && state.projects.some((p) => p.id === options.projectId)
+            ? options.projectId
+            : null;
+        // Reuse an untouched blank conversation rather than piling up empty
+        // ones each time "New chat" is pressed.
+        const blank = state.tabs.find(
+          (t) =>
+            t.messages.length === 0 &&
+            !t.draft.trim() &&
+            t.reviews.length === 0 &&
+            (t.projectId ?? null) === projectId
+        );
+        if (blank) {
+          if (blank.id !== state.activeTabId) {
+            set({ activeTabId: blank.id, ...mirror(blank) });
+          }
+          return blank.id;
+        }
+        const tab = createTab({ projectId });
         set((s) => ({
           tabs: [...s.tabs, tab],
           activeTabId: tab.id,
@@ -476,6 +516,40 @@ export const useAriStore = create<AriState>()(
           ...mirror(fresh),
         });
       },
+
+      // ── Projects ──────────────────────────────────────────────
+      createProject: (name) => {
+        const clean = name.trim().slice(0, 60) || "Untitled project";
+        const project: AriProject = {
+          id: `proj-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          name: clean,
+          createdAt: Date.now(),
+        };
+        set((s) => ({ projects: [...s.projects, project].slice(-MAX_PROJECTS) }));
+        return project.id;
+      },
+
+      renameProject: (id, name) => {
+        const clean = name.trim().slice(0, 60);
+        if (!clean) return;
+        set((s) => ({
+          projects: s.projects.map((p) => (p.id === id ? { ...p, name: clean } : p)),
+        }));
+      },
+
+      deleteProject: (id) =>
+        set((s) => ({
+          projects: s.projects.filter((p) => p.id !== id),
+          tabs: s.tabs.map((t) => (t.projectId === id ? { ...t, projectId: null } : t)),
+        })),
+
+      moveTabToProject: (tabId, projectId) =>
+        set((s) => {
+          if (projectId && !s.projects.some((p) => p.id === projectId)) return s;
+          return {
+            tabs: s.tabs.map((t) => (t.id === tabId ? { ...t, projectId } : t)),
+          };
+        }),
 
       // ── Per-tab actions ───────────────────────────────────────
       setMode: (mode) => {
@@ -717,6 +791,7 @@ export const useAriStore = create<AriState>()(
             additionalCapabilities: t.additionalCapabilities,
             modeHistory: t.modeHistory,
             sessionStartedAt: t.sessionStartedAt,
+            projectId: t.projectId ?? null,
           }))
         ),
     }),
@@ -727,7 +802,8 @@ export const useAriStore = create<AriState>()(
       //      and each tab gains an `updatedAt` field for History sorting.
       // v5 → each tab gains `reviews`; messages may carry a quick take, the
       //      lookups made, and the evidence check.
-      version: 5,
+      // v6 → conversations can be filed under a project.
+      version: 6,
       storage: createCoalescedStorage<PersistedAri>(),
       // Persist tabs (minus heavy attachment blobs). Cap at MAX_HISTORY_TABS
       // to keep localStorage from ballooning indefinitely. Mirror fields
@@ -742,6 +818,7 @@ export const useAriStore = create<AriState>()(
           activeTabId: keptIds.has(s.activeTabId)
             ? s.activeTabId
             : kept[0]?.id || s.activeTabId,
+          projects: s.projects,
         };
       },
       migrate: (persisted, fromVersion) => {
@@ -774,19 +851,30 @@ export const useAriStore = create<AriState>()(
             reviews: Array.isArray(t.reviews) ? t.reviews : [],
           }));
         }
-        return { ...p, tabs } as any;
+        return {
+          ...p,
+          tabs,
+          projects: Array.isArray((p as any).projects) ? (p as any).projects : [],
+        } as any;
       },
       merge: (persisted, current) => {
         const p = persisted as Partial<AriState> | undefined;
         if (!p?.tabs?.length) return current;
+        const projects = Array.isArray(p.projects) ? p.projects : [];
+        const projectIds = new Set(projects.map((x) => x.id));
         const tabs = p.tabs.map((t) =>
-          settleInterruptedWork({ ...t, reviews: Array.isArray(t.reviews) ? t.reviews : [] })
+          settleInterruptedWork({
+            ...t,
+            reviews: Array.isArray(t.reviews) ? t.reviews : [],
+            projectId: t.projectId && projectIds.has(t.projectId) ? t.projectId : null,
+          })
         );
         const activeTab =
           tabs.find((t) => t.id === p.activeTabId) ?? tabs[0];
         return {
           ...current,
           tabs,
+          projects,
           activeTabId: activeTab.id,
           ...mirror(activeTab),
         };

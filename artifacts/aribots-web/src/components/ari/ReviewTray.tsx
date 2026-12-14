@@ -44,11 +44,11 @@ export function ReviewTray({
 
   return (
     <div
-      className="border-t border-border bg-background/80 px-4 py-2 backdrop-blur-sm sm:px-6"
+      className="px-4 pb-2"
       data-testid="region-ari-reviews"
     >
-      <div className="mx-auto w-full max-w-4xl">
-        <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Telescope className="h-3 w-3" />
           Background reviews
         </div>
@@ -60,18 +60,16 @@ export function ReviewTray({
               <li
                 key={r.id}
                 className={cn(
-                  "flex items-start gap-2 rounded-md border bg-card px-2.5 py-2 text-xs",
-                  r.status === "done"
-                    ? "border-emerald-500/40"
-                    : r.status === "running"
-                      ? "border-primary/40"
-                      : "border-amber-400/60"
+                  "flex items-start gap-2 rounded-xl border bg-card px-3 py-2 text-xs",
+                  r.status === "done" || r.status === "running"
+                    ? "border-border"
+                    : "border-amber-400/60"
                 )}
                 data-testid={`card-ari-review-${r.status}`}
               >
                 <span className="mt-0.5 shrink-0">
                   {running ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                   ) : r.status === "done" ? (
                     <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   ) : (

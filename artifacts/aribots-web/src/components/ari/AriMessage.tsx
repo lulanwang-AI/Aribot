@@ -239,10 +239,10 @@ export function AriMessage({
 
       {message?.kind === "report" && (
         <div
-          className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs"
+          className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs"
           data-testid="ari-report-banner"
         >
-          <Telescope className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <Telescope className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0">
             <span className="font-medium text-foreground">
               {message.reviewLabel || "Background review"}
@@ -404,16 +404,16 @@ export function AriMessage({
       )}
 
       {!streaming && isLast && onFollowup && followups.length > 0 && (
-        <div className="flex flex-col gap-1.5 pt-1" data-testid="ari-followups">
+        <div className="flex flex-col gap-1 pt-1" data-testid="ari-followups">
           {followups.map((q) => (
             <button
               key={q}
               type="button"
               onClick={() => onFollowup(q)}
-              className="group inline-flex w-fit max-w-full items-start gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+              className="group inline-flex w-fit max-w-full items-start gap-1.5 rounded-lg px-2 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               data-testid="button-ari-followup"
             >
-              <CornerDownRight className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground group-hover:text-primary" />
+              <CornerDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{q}</span>
             </button>
           ))}
@@ -421,7 +421,7 @@ export function AriMessage({
       )}
 
       {(hasAnswer || !streaming) && (
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+      <div className="-ml-1.5 flex flex-wrap items-center gap-0.5 pt-0.5 text-muted-foreground">
         {onReview && reviewKinds && reviewKinds.length > 0 && !streaming && hasAnswer && mode !== "er" && message?.kind !== "report" && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -429,13 +429,14 @@ export function AriMessage({
                 type="button"
                 variant="ghost"
                 size="sm"
+                className="h-7 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground"
                 data-testid="button-ari-deep-review"
               >
-                <Telescope className="mr-1.5 h-3.5 w-3.5" />
+                <Telescope className="h-3.5 w-3.5" />
                 Deep review
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-72">
+            <DropdownMenuContent align="start" className="w-72">
               <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground">
                 Runs in the background. Keep asking while it works.
               </DropdownMenuLabel>
@@ -458,7 +459,8 @@ export function AriMessage({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground"
           onClick={handleListen}
           disabled={speechState === "loading" || streaming}
           data-testid="button-ari-listen"
@@ -468,33 +470,31 @@ export function AriMessage({
               ? "Stop voice playback"
               : "Listen to this response"
           }
+          title={speechState === "playing" ? "Stop" : "Listen"}
         >
           {speechState === "loading" ? (
-            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : speechState === "playing" ? (
-            <SquareIcon className="mr-1.5 h-3.5 w-3.5" />
+            <SquareIcon className="h-3.5 w-3.5" />
           ) : (
-            <Volume2 className="mr-1.5 h-3.5 w-3.5" />
+            <Volume2 className="h-3.5 w-3.5" />
           )}
-          {speechState === "loading"
-            ? "Loading…"
-            : speechState === "playing"
-              ? "Stop"
-              : "Listen"}
         </Button>
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground"
           onClick={handleCopy}
           data-testid="button-ari-copy-summary"
+          aria-label={copied ? "Copied" : "Copy the answer with its references"}
+          title={copied ? "Copied" : "Copy"}
         >
           {copied ? (
-            <Check className="mr-1.5 h-3.5 w-3.5" />
+            <Check className="h-3.5 w-3.5" />
           ) : (
-            <CopyIcon className="mr-1.5 h-3.5 w-3.5" />
+            <CopyIcon className="h-3.5 w-3.5" />
           )}
-          {mode === "er" ? "Copy ER protocol notes" : "Copy clinical summary"}
         </Button>
       </div>
       )}
@@ -530,30 +530,28 @@ function QuickTake({
       open={open}
       onOpenChange={setOpen}
       className={cn(
-        "rounded-md border",
-        superseded
-          ? "border-border bg-muted/20"
-          : "border-amber-300/70 bg-amber-50/60 dark:border-amber-700/60 dark:bg-amber-950/20"
+        "rounded-lg",
+        superseded ? "bg-transparent" : "bg-muted"
       )}
       data-testid="ari-quick-take"
     >
-      <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs">
-        <span className="flex min-w-0 items-center gap-2">
-          <Zap
-            className={cn(
-              "h-3.5 w-3.5 shrink-0",
-              superseded ? "text-muted-foreground" : "text-amber-600 dark:text-amber-400"
-            )}
-          />
-          <span className="font-medium text-foreground">Quick take</span>
-          <span className="truncate text-muted-foreground">
+      <CollapsibleTrigger
+        className={cn(
+          "flex w-full items-center justify-between gap-2 text-left text-xs text-muted-foreground hover:text-foreground",
+          superseded ? "px-0 py-0.5" : "px-3 py-2"
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Zap className="h-3.5 w-3.5 shrink-0" />
+          <span className={cn(!superseded && "font-medium text-foreground")}>Quick take</span>
+          <span className="truncate">
             {superseded
-              ? "replaced by the sourced answer below"
+              ? "· replaced by the sourced answer"
               : unverified
-                ? "from the model alone. The sourced answer did not arrive, so confirm before acting."
+                ? "· unchecked. The sourced answer did not arrive, so confirm before acting."
                 : pending
-                  ? "from the model alone, while sources are checked"
-                  : "from the model alone"}
+                  ? "· unchecked, sources are being read"
+                  : "· unchecked"}
           </span>
         </span>
         <ChevronDown
@@ -561,7 +559,7 @@ function QuickTake({
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="prose prose-sm max-w-none border-t border-border/60 px-3 py-2 dark:prose-invert">
+        <div className={cn("prose prose-sm max-w-none dark:prose-invert", superseded ? "rounded-lg bg-muted px-3 py-2" : "px-3 pb-2.5")}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
         </div>
       </CollapsibleContent>
@@ -900,21 +898,19 @@ const CITATION_STATUS: Record<
   retrieved: {
     label: "Retrieved",
     hint: "Ari read this source while writing the answer.",
-    className:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+    className: "text-emerald-700 dark:text-emerald-400",
     icon: CheckCircle2,
   },
   earlier: {
     label: "Cited earlier",
     hint: "Retrieved for an earlier answer in this conversation.",
-    className: "border-border bg-muted text-muted-foreground",
+    className: "text-muted-foreground",
     icon: CircleDashed,
   },
   unconfirmed: {
     label: "Not retrieved",
     hint: "Ari cited this from memory and did not read it this turn. Check it before relying on it.",
-    className:
-      "border-amber-400/60 bg-amber-100/70 text-amber-900 dark:border-amber-600/60 dark:bg-amber-950/40 dark:text-amber-200",
+    className: "text-amber-700 dark:text-amber-400",
     icon: AlertTriangle,
   },
 };
@@ -935,13 +931,13 @@ function CitationGroup({
 }) {
   return (
     <div
-      className="rounded-md border border-border bg-card p-3"
+      className="border-t border-border pt-3"
       data-testid="ari-citation-group"
     >
-      <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="mb-1 text-xs font-medium text-muted-foreground">
         References
       </div>
-      <ul className="space-y-2">
+      <ul>
         {blocks.map((c, i) => {
           const href = citationHref(c);
           const linkLabel = c.title?.trim() || c.source || c.doiOrUrl;
@@ -953,11 +949,11 @@ function CitationGroup({
             <li
               key={i}
               id={refPrefix && number ? `${refPrefix}-ref-${number}` : undefined}
-              className="flex scroll-mt-24 gap-2.5 rounded border border-border bg-muted/40 px-3 py-2 text-xs transition-shadow target:ring-2 target:ring-primary data-[flash=true]:ring-2 data-[flash=true]:ring-primary"
+              className="-mx-2 flex scroll-mt-24 gap-2.5 rounded-lg px-2 py-2 text-xs transition-colors target:bg-muted data-[flash=true]:bg-muted"
               data-testid={`ari-citation-${position >= 0 ? position : i}`}
             >
               {number > 0 && (
-                <span className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded bg-background px-1 text-[11px] font-semibold tabular-nums text-foreground ring-1 ring-border">
+                <span className="mt-px inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-muted px-1 text-[11px] font-medium tabular-nums text-muted-foreground">
                   {number}
                 </span>
               )}
@@ -967,32 +963,28 @@ function CitationGroup({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-start gap-1 text-sm font-medium text-primary hover:underline"
+                    className="group/ref inline-flex items-start gap-1 text-[13px] font-medium leading-snug text-foreground hover:underline"
                     data-testid={`link-ari-citation-${i}`}
                   >
                     <span className="break-words">{linkLabel}</span>
-                    <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" />
+                    <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground opacity-0 group-hover/ref:opacity-100" />
                   </a>
                 ) : (
-                  <span className="text-sm font-medium text-foreground">
+                  <span className="text-[13px] font-medium leading-snug text-foreground">
                     {linkLabel}
                   </span>
                 )}
-                <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
                   {c.title && c.source && c.title !== c.source && (
                     <span data-testid={`text-ari-citation-source-${i}`}>
                       {c.source}
                     </span>
                   )}
-                  {c.evidenceClass && (
-                    <Badge variant="outline" className="text-[10px]">
-                      {c.evidenceClass}
-                    </Badge>
-                  )}
+                  {c.evidenceClass && <span>{c.evidenceClass}</span>}
                   {meta && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+                        "inline-flex items-center gap-1 font-medium",
                         meta.className
                       )}
                       title={meta.hint}
@@ -1012,11 +1004,7 @@ function CitationGroup({
                       PMID {c.pmid}
                     </a>
                   )}
-                  {c.doiOrUrl && (
-                    <span className="break-all text-[11px] opacity-70">
-                      {c.doiOrUrl}
-                    </span>
-                  )}
+
                 </div>
               </div>
             </li>

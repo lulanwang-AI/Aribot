@@ -193,7 +193,7 @@ export default function AribotOnboarding() {
           <Button
             variant="ghost"
             type="button"
-            onClick={() => setLocation("/home")}
+            onClick={() => setLocation("/aribot")}
             data-testid="button-onboarding-cancel"
           >
             Cancel
