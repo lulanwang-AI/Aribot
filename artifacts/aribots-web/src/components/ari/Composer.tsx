@@ -37,10 +37,11 @@ import {
   type AriAttachment,
 } from "@/stores/ariStore";
 import {
-  ARI_CAPABILITIES,
+  capabilitiesFor,
   getCapability,
   type AriCapability,
   type AriCapabilityId,
+  type AriProduct,
 } from "@shared/ari/capabilities";
 
 interface ComposerProps {
@@ -50,6 +51,8 @@ interface ComposerProps {
   onAbort: () => void;
   streaming: boolean;
   disabled?: boolean;
+  /** Which product's skills the picker offers. */
+  product?: AriProduct;
 }
 
 const MAX_QUERY = 8000;
@@ -62,6 +65,7 @@ export function Composer({
   onAbort,
   streaming,
   disabled,
+  product = "amr",
 }: ComposerProps) {
   const mode = useAriStore((s) => s.mode);
   const capabilityId = useAriStore((s) => s.capability);
@@ -86,7 +90,7 @@ export function Composer({
     ? capability.inputHint
     : mode === "er"
       ? "Describe the case - ER mode is unverified, confirm before clinical use."
-      : "Ask Ari anything - pick a capability with + or let Ari choose.";
+      : "Ask Ari anything - pick a skill with + or let Ari choose.";
 
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadingName, setUploadingName] = useState<string | null>(null);
@@ -519,13 +523,13 @@ export function Composer({
                   data-testid="popover-ari-capability-menu"
                 >
                   <div className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Choose capabilities
+                    Choose skills
                   </div>
                   <div className="px-2 pb-1.5 text-[11px] text-muted-foreground">
                     Pick one or more to focus the answer.
                   </div>
                   <ul className="max-h-72 overflow-y-auto">
-                    {ARI_CAPABILITIES.map((cap, idx) => {
+                    {capabilitiesFor(product).map((cap, idx) => {
                       const isPrimary = cap.id === capabilityId;
                       const isAdditional = additionalCapabilities.includes(
                         cap.id as AriCapabilityId
@@ -606,8 +610,10 @@ export function Composer({
                         onClick={() => fileInputRef.current?.click()}
                         data-testid="button-ari-attach"
                       >
-                        <Paperclip className="mr-1.5 h-4 w-4" />
-                        {uploadingName ? "Uploading…" : "Attach"}
+                        <Paperclip className="h-4 w-4 sm:mr-1.5" />
+                        <span className="hidden sm:inline">
+                          {uploadingName ? "Uploading…" : "Attach"}
+                        </span>
                       </Button>
                     </span>
                   </TooltipTrigger>
@@ -663,8 +669,8 @@ export function Composer({
                             </>
                           ) : (
                             <>
-                              <Mic className="mr-1.5 h-4 w-4" />
-                              Speak
+                              <Mic className="h-4 w-4 sm:mr-1.5" />
+                              <span className="hidden sm:inline">Speak</span>
                             </>
                           )}
                         </Button>
@@ -685,7 +691,7 @@ export function Composer({
                   "ml-1 text-xs tabular-nums",
                   query.length > MAX_QUERY * 0.9
                     ? "text-amber-600 dark:text-amber-400"
-                    : "text-muted-foreground"
+                    : "hidden text-muted-foreground sm:inline"
                 )}
               >
                 {query.length} / {MAX_QUERY}

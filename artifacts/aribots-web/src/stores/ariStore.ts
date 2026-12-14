@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import type { AriCapabilityId } from "@shared/ari/capabilities";
+import { persist, type PersistStorage, type StorageValue } from "zustand/middleware";
+import type { AriCapabilityId, AriReviewKind } from "@shared/ari/capabilities";
 import { logErModeSession } from "@/lib/ariTelemetry";
 
 export type AriMode = "ari" | "er";
@@ -22,6 +22,43 @@ export interface AriBlock {
   data?: unknown;
 }
 
+/** One lookup Ari made while answering: a search, a fetch, a record read. */
+export interface AriActivity {
+  id: string;
+  /** Source id from the registry, or the name of a connected system. */
+  source: string;
+  label: string;
+  detail?: string;
+  status: "running" | "done" | "failed";
+  count?: number;
+}
+
+/** What the harness loaded for a turn: the skill, and the sources attached. */
+export interface AriTurnMeta {
+  lane: string;
+  capability: AriCapabilityId | null;
+  capabilities: AriCapabilityId[];
+  inferred: boolean;
+  skills: string[];
+  sources: { id: string; label: string; kind: string }[];
+  guidelineBodies: string[];
+  connected: string[];
+  reviews: AriReviewKind[];
+  quick: boolean;
+}
+
+export type AriCitationStatus = "retrieved" | "earlier" | "unconfirmed";
+
+/** The harness's check of an answer's references against what it retrieved. */
+export interface AriEvidence {
+  calls: number;
+  failed: number;
+  citations: { index: number; n: number; status: AriCitationStatus }[];
+  degraded: boolean;
+}
+
+export type AriMessageStatus = "streaming" | "done" | "stopped" | "error";
+
 export interface AriMessage {
   id: string;
   role: "user" | "assistant";
@@ -29,6 +66,40 @@ export interface AriMessage {
   parsedBlocks?: AriBlock[];
   timestamp: number;
   mode?: AriMode;
+  /** "report" marks the finished output of a background review. */
+  kind?: "chat" | "report";
+  status?: AriMessageStatus;
+  error?: string;
+  /** The unsourced first answer shown while the sourced one is prepared. */
+  quickTake?: string;
+  quickDone?: boolean;
+  activity?: AriActivity[];
+  meta?: AriTurnMeta;
+  evidence?: AriEvidence;
+  /** Set on a report: the review that produced it. */
+  reviewId?: string;
+  reviewLabel?: string;
+  reviewTitle?: string;
+}
+
+export type AriReviewStatus = "running" | "done" | "failed" | "interrupted";
+
+/** A background review: slower, deeper work that runs while the chat stays free. */
+export interface AriReviewTask {
+  id: string;
+  kind: AriReviewKind;
+  label: string;
+  title: string;
+  brief: string;
+  status: AriReviewStatus;
+  activity: AriActivity[];
+  startedAt: number;
+  finishedAt?: number;
+  /** The report message this review produced, once done. */
+  messageId?: string;
+  error?: string;
+  /** Who started it: the clinician, or Ari during an answer. */
+  startedBy: "clinician" | "ari";
 }
 
 export interface ModeSwitchEvent {
@@ -54,6 +125,8 @@ export interface AriTab {
   additionalCapabilities: AriCapabilityId[];
   attachments: AriAttachment[];
   messages: AriMessage[];
+  // Background reviews started from this conversation.
+  reviews: AriReviewTask[];
   // In-progress composer draft - kept per-tab so switching tabs preserves
   // unsent text in each.
   draft: string;
@@ -79,6 +152,7 @@ interface AriState {
   additionalCapabilities: AriCapabilityId[];
   attachments: AriAttachment[];
   messages: AriMessage[];
+  reviews: AriReviewTask[];
   draft: string;
   locationProvided: boolean;
   measurementConfirmed: boolean;
@@ -104,6 +178,23 @@ interface AriState {
   clearAttachments: () => void;
   addMessage: (message: AriMessage) => void;
   appendToLastMessage: (delta: string) => void;
+  // Actions addressed to a specific tab. A streamed answer or a background
+  // review keeps writing to the conversation it belongs to even after the
+  // clinician has switched to another tab.
+  addMessageTo: (tabId: string, message: AriMessage) => void;
+  updateMessageIn: (
+    tabId: string,
+    messageId: string,
+    updater: (message: AriMessage) => AriMessage
+  ) => void;
+  removeMessageIn: (tabId: string, messageId: string) => void;
+  addReviewTo: (tabId: string, review: AriReviewTask) => void;
+  updateReviewIn: (
+    tabId: string,
+    reviewId: string,
+    updater: (review: AriReviewTask) => AriReviewTask
+  ) => void;
+  removeReviewIn: (tabId: string, reviewId: string) => void;
   setDraft: (text: string) => void;
   setLocationProvided: (v: boolean) => void;
   setMeasurementConfirmed: (v: boolean) => void;
@@ -149,6 +240,7 @@ function createTab(overrides: Partial<AriTab> = {}): AriTab {
     additionalCapabilities: [],
     attachments: [],
     messages: [],
+    reviews: [],
     draft: "",
     locationProvided: false,
     measurementConfirmed: false,
@@ -168,6 +260,7 @@ function mirror(tab: AriTab) {
     additionalCapabilities: tab.additionalCapabilities,
     attachments: tab.attachments,
     messages: tab.messages,
+    reviews: tab.reviews,
     draft: tab.draft,
     locationProvided: tab.locationProvided,
     measurementConfirmed: tab.measurementConfirmed,
@@ -192,6 +285,108 @@ function applyToActive(
   return { tabs: nextTabs, ...mirror(nextTab) };
 }
 
+// Apply an updater to any tab by id. The top-level mirror is refreshed only
+// when that tab is the one on screen.
+function applyToTab(
+  state: AriState,
+  tabId: string,
+  updater: (tab: AriTab) => AriTab
+): Partial<AriState> {
+  const idx = state.tabs.findIndex((t) => t.id === tabId);
+  if (idx === -1) return {};
+  const nextTab = updater(state.tabs[idx]);
+  if (nextTab === state.tabs[idx]) return {};
+  const nextTabs = state.tabs.slice();
+  nextTabs[idx] = nextTab;
+  return tabId === state.activeTabId
+    ? { tabs: nextTabs, ...mirror(nextTab) }
+    : { tabs: nextTabs };
+}
+
+function appendMessage(t: AriTab, message: AriMessage): AriTab {
+  const stamped: AriMessage = { ...message, mode: message.mode || t.mode };
+  // Auto-name the tab from the first user message.
+  const isFirstUserMsg =
+    message.role === "user" &&
+    t.title === "New chat" &&
+    t.messages.every((m) => m.role !== "user");
+  return {
+    ...t,
+    title: isFirstUserMsg ? deriveTitleFromUserMessage(message.content) : t.title,
+    messages: [...t.messages, stamped],
+    updatedAt: Date.now(),
+  };
+}
+
+// Work that was in flight when the page closed cannot be resumed: the stream
+// it was reading is gone. Say so instead of showing a spinner forever.
+function settleInterruptedWork(tab: AriTab): AriTab {
+  const messages = (tab.messages || []).map((m) =>
+    m.status === "streaming" ? { ...m, status: "stopped" as const, quickDone: true } : m
+  );
+  const reviews = (tab.reviews || []).map((r) =>
+    r.status === "running"
+      ? { ...r, status: "interrupted" as const, finishedAt: r.finishedAt ?? Date.now() }
+      : r
+  );
+  return { ...tab, messages, reviews };
+}
+
+// Writing the whole conversation list to localStorage on every streamed chunk
+// stalls the page during a long answer. Writes are coalesced instead, and
+// flushed when the page is hidden or closed so nothing is lost.
+const PERSIST_DELAY_MS = 400;
+
+function createCoalescedStorage<S>(): PersistStorage<S> {
+  let pending: { name: string; value: StorageValue<S> } | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (!pending) return;
+    const { name, value } = pending;
+    pending = null;
+    try {
+      window.localStorage.setItem(name, JSON.stringify(value));
+    } catch {
+      // Quota or privacy mode. The conversation stays in memory.
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
+  }
+
+  return {
+    getItem: (name) => {
+      try {
+        const raw = window.localStorage.getItem(name);
+        return raw ? (JSON.parse(raw) as StorageValue<S>) : null;
+      } catch {
+        return null;
+      }
+    },
+    setItem: (name, value) => {
+      pending = { name, value };
+      if (!timer) timer = setTimeout(flush, PERSIST_DELAY_MS);
+    },
+    removeItem: (name) => {
+      pending = null;
+      try {
+        window.localStorage.removeItem(name);
+      } catch {
+        // ignore
+      }
+    },
+  };
+}
+
 function deriveTitleFromUserMessage(text: string): string {
   const cleaned = text
     .replace(/^\[Also bring perspectives from:[^\]]*\]\s*/i, "")
@@ -199,6 +394,11 @@ function deriveTitleFromUserMessage(text: string): string {
   if (!cleaned) return "New chat";
   const firstLine = cleaned.split(/\r?\n/)[0];
   return firstLine.length > 32 ? firstLine.slice(0, 32) + "…" : firstLine;
+}
+
+interface PersistedAri {
+  tabs: AriTab[];
+  activeTabId: string;
 }
 
 const INITIAL_TAB = createTab();
@@ -414,23 +614,60 @@ export const useAriStore = create<AriState>()(
         set((s) => applyToActive(s, (t) => ({ ...t, attachments: [] }))),
 
       addMessage: (message) =>
+        set((s) => applyToActive(s, (t) => appendMessage(t, message))),
+
+      addMessageTo: (tabId, message) =>
+        set((s) => applyToTab(s, tabId, (t) => appendMessage(t, message))),
+
+      updateMessageIn: (tabId, messageId, updater) =>
         set((s) =>
-          applyToActive(s, (t) => {
-            const stamped: AriMessage = { ...message, mode: message.mode || t.mode };
-            // Auto-name the tab from the first user message.
-            const isFirstUserMsg =
-              message.role === "user" &&
-              t.title === "New chat" &&
-              t.messages.every((m) => m.role !== "user");
-            return {
-              ...t,
-              title: isFirstUserMsg
-                ? deriveTitleFromUserMessage(message.content)
-                : t.title,
-              messages: [...t.messages, stamped],
-              updatedAt: Date.now(),
-            };
+          applyToTab(s, tabId, (t) => {
+            const idx = t.messages.findIndex((m) => m.id === messageId);
+            if (idx === -1) return t;
+            const next = updater(t.messages[idx]);
+            if (next === t.messages[idx]) return t;
+            const messages = t.messages.slice();
+            messages[idx] = next;
+            return { ...t, messages };
           })
+        ),
+
+      removeMessageIn: (tabId, messageId) =>
+        set((s) =>
+          applyToTab(s, tabId, (t) => ({
+            ...t,
+            messages: t.messages.filter((m) => m.id !== messageId),
+          }))
+        ),
+
+      addReviewTo: (tabId, review) =>
+        set((s) =>
+          applyToTab(s, tabId, (t) => ({
+            ...t,
+            reviews: [...t.reviews, review],
+            updatedAt: Date.now(),
+          }))
+        ),
+
+      updateReviewIn: (tabId, reviewId, updater) =>
+        set((s) =>
+          applyToTab(s, tabId, (t) => {
+            const idx = t.reviews.findIndex((r) => r.id === reviewId);
+            if (idx === -1) return t;
+            const next = updater(t.reviews[idx]);
+            if (next === t.reviews[idx]) return t;
+            const reviews = t.reviews.slice();
+            reviews[idx] = next;
+            return { ...t, reviews };
+          })
+        ),
+
+      removeReviewIn: (tabId, reviewId) =>
+        set((s) =>
+          applyToTab(s, tabId, (t) => ({
+            ...t,
+            reviews: t.reviews.filter((r) => r.id !== reviewId),
+          }))
         ),
 
       // NOTE: We intentionally do NOT bump `updatedAt` on every streaming
@@ -488,8 +725,10 @@ export const useAriStore = create<AriState>()(
       // v3 → capability is now optional.
       // v4 → chat history persists across browser sessions (localStorage)
       //      and each tab gains an `updatedAt` field for History sorting.
-      version: 4,
-      storage: createJSONStorage(() => localStorage),
+      // v5 → each tab gains `reviews`; messages may carry a quick take, the
+      //      lookups made, and the evidence check.
+      version: 5,
+      storage: createCoalescedStorage<PersistedAri>(),
       // Persist tabs (minus heavy attachment blobs). Cap at MAX_HISTORY_TABS
       // to keep localStorage from ballooning indefinitely. Mirror fields
       // are recomputed on rehydrate so we don't bother storing them.
@@ -529,16 +768,25 @@ export const useAriStore = create<AriState>()(
             updatedAt: t.updatedAt ?? t.sessionStartedAt ?? Date.now(),
           }));
         }
+        if (fromVersion < 5) {
+          tabs = tabs.map((t: any) => ({
+            ...t,
+            reviews: Array.isArray(t.reviews) ? t.reviews : [],
+          }));
+        }
         return { ...p, tabs } as any;
       },
       merge: (persisted, current) => {
         const p = persisted as Partial<AriState> | undefined;
         if (!p?.tabs?.length) return current;
+        const tabs = p.tabs.map((t) =>
+          settleInterruptedWork({ ...t, reviews: Array.isArray(t.reviews) ? t.reviews : [] })
+        );
         const activeTab =
-          p.tabs.find((t) => t.id === p.activeTabId) ?? p.tabs[0];
+          tabs.find((t) => t.id === p.activeTabId) ?? tabs[0];
         return {
           ...current,
-          tabs: p.tabs,
+          tabs,
           activeTabId: activeTab.id,
           ...mirror(activeTab),
         };

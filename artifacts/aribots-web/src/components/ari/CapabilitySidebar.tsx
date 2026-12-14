@@ -1,8 +1,9 @@
 import { type LucideIcon } from "lucide-react";
 import {
-  ARI_CAPABILITIES,
+  capabilitiesFor,
   type AriCapability,
   type AriCapabilityId,
+  type AriProduct,
 } from "@shared/ari/capabilities";
 import { getCapabilityIcon } from "@/lib/capabilityIcons";
 import { cn } from "@/lib/utils";
@@ -10,9 +11,10 @@ import { cn } from "@/lib/utils";
 interface CapabilitySidebarProps {
   selected: AriCapabilityId | null;
   onSelect: (id: AriCapabilityId) => void;
+  product?: AriProduct;
 }
 
-export function CapabilitySidebar({ selected, onSelect }: CapabilitySidebarProps) {
+export function CapabilitySidebar({ selected, onSelect, product = "amr" }: CapabilitySidebarProps) {
   return (
     <nav
       aria-label="Ari capabilities"
@@ -22,7 +24,7 @@ export function CapabilitySidebar({ selected, onSelect }: CapabilitySidebarProps
       <div className="px-2 pt-1 pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
         Capability (optional)
       </div>
-      {ARI_CAPABILITIES.map((cap, idx) => (
+      {capabilitiesFor(product).map((cap, idx) => (
         <CapabilityCard
           key={cap.id}
           capability={cap}

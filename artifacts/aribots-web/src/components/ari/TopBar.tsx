@@ -22,9 +22,11 @@ import aribotLogoPath from "@assets/aribot-mark-primary-1024_1777274279204.png";
 
 interface TopBarProps {
   onClear: () => void;
+  /** Which product this chat belongs to; sets the line under the name. */
+  product?: "aribots" | "amr";
 }
 
-export function TopBar({ onClear }: TopBarProps) {
+export function TopBar({ onClear, product = "amr" }: TopBarProps) {
   const auth = useAuth();
   const { theme, setTheme } = useTheme();
   const mode = useAriStore((s) => s.mode);
@@ -80,7 +82,7 @@ export function TopBar({ onClear }: TopBarProps) {
           animate={{ opacity: isEr ? 1 : 0 }}
           transition={{ duration: 0.6, ease: "easeInOut" }}
         />
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:flex-1 sm:shrink sm:gap-3">
           <img
             src={aribotLogoPath}
             alt="Aribot"
@@ -94,18 +96,20 @@ export function TopBar({ onClear }: TopBarProps) {
             >
               Ari
               <span
-                className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground"
+                className="hidden rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline"
                 data-testid="badge-ari-version"
               >
                 V3.0
               </span>
             </h1>
             <p className="hidden text-xs text-muted-foreground md:block">
-              Stewardship assistant - primary-source citations, fail-closed gating
+              {product === "amr"
+                ? "Stewardship assistant - primary-source citations, fail-closed gating"
+                : "Clinical assistant - sourced answers, every reference checked"}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 md:gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-none sm:gap-2 md:gap-3">
           <Tabs
             value={mode}
             onValueChange={(v) => handleModeChange(v as AriMode)}
