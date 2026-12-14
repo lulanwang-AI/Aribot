@@ -14,6 +14,7 @@ import {
   MCP_SERVERS,
   type AriMcpServer,
 } from "./config";
+import { parseProtocolPrompt, type ProtocolSections } from "./prompt";
 
 export const ARI_AGENT_ID =
   (process.env.ARI_AGENT_ID || "").trim() || "agent_01P34DKitZer6wQanKMYMjLD";
@@ -27,6 +28,15 @@ export interface AriAgentConfig {
   mcpServers: AriMcpServer[];
   /** Where the config came from — "console" (managed agent) or "local" fallback. */
   source: "console" | "local";
+  /**
+   * The Console prompt split into its sections, when the Console agent carries
+   * the version-2 protocol prompt. Null means the harness uses its bundled copy.
+   */
+  sections: ProtocolSections | null;
+  /** The model the Console agent is set to, used for chat unless an env var overrides it. */
+  consoleModel: { id: string; speed?: string } | null;
+  /** The Console agent's version, for logs and the status endpoint. */
+  version: number | null;
 }
 
 const LOCAL_FALLBACK: AriAgentConfig = {
@@ -34,6 +44,9 @@ const LOCAL_FALLBACK: AriAgentConfig = {
   system: ARI_SYSTEM_PROMPT,
   mcpServers: MCP_SERVERS,
   source: "local",
+  sections: null,
+  consoleModel: null,
+  version: null,
 };
 
 let cached: AriAgentConfig | null = null;
@@ -63,11 +76,20 @@ function parseAgent(json: any): AriAgentConfig | null {
     if (urlServers.length > 0) mcpServers = urlServers;
   }
 
+  const sections = parseProtocolPrompt(system);
   return {
     model: ARI_MODEL_ID,
     system: system || ARI_SYSTEM_PROMPT,
     mcpServers,
     source: "console",
+    sections,
+    // Only trust the Console model once the Console agent has been moved to
+    // the version-2 prompt; before that it describes a different pipeline.
+    consoleModel:
+      sections && model
+        ? { id: model, speed: typeof json.model?.speed === "string" ? json.model.speed : undefined }
+        : null,
+    version: typeof json.version === "number" ? json.version : null,
   };
 }
 
@@ -100,7 +122,8 @@ async function fetchAgentConfig(): Promise<AriAgentConfig> {
       return LOCAL_FALLBACK;
     }
     console.log(
-      `[ari/agent] Using managed agent ${ARI_AGENT_ID} (model: ${parsed.model}).`
+      `[ari/agent] Using managed agent ${ARI_AGENT_ID} v${parsed.version ?? "?"} ` +
+        `(protocol prompt: ${parsed.sections ? "yes" : "no, using bundled"}; model: ${parsed.consoleModel?.id || "default"}).`
     );
     return parsed;
   } catch (err: any) {

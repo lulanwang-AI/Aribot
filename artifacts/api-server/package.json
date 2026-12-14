@@ -8,7 +8,10 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:engine": "tsx src/amr/__tests__/engine.spec.ts"
+    "test:engine": "tsx src/amr/__tests__/engine.spec.ts",
+    "test:ari": "tsx src/ari/__tests__/harness.spec.ts",
+    "ari:sync-console": "tsx scripts/sync-console-agent.ts",
+    "ari:smoke": "tsx scripts/ari-smoke.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.92.0",

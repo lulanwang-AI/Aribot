@@ -1,9 +1,15 @@
 import { Router } from "express";
 import { ZodError } from "zod";
-import type Anthropic from "@anthropic-ai/sdk";
-import { anthropic } from "./client";
 import { getAriAgentConfig } from "./agentSync";
-import { AriRequestSchema, type AriAttachment } from "./schema";
+import { AriRequestSchema, AriReviewSchema } from "./schema";
+import {
+  attachmentBlocks,
+  normaliseHistory,
+  runChatTurn,
+  runReview,
+  type TurnSink,
+} from "./harness";
+import { quickTakeEnabled, webToolsEnabled } from "./harness/settings";
 import {
   buildClinicianPromptAddendum,
   onboardingSchema,
@@ -21,11 +27,7 @@ import {
   isActiveCapability,
 } from "./capabilities";
 import { resolveAuthenticatedUser } from "../auth-setup";
-import { connectedSystemsAddendum, mcpServersForOwner } from "../connectors/ari";
-
-const MCP_BETA_HEADER = "mcp-client-2025-04-04";
-// PDFs need this beta header until Anthropic GAs native PDF input.
-const PDF_BETA_HEADER = "pdfs-2024-09-25";
+import { mcpServersForOwner } from "../connectors/ari";
 
 const router = Router();
 
@@ -101,6 +103,75 @@ router.get("/memory", requireAriClinician, async (req, res) => {
 router.use("/", ariUploadRouter);
 router.use("/", ariVoiceRouter);
 
+// --- What the chat window needs to describe a turn before it is sent: the
+// clinician's connected systems and which optional lanes are switched on.
+router.get("/context", requireAriClinician, async (req, res) => {
+  const userId = (req as any).ariClinician?.userId as string | undefined;
+  const owner = userId ? (await storage.getUser(userId))?.username : undefined;
+  const connected = owner ? await mcpServersForOwner(owner, req) : { servers: [], names: [] };
+  const agent = await getAriAgentConfig();
+  res.json({
+    connected: connected.names,
+    quickTake: quickTakeEnabled(),
+    guidelineSearch: webToolsEnabled(),
+    promptSource: agent.sections ? "console" : "bundled",
+    agentVersion: agent.version,
+  });
+});
+
+/** Open a Server-Sent Events response and return the sink the harness writes to. */
+function openEventStream(req: any, res: any): { sink: TurnSink; abort: AbortController; isGone: () => boolean; end: () => void } {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders?.();
+
+  const abort = new AbortController();
+  let gone = false;
+  let ended = false;
+  res.on("close", () => {
+    if (ended) return;
+    gone = true;
+    abort.abort();
+  });
+  // Proxies drop a quiet connection; a comment line every 15 seconds keeps a
+  // long retrieval or a background review open.
+  const heartbeat = setInterval(() => {
+    if (!gone && !ended) res.write(": keep-alive\n\n");
+  }, 15000);
+
+  const sink: TurnSink = {
+    text(delta) {
+      if (gone || ended || !delta) return;
+      for (const line of delta.split("\n")) res.write(`data: ${line}\n`);
+      res.write("\n");
+    },
+    event(name, data) {
+      if (gone || ended) return;
+      res.write(`event: ${name}\n`);
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    },
+  };
+  return {
+    sink,
+    abort,
+    isGone: () => gone,
+    end: () => {
+      if (ended) return;
+      clearInterval(heartbeat);
+      if (!gone) res.end();
+      ended = true;
+    },
+  };
+}
+
+function upstreamMessage(err: any): string {
+  return typeof err?.status === "number"
+    ? `Ari upstream error (status ${err.status}).`
+    : "Ari is temporarily unavailable. Please try again.";
+}
+
 // --- Main chat endpoint (streaming SSE).
 router.post("/chat", requireAriClinician, async (req, res) => {
   const startedAt = Date.now();
@@ -110,8 +181,8 @@ router.post("/chat", requireAriClinician, async (req, res) => {
   const userId = clinician?.userId || "unknown";
   const licenseType = clinician?.licenseType || "OTHER";
 
-  // Pre-Zod check on capability so we can return the exact rejection prose
-  // mandated by the system prompt, instead of a generic Zod enum error.
+  // Pre-Zod check on capability so we can return the exact rejection prose,
+  // instead of a generic Zod enum error.
   const rawCapability = (req.body as any)?.capability;
   if (typeof rawCapability === "string" && !isActiveCapability(rawCapability)) {
     auditFail({ userId, licenseType, mode: "ari", capability: rawCapability, query: "", attachmentCount: 0, startedAt, errorCode: "capability_rejected" });
@@ -129,15 +200,13 @@ router.post("/chat", requireAriClinician, async (req, res) => {
     return;
   }
   const { mode, capability: rawCap, query, attachments } = parsed.data;
-  // Capability is optional — when absent, Ari auto-infers from the query per
-  // the system prompt. Use a stable label for audit/telemetry.
   const capability = rawCap ?? null;
-  const auditCapability = capability ?? "auto";
+  const attachmentCount = attachments?.length || 0;
 
   // PHI guard at request time. Reject obvious identifiers before reaching Anthropic.
   const phi = detectPhi(query);
   if (!phi.ok) {
-    auditFail({ userId, licenseType, mode, capability: auditCapability, query, attachmentCount: attachments?.length || 0, startedAt, errorCode: "phi_blocked" });
+    auditFail({ userId, licenseType, mode, capability: capability ?? "auto", query, attachmentCount, startedAt, errorCode: "phi_blocked" });
     res.status(422).json({
       message: PHI_REJECTION_MESSAGE,
       matchedPatterns: phi.matchedPatterns,
@@ -145,173 +214,147 @@ router.post("/chat", requireAriClinician, async (req, res) => {
     return;
   }
 
-  const payloadBlock = {
-    type: "text" as const,
-    text: JSON.stringify(
-      capability ? { mode, capability, query } : { mode, query }
-    ),
-  };
-
-  const attachmentBlocks = (attachments || []).map((a: AriAttachment) => {
-    if (a.type === "image") {
-      return {
-        type: "image" as const,
-        source: {
-          type: "base64" as const,
-          media_type: a.mediaType as
-            | "image/jpeg"
-            | "image/png"
-            | "image/gif"
-            | "image/webp",
-          data: a.data,
-        },
-      };
-    }
-    if (a.type === "pdf" || a.mediaType === "application/pdf") {
-      return {
-        type: "document" as const,
-        source: {
-          type: "base64" as const,
-          media_type: "application/pdf" as const,
-          data: a.data,
-        },
-        title: a.filename,
-      };
-    }
-    // text/plain document — pass as a text block prefixed with the filename.
-    return {
-      type: "text" as const,
-      text: `Attached document: ${a.filename}\n\n${a.data}`,
-    };
-  });
-
-  const userContent = [...attachmentBlocks, payloadBlock];
-
-  const agentConfig = await getAriAgentConfig();
-  // Systems the clinician connected and allowed Ari to use (EHRs through the
-  // de-identifying gateway, remote MCP servers directly). Skipped in ER mode,
-  // which makes no tool calls.
   const owner = (await storage.getUser(userId))?.username;
-  const connected =
-    mode !== "er" && owner ? await mcpServersForOwner(owner, req) : { servers: [], names: [] };
-  const systemPrompt =
-    agentConfig.system +
-    buildClinicianPromptAddendum(licenseType as any) +
-    connectedSystemsAddendum(connected.names);
-
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache, no-transform");
-  res.setHeader("Connection", "keep-alive");
-  res.setHeader("X-Accel-Buffering", "no");
-  res.flushHeaders?.();
-
-  let clientGone = false;
-  req.on("close", () => {
-    clientGone = true;
-  });
-
-  const sendTextDelta = (text: string) => {
-    if (clientGone || !text) return;
-    const lines = text.split("\n");
-    for (const line of lines) {
-      res.write(`data: ${line}\n`);
-    }
-    res.write(`\n`);
-  };
-
-  const sendEvent = (event: string, data: string) => {
-    if (clientGone) return;
-    res.write(`event: ${event}\n`);
-    res.write(`data: ${data}\n\n`);
-  };
-
-  const hasPdf = (attachments || []).some(
-    (a: AriAttachment) => a.type === "pdf" || a.mediaType === "application/pdf"
-  );
-  const betaHeaders = [MCP_BETA_HEADER, hasPdf ? PDF_BETA_HEADER : null]
-    .filter(Boolean)
-    .join(",");
-
-  let assistantText = "";
+  const stream = openEventStream(req, res);
+  let auditCapability: string = capability ?? "auto";
   try {
-    // ER mode is documented as "no tool calls" in the system prompt, so avoid
-    // attaching MCP servers there — Anthropic still lists tools at request
-    // time and a flaky/rate-limited MCP would otherwise fail the whole turn.
-    const requestBody: Anthropic.Beta.Messages.MessageCreateParamsStreaming = {
-      model: agentConfig.model,
-      max_tokens: 4096,
-      system: systemPrompt,
-      messages: [
-        { role: "user", content: userContent as Anthropic.Beta.BetaContentBlockParam[] },
-      ],
-      stream: true,
-      ...(mode !== "er"
-        ? { mcp_servers: [...agentConfig.mcpServers, ...connected.servers] as Anthropic.Beta.BetaRequestMCPServerURLDefinition[] }
-        : {}),
-    };
-    const stream = await anthropic.beta.messages.create(requestBody, {
-      headers: { "anthropic-beta": betaHeaders },
-    });
+    const turn = await runChatTurn(
+      {
+        req,
+        owner,
+        licenseType,
+        mode,
+        capability,
+        additional: parsed.data.additionalCapabilities,
+        product: parsed.data.product || "aribots",
+        query,
+        contentBlocks: attachmentBlocks(attachments),
+        history: normaliseHistory(parsed.data.history),
+        protocol: parsed.data.clientProtocol === 2 ? 2 : 1,
+        signal: stream.abort.signal,
+      },
+      stream.sink,
+    );
+    auditCapability = capability ?? turn.plan.capabilities[0] ?? "auto";
+    stream.sink.event("done", {});
+    stream.end();
 
-    for await (const event of stream) {
-      if (clientGone) break;
-      if (
-        event.type === "content_block_delta" &&
-        (event as any).delta?.type === "text_delta"
-      ) {
-        const delta = (event as any).delta.text || "";
-        assistantText += delta;
-        sendTextDelta(delta);
-      }
-    }
-
-    sendEvent("done", "{}");
-    res.end();
-
-    // Audit success.
     ariAudit.write({
       userId,
       licenseType,
       mode,
       capability: auditCapability,
       query,
-      attachmentCount: attachments?.length || 0,
+      attachmentCount,
       latencyMs: Date.now() - startedAt,
       success: true,
     });
 
-    // Memory write hook — fire-and-forget. Skip in ER mode, when no
-    // capability was specified (memory is keyed per-capability), and when
-    // the memory store reports not writable.
+    // Memory write hook, fire-and-forget. Skipped in ER mode, when no
+    // capability was chosen (memory is keyed per capability), and when the
+    // memory store is not writable.
     if (mode !== "er" && capability) {
       const store = getMemoryStore();
       if (store.isWritable()) {
-        runMemoryExtraction({
-          query,
-          assistantText,
-          capability,
-          userId,
-        }).catch((err) => {
+        runMemoryExtraction({ query, assistantText: turn.text, capability, userId }).catch((err) => {
           console.warn("[ari/memory] extraction failed:", err?.message || err);
         });
       }
     }
   } catch (err: any) {
-    console.error("[ari] stream error:", err?.message || err);
-    const sanitized =
-      typeof err?.status === "number"
-        ? `Ari upstream error (status ${err.status}).`
-        : "Ari is temporarily unavailable. Please try again.";
-    sendEvent("error", JSON.stringify({ message: sanitized }));
-    res.end();
-
+    if (stream.isGone()) {
+      stream.end();
+      return;
+    }
+    console.error("[ari] stream error:", err?.status || "", err?.message || err);
+    stream.sink.event("error", { message: upstreamMessage(err) });
+    stream.end();
     auditFail({
       userId,
       licenseType,
       mode,
       capability: auditCapability,
       query,
-      attachmentCount: attachments?.length || 0,
+      attachmentCount,
+      startedAt,
+      errorCode: typeof err?.status === "number" ? `upstream_${err.status}` : "stream_error",
+    });
+  }
+});
+
+// --- Background review (streaming SSE). The clinician keeps chatting while
+// this runs; the client holds the connection and stores the finished report.
+router.post("/review", requireAriClinician, async (req, res) => {
+  const startedAt = Date.now();
+  const clinician = (req as any).ariClinician as
+    | { userId: string; licenseType: string }
+    | undefined;
+  const userId = clinician?.userId || "unknown";
+  const licenseType = clinician?.licenseType || "OTHER";
+
+  const parsed = AriReviewSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      message: "Invalid review request",
+      issues: (parsed.error as ZodError).flatten(),
+    });
+    return;
+  }
+  const { kind, title, brief } = parsed.data;
+  const auditCapability = `review:${kind}`;
+
+  const phi = detectPhi(`${title}\n${brief}`);
+  if (!phi.ok) {
+    auditFail({ userId, licenseType, mode: "ari", capability: auditCapability, query: brief, attachmentCount: 0, startedAt, errorCode: "phi_blocked" });
+    res.status(422).json({ message: PHI_REJECTION_MESSAGE, matchedPatterns: phi.matchedPatterns });
+    return;
+  }
+
+  const owner = (await storage.getUser(userId))?.username;
+  const stream = openEventStream(req, res);
+  try {
+    await runReview(
+      {
+        req,
+        owner,
+        licenseType,
+        kind,
+        title,
+        brief,
+        capability: parsed.data.capability ?? null,
+        product: parsed.data.product || "aribots",
+        history: normaliseHistory(parsed.data.history),
+        signal: stream.abort.signal,
+      },
+      stream.sink,
+    );
+    stream.sink.event("done", {});
+    stream.end();
+    ariAudit.write({
+      userId,
+      licenseType,
+      mode: "ari",
+      capability: auditCapability,
+      query: brief,
+      attachmentCount: 0,
+      latencyMs: Date.now() - startedAt,
+      success: true,
+    });
+  } catch (err: any) {
+    if (stream.isGone()) {
+      stream.end();
+      return;
+    }
+    console.error("[ari] review error:", err?.status || "", err?.message || err);
+    stream.sink.event("error", { message: upstreamMessage(err) });
+    stream.end();
+    auditFail({
+      userId,
+      licenseType,
+      mode: "ari",
+      capability: auditCapability,
+      query: brief,
+      attachmentCount: 0,
       startedAt,
       errorCode: typeof err?.status === "number" ? `upstream_${err.status}` : "stream_error",
     });
