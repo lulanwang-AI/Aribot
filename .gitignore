@@ -50,3 +50,6 @@ Thumbs.db
 
 # Generated Expo bundles (recreated by the workspace build).
 /artifacts/aribots-mobile/static-build/
+
+# Eval run output (results, traces, reports). See artifacts/api-server/evals/.
+.claude/hillclimb/
