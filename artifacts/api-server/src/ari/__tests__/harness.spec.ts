@@ -33,6 +33,7 @@ import { buildTools, inferCapability, planTurn, REVIEW_TOOL_NAME } from "../harn
 import { checkCitations, Evidence, normaliseUrl } from "../harness/evidence";
 import { normaliseHistory } from "../harness/history";
 import { laneAttempts, shouldStepDown } from "../harness/settings";
+import { detectPhi } from "../phi";
 
 let fails = 0;
 function check(name: string, condition: boolean, detail = "") {
@@ -172,6 +173,34 @@ process.env.ARI_CHAT_MODEL = "claude-opus-5-5";
 check("an env var overrides the Console model", laneAttempts("verified", { id: "claude-sonnet-5-5" })[0].model === "claude-opus-5-5");
 delete process.env.ARI_CHAT_MODEL;
 check("step-down statuses", shouldStepDown(429) && shouldStepDown(404) && !shouldStepDown(500) && !shouldStepDown(undefined));
+
+// --- The PHI guard: identifiers are rejected, ordinary clinical prose is not.
+for (const q of [
+  "the patient has chest pain and dyspnea",
+  "patient with pneumonia and fever, what antibiotic?",
+  "My patient takes simvastatin 40 mg nightly",
+  "ED patient with septic shock: lactate 4.6, MAP 58",
+  "pt has chest pain radiating to the left arm",
+  "3 contiguous leads show ST elevation",
+  "needs a 64 slice CT of the chest",
+  "2 chest tubes in place after trauma",
+  "78-year-old man, 82 kg, creatinine 2.6 mg/dL",
+]) {
+  check(`PHI guard lets clinical prose through: ${q.slice(0, 34)}`, detectPhi(q).ok, detectPhi(q).matchedPatterns.join(","));
+}
+for (const [q, pattern] of [
+  ["Patient John Smith has a fever", "patient_name"],
+  ["pt: Jane Doe, admitted overnight", "patient_name"],
+  ["her name is Maria Lopez", "patient_name"],
+  ["Mrs. Lopez is on warfarin", "honorific_name"],
+  ["lives at 123 Main St", "address"],
+  ["4567 Oak Avenue, second floor", "address"],
+  ["MRN: 12345678", "mrn"],
+  ["DOB 04/21/1989", "dob"],
+  ["call 415-555-0134", "phone"],
+] as const) {
+  check(`PHI guard rejects an identifier: ${q.slice(0, 30)}`, detectPhi(q).matchedPatterns.includes(pattern), detectPhi(q).matchedPatterns.join(",") || "no match");
+}
 
 console.log(fails === 0 ? "\nAll Ari harness checks passed." : `\n${fails} check(s) failed.`);
 process.exit(fails === 0 ? 0 : 1);
