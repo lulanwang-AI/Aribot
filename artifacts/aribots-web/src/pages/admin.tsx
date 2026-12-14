@@ -1639,7 +1639,7 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTabId>("analytics");
 
   useEffect(() => {
-    if (role !== "admin") setLocation("/home");
+    if (role !== "admin") setLocation("/aribot");
   }, [role, setLocation]);
 
   if (role !== "admin") return null;

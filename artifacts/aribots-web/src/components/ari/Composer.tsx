@@ -7,7 +7,7 @@ import {
   MicOff,
   Paperclip,
   Plus,
-  Send,
+  ArrowUp,
   Square,
 } from "lucide-react";
 import { getCapabilityIcon } from "@/lib/capabilityIcons";
@@ -89,8 +89,8 @@ export function Composer({
   const inputHint = capability
     ? capability.inputHint
     : mode === "er"
-      ? "Describe the case - ER mode is unverified, confirm before clinical use."
-      : "Ask Ari anything - pick a skill with + or let Ari choose.";
+      ? "Describe the case"
+      : "Ask a clinical question";
 
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadingName, setUploadingName] = useState<string | null>(null);
@@ -345,12 +345,27 @@ export function Composer({
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
+  // Enter sends and Shift+Enter breaks the line, as in most chat tools. On a
+  // touch keyboard Enter keeps its usual meaning and the button sends.
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    const modified = e.metaKey || e.ctrlKey;
+    const touch =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(pointer: coarse)").matches;
+    if (modified || (!e.shiftKey && !e.altKey && !touch)) {
       e.preventDefault();
-      if (canSend) onSend();
+      if (canSend && !streaming) onSend();
     }
   }
+
+  // Grow with the text, up to a point, then scroll.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }, [query]);
 
   function handleLocationInsert(text: string) {
     setQuery(text + query);
@@ -398,21 +413,16 @@ export function Composer({
 
   return (
     <div
-      className={cn(
-        "border-t bg-background/85 backdrop-blur-sm transition-[background-color,border-color,box-shadow] duration-500",
-        mode === "er"
-          ? "border-rose-400/70 shadow-[0_-6px_24px_-12px_rgba(244,63,94,0.35)] dark:border-rose-500/50"
-          : "border-border"
-      )}
+      className="relative"
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="relative mx-auto w-full max-w-4xl px-4 py-4 sm:px-6">
+      <div className="relative w-full">
         {isDragging && (
           <div
-            className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-primary/60 bg-primary/5 text-sm font-medium text-primary"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-foreground/30 bg-background/90 text-sm font-medium text-foreground"
             data-testid="overlay-ari-dropzone"
           >
             Drop files to attach (images, PDFs, text - up to 4 × 10 MB)
@@ -450,12 +460,10 @@ export function Composer({
 
         <div
           className={cn(
-            "rounded-lg border bg-card",
+            "rounded-2xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_28px_-14px_rgba(0,0,0,0.14)] transition-colors focus-within:border-foreground/25 dark:shadow-none",
             mode === "er"
-              ? "border-red-500"
-              : gate.ok
-                ? "border-border"
-                : "border-amber-300 dark:border-amber-700"
+              ? "border-rose-400 dark:border-rose-500/70"
+              : "border-border"
           )}
         >
           <Textarea
@@ -465,14 +473,14 @@ export function Composer({
             onKeyDown={handleKeyDown}
             placeholder={inputHint}
             disabled={disabled}
-            rows={3}
-            className="resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+            rows={2}
+            className="min-h-0 resize-none border-0 bg-transparent px-4 pb-1 pt-3.5 text-[15px] leading-relaxed shadow-none placeholder:text-muted-foreground/70 focus-visible:ring-0 focus-visible:ring-offset-0"
             data-testid="input-ari-query"
           />
 
           {attachments.length > 0 && (
             <div
-              className="flex flex-wrap gap-2 border-t border-border px-3 py-2"
+              className="flex flex-wrap gap-2 px-3 py-2"
               data-testid="list-ari-attachments"
             >
               {attachments.map((a) => (
@@ -497,8 +505,8 @@ export function Composer({
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-3 px-2.5 pb-2.5 pt-1">
+            <div className="flex items-center gap-0.5">
               {/* Plus button - opens an inline picker for any capability so
                   users don't need the sidebar to switch context.
                   Hidden in ER mode: ER bypasses capability gating entirely. */}
@@ -508,10 +516,12 @@ export function Composer({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
                     disabled={disabled}
                     data-testid="button-ari-capability-menu"
-                    aria-label="Switch capability"
+                    aria-label="Choose skills"
+                    title="Choose skills"
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -600,7 +610,8 @@ export function Composer({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
                         disabled={
                           attachmentsDisabled ||
                           disabled ||
@@ -609,11 +620,13 @@ export function Composer({
                         }
                         onClick={() => fileInputRef.current?.click()}
                         data-testid="button-ari-attach"
+                        aria-label={uploadingName ? "Uploading" : "Attach a file"}
                       >
-                        <Paperclip className="h-4 w-4 sm:mr-1.5" />
-                        <span className="hidden sm:inline">
-                          {uploadingName ? "Uploading…" : "Attach"}
-                        </span>
+                        {uploadingName ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Paperclip className="h-4 w-4" />
+                        )}
                       </Button>
                     </span>
                   </TooltipTrigger>
@@ -644,8 +657,8 @@ export function Composer({
                       <span>
                         <Button
                           type="button"
-                          variant={recording ? "destructive" : "outline"}
-                          size="sm"
+                          variant={recording ? "destructive" : "ghost"}
+                          size={recording || transcribing ? "sm" : "icon"}
                           disabled={disabled || transcribing || streaming}
                           onClick={handleVoiceClick}
                           data-testid="button-ari-voice"
@@ -655,7 +668,14 @@ export function Composer({
                               ? "Stop recording and transcribe"
                               : "Dictate with voice"
                           }
-                          className={cn(recording && "animate-pulse")}
+                          className={cn(
+                            "rounded-full",
+                            recording
+                              ? "animate-pulse"
+                              : transcribing
+                                ? "text-muted-foreground"
+                                : "h-8 w-8 text-muted-foreground hover:text-foreground"
+                          )}
                         >
                           {transcribing ? (
                             <>
@@ -668,10 +688,7 @@ export function Composer({
                               Stop
                             </>
                           ) : (
-                            <>
-                              <Mic className="h-4 w-4 sm:mr-1.5" />
-                              <span className="hidden sm:inline">Speak</span>
-                            </>
+                            <Mic className="h-4 w-4" />
                           )}
                         </Button>
                       </span>
@@ -691,7 +708,7 @@ export function Composer({
                   "ml-1 text-xs tabular-nums",
                   query.length > MAX_QUERY * 0.9
                     ? "text-amber-600 dark:text-amber-400"
-                    : "hidden text-muted-foreground sm:inline"
+                    : "hidden"
                 )}
               >
                 {query.length} / {MAX_QUERY}
@@ -699,19 +716,18 @@ export function Composer({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="hidden text-xs text-muted-foreground sm:inline">
-                ⌘+Enter to send
-              </span>
               {streaming ? (
                 <Button
                   type="button"
                   variant="secondary"
-                  size="sm"
+                  size="icon"
+                  className="h-8 w-8 rounded-full"
                   onClick={onAbort}
                   data-testid="button-ari-stop"
+                  aria-label="Stop"
+                  title="Stop"
                 >
-                  <Square className="mr-1.5 h-4 w-4" />
-                  Stop
+                  <Square className="h-3.5 w-3.5 fill-current" />
                 </Button>
               ) : (
                 <TooltipProvider delayDuration={150}>
@@ -720,14 +736,16 @@ export function Composer({
                       <span>
                         <Button
                           type="button"
-                          size="sm"
+                          size="icon"
+                          className="h-8 w-8 rounded-full"
                           onClick={onSend}
                           disabled={!canSend}
                           variant={mode === "er" ? "destructive" : "default"}
                           data-testid="button-ari-send"
+                          aria-label="Send"
+                          title={mode === "er" ? "Send in rapid mode, unverified" : "Send"}
                         >
-                          <Send className="mr-1.5 h-4 w-4" />
-                          {mode === "er" ? "Send (ER, unverified)" : "Send"}
+                          <ArrowUp className="h-4 w-4" />
                         </Button>
                       </span>
                     </TooltipTrigger>
@@ -751,9 +769,9 @@ export function Composer({
           </p>
         )}
 
-        {!gate.ok && mode !== "er" && (
+        {!gate.ok && mode !== "er" && query.trim().length > 0 && (
           <p
-            className="mt-2 text-xs text-amber-700 dark:text-amber-400"
+            className="mt-1.5 px-1 text-xs text-amber-700 dark:text-amber-400"
             data-testid="text-ari-gate-warning"
           >
             {gate.message}
@@ -832,10 +850,7 @@ function GateStrip(props: {
     return (
       <div
         className={cn(
-          "mb-2 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-xs",
-          locationProvided
-            ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-            : "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          "mb-1.5 flex flex-wrap items-center gap-2 px-1 text-xs text-muted-foreground"
         )}
         data-testid="gate-ari-location"
       >
@@ -845,8 +860,8 @@ function GateStrip(props: {
             locationProvided ? "bg-emerald-500" : "bg-amber-400"
           )}
         />
-        <span className="font-medium">
-          {locationProvided ? "Location detected" : "Location required"}
+        <span>
+          {locationProvided ? "Location detected" : "Add the patient's location or facility"}
         </span>
         <Popover>
           <PopoverTrigger asChild>
@@ -874,10 +889,7 @@ function GateStrip(props: {
     return (
       <div
         className={cn(
-          "mb-2 flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-xs",
-          hasImage && measurementConfirmed
-            ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-            : "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          "mb-1.5 flex flex-wrap items-center gap-3 px-1 text-xs text-muted-foreground"
         )}
         data-testid="gate-ari-measurement"
       >

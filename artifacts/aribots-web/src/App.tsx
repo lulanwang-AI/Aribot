@@ -18,7 +18,6 @@ import { AppSidebar as AmrSidebar } from "@/components/app-sidebar";
 import { AppSidebar as AribotsSidebar } from "@/components/aribots-sidebar";
 import { ProfileSheetProvider } from "@/components/doctor-profile-sheet";
 import { FloatingAribot } from "@/components/floating-aribot";
-import { NetworkBackground } from "@/components/network-background";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import Cases from "@/pages/cases";
@@ -34,18 +33,7 @@ import AribotsAccount from "@/pages/aribots-account";
 import ConnectionsPage from "@/pages/connections";
 import AribotOnboarding from "@/pages/aribot-onboarding";
 import AribotDevBlocks from "@/pages/aribot-dev-blocks";
-import Home from "@/pages/home";
-import Triage from "@/pages/triage";
-import TriageDetail from "@/pages/triage-detail";
-import News from "@/pages/news";
-import Groups from "@/pages/groups";
-import GroupDetail from "@/pages/group-detail";
-import Events from "@/pages/events";
 import Chats from "@/pages/chats";
-import Training from "@/pages/training";
-import Doctors from "@/pages/doctors";
-import Team from "@/pages/team";
-import Telemed from "@/pages/telemed";
 import Admin from "@/pages/admin";
 import PreCharting from "@/pages/pre-charting";
 import ClinicalChat from "@/pages/clinical-chat";
@@ -170,26 +158,35 @@ function AmrRouter() {
   );
 }
 
+const RETIRED_ROUTES = [
+  "/home",
+  "/news",
+  "/triage",
+  "/triage/:id",
+  "/groups",
+  "/groups/:id",
+  "/events",
+  "/doctors",
+  "/team",
+  "/telemed",
+  "/training",
+];
+
 function AribotsRouter() {
   return (
     <Switch>
       <Route path="/aribot/onboarding" component={AribotOnboarding} />
       <Route path="/aribot/dev/blocks" component={AribotDevBlocks} />
       <Route path="/aribot" component={AribotsAssistant} />
-      <Route path="/home" component={Home} />
-      <Route path="/triage" component={Triage} />
-      <Route path="/triage/:id">{(params) => <TriageDetail id={params.id} />}</Route>
-      <Route path="/news" component={News} />
-      <Route path="/groups" component={Groups} />
-      <Route path="/groups/:id">{(params) => <GroupDetail id={params.id} />}</Route>
-      <Route path="/events" component={Events} />
       <Route path="/chats" component={Chats} />
-      <Route path="/training" component={Training} />
-      <Route path="/doctors" component={Doctors} />
       <Route path="/account" component={AribotsAccount} />
       <Route path="/connections" component={ConnectionsPage} />
-      <Route path="/team" component={Team} />
-      <Route path="/telemed" component={Telemed} />
+      {/* The community pages were retired. Old links land on the assistant. */}
+      {RETIRED_ROUTES.map((path) => (
+        <Route key={path} path={path}>
+          <Redirect to="/aribot" />
+        </Route>
+      ))}
       <Route path="/admin" component={Admin} />
       <Route path="/pre-charting" component={PreCharting} />
       <Route path="/clinical-chat" component={ClinicalChat} />
@@ -203,6 +200,11 @@ function AribotsRouter() {
 
 const sidebarStyle = {
   "--sidebar-width": "15.5rem",
+  "--sidebar-width-icon": "3rem",
+};
+
+const aribotsSidebarStyle = {
+  "--sidebar-width": "17rem",
   "--sidebar-width-icon": "3rem",
 };
 
@@ -225,18 +227,27 @@ function AuthenticatedAmrApp({ onSignOut }: { onSignOut: () => void }) {
 }
 
 function AuthenticatedAribotsApp({ onSignOut }: { onSignOut: () => void }) {
+  const [location] = useLocation();
+  // The assistant uses a neutral white and gray palette. The class goes on the
+  // root element so menus and dialogs, which render outside this tree, match.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("ari-neutral");
+    return () => root.classList.remove("ari-neutral");
+  }, []);
+
   return (
     <AuthContext.Provider value={{ signOut: onSignOut }}>
       <ProfileSheetProvider>
-        <NetworkBackground />
-        <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-          <div className="flex h-screen w-full">
+        <SidebarProvider style={aribotsSidebarStyle as React.CSSProperties}>
+          <div className="flex h-screen w-full bg-background">
             <AribotsSidebar />
             <div className="relative flex min-w-0 flex-1 flex-col">
               <main className="flex-1 overflow-auto">
                 <AribotsRouter />
               </main>
-              <SidebarEdgeTrigger />
+              {/* The assistant has its own panel toggle in its top bar. */}
+              {location !== "/aribot" && <SidebarEdgeTrigger />}
             </div>
           </div>
           <FloatingAribot />

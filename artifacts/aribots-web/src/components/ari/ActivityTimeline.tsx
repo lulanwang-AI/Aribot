@@ -40,20 +40,20 @@ export function ActivityTimeline({ activity, live }: ActivityTimelineProps) {
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="rounded-md border border-border bg-muted/30"
+      className="rounded-lg"
       data-testid="ari-activity"
     >
       <CollapsibleTrigger
-        className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs text-muted-foreground hover:text-foreground"
+        className="flex w-fit max-w-full items-center gap-2 py-0.5 text-left text-xs text-muted-foreground hover:text-foreground"
         data-testid="button-ari-activity-toggle"
       >
         <span className="flex min-w-0 items-center gap-2">
           {running > 0 ? (
-            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
+            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
           ) : failed > 0 ? (
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
           ) : (
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <Check className="h-3.5 w-3.5 shrink-0" />
           )}
           <span className="truncate">
             {summary}
@@ -65,7 +65,7 @@ export function ActivityTimeline({ activity, live }: ActivityTimelineProps) {
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <ol className="space-y-1 border-t border-border px-3 py-2">
+        <ol className="mt-1.5 space-y-1 rounded-lg bg-muted px-3 py-2">
           {activity.map((a) => {
             const Icon = sourceIcon(a.source);
             return (
@@ -89,7 +89,7 @@ export function ActivityTimeline({ activity, live }: ActivityTimelineProps) {
                   ) : a.status === "failed" ? (
                     <span className="text-amber-700 dark:text-amber-400">no result</span>
                   ) : (
-                    <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="h-3 w-3 text-muted-foreground" />
                   )}
                 </span>
               </li>
