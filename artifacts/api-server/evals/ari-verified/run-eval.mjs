@@ -340,7 +340,11 @@ async function runCase(input, ctx) {
     stop_reason: v.stopReason,
     quick_model: q ? (q.servedModel || q.model) : undefined,
     quick_usage: usageOf(q),
-    lane: { skill: stats.capability, speed: v.speed, effort: v.effort, variant: v.variant, rounds: v.rounds },
+    lane: {
+      skill: stats.capability, speed: v.speed, effort: v.effort, variant: v.variant, rounds: v.rounds,
+      // Absent on a server older than the complete token count: cost is then a lower bound.
+      ...(v.iterations != null ? { iterations: v.iterations, web_searches: v.webSearches || 0, web_fetches: v.webFetches || 0 } : {}),
+    },
     perf: {
       blocked: 0,
       quick_s: quickFirstS, first_text_s: answerFirstS, answer_s: answerS,

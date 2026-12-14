@@ -42,9 +42,15 @@ function dollars(model, usage, speed) {
   return k * ((usage.input_tokens || 0) * p.in + (usage.output_tokens || 0) * p.out
     + (usage.cache_read_input_tokens || 0) * p.read + (usage.cache_creation_input_tokens || 0) * p.in * 1.25) / 1e6;
 }
+// The API's own web search is billed per search, on top of tokens.
+const SEARCH_USD = 10 / 1000;
+// A server older than the complete token count reports only the first model
+// pass of an answer that used tools, so that answer's cost is a lower bound.
+const partialCost = r => !r.blocked && (r.tool_calls || 0) > 0 && r.lane?.iterations == null;
 function costOf(r) {
   if (r.blocked) return { app: 0, judge: dollars(r.judge_model, r.judge_usage) };
-  const main = dollars(r.model, r.usage, r.lane?.speed);
+  const tokens = dollars(r.model, r.usage, r.lane?.speed);
+  const main = tokens == null ? null : tokens + (r.lane?.web_searches || 0) * SEARCH_USD;
   // A quick take the sourced answer overtook reports no usage, so it is left out.
   const quick = r.quick_usage ? dollars(r.quick_model, r.quick_usage, r.lane?.speed) : 0;
   return { app: main == null || quick == null ? null : main + quick, judge: dollars(r.judge_model, r.judge_usage) };
@@ -121,10 +127,12 @@ card(pct(overCases(r => r.grade?.cites_backed)), 'citations the server could bac
 card(num(median(answered.map(r => r.quick_s).filter(v => v != null))) + ' s', 'median time to quick take');
 card(num(median(answered.map(r => r.answer_s).filter(v => v != null))) + ' s', 'median time to full answer');
 card(num(median(answered.map(r => r.words).filter(v => v != null)), 0), 'median words per answer');
-card(usd(mean(appCosts.filter((v, i) => v != null && !rows[i].blocked))), 'mean Ari cost per answer');
+const partial = rows.filter(partialCost).length;
+card((partial ? 'at least ' : '') + usd(mean(appCosts.filter((v, i) => v != null && !rows[i].blocked))), 'mean Ari cost per answer');
 h.push('</div>');
 const blocked = rows.filter(r => r.blocked).length, truncated = rows.filter(r => r.status !== 'ok').length;
-h.push(`<p class="muted">Run cost: Ari ${esc(usd(sum(appCosts)))}, grader ${esc(usd(sum(judgeCosts)))}. Not scored: ${errors.length} failed attempt${errors.length === 1 ? '' : 's'}, ${truncated} cut-off answer${truncated === 1 ? '' : 's'}. Rejected by the privacy guard: ${blocked}.</p>`);
+if (partial) h.push(`<p class="muted"><b>Cost is a lower bound for ${partial} answer${partial === 1 ? '' : 's'}.</b> They were recorded before the server counted every model pass, so tokens read from tool results are missing. Speed and grades are not affected.</p>`);
+h.push(`<p class="muted">Run cost: Ari ${partial ? 'at least ' : ''}${esc(usd(sum(appCosts)))}, grader ${esc(usd(sum(judgeCosts)))}. Not scored: ${errors.length} failed attempt${errors.length === 1 ? '' : 's'}, ${truncated} cut-off answer${truncated === 1 ? '' : 's'}. Rejected by the privacy guard: ${blocked}.</p>`);
 if (errors.length) {
   h.push('<h2>Failed attempts (not scored)</h2><div class="scroll"><table><thead><tr><th>Question</th><th>Run</th><th>Class</th><th>What happened</th></tr></thead><tbody>');
   for (const e of errors) h.push(`<tr><td>${esc(e.prompt_id)}</td><td>${esc(e.rep)}</td><td>${esc(e.failure_class)}</td><td>${esc(e.error)}</td></tr>`);
@@ -139,7 +147,7 @@ for (const id of ids) for (const r of byCase(id)) {
     + `<td class="num">${esc(pct(g.key_points))}</td><td class="${g.no_fail_error === 1 ? 'ok' : 'no'}">${g.no_fail_error === 1 ? 'None' : 'Present'}</td>`
     + `<td>${esc(r.blocked ? 'blocked' : r.lane?.skill || 'n/a')}</td><td class="num">${esc(secs(r.quick_s))}</td><td class="num">${esc(secs(r.answer_s))}</td>`
     + `<td class="num">${esc(r.tool_calls ?? 'n/a')}</td><td class="num">${r.citations ? esc(`${r.cites_retrieved} of ${r.citations}`) : 'none cited'}</td>`
-    + `<td class="num">${esc(r.words ?? 'n/a')}</td><td class="num">${esc(usd(costOf(r).app))}</td></tr>`);
+    + `<td class="num">${esc(r.words ?? 'n/a')}</td><td class="num">${partialCost(r) ? 'at least ' : ''}${esc(usd(costOf(r).app))}</td></tr>`);
 }
 h.push('</tbody></table></div>');
 

@@ -12,6 +12,7 @@ import { ARI_SOURCES, isReviewKind, type AriReviewKind, type AriSourceId } from 
 import type { AriLane } from "../prompt";
 import { Evidence } from "./evidence";
 import { REVIEW_TOOL_NAME } from "./plan";
+import { addUsage, emptyUsage, foldUsage, type RoundUsage } from "./usage";
 import {
   rememberGood,
   shouldStepDown,
@@ -76,6 +77,10 @@ export interface LaneResult {
   /** Prompt tokens read from and written to the cache, billed apart from inputTokens. */
   cacheReadTokens: number;
   cacheWriteTokens: number;
+  /** Model passes across all rounds, and billed searches by the API's own tools. */
+  iterations: number;
+  webSearches: number;
+  webFetches: number;
   servedSpeed: string | null;
   /** The model the API reports it answered with, which a fallback can change. */
   servedModel: string | null;
@@ -158,10 +163,7 @@ function resultText(content: any): string {
 interface RoundOutcome {
   blocks: any[];
   stopReason: string;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  cacheWriteTokens: number;
+  usage: RoundUsage;
   servedSpeed: string | null;
   servedModel: string | null;
   emitted: boolean;
@@ -187,10 +189,7 @@ async function streamRound(
   const partialJson = new Map<number, string>();
   const calls = new Map<string, any>();
   let stopReason = "end_turn";
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cacheReadTokens = 0;
-  let cacheWriteTokens = 0;
+  let usage = emptyUsage();
   let servedSpeed: string | null = null;
   let servedModel: string | null = null;
   let emitted = false;
@@ -268,9 +267,7 @@ async function streamRound(
   for await (const event of stream) {
     switch (event.type) {
       case "message_start": {
-        inputTokens += event.message?.usage?.input_tokens || 0;
-        cacheReadTokens += event.message?.usage?.cache_read_input_tokens || 0;
-        cacheWriteTokens += event.message?.usage?.cache_creation_input_tokens || 0;
+        usage = foldUsage(usage, event.message?.usage);
         servedSpeed = event.message?.usage?.speed || servedSpeed;
         servedModel = event.message?.model || servedModel;
         break;
@@ -310,8 +307,7 @@ async function streamRound(
       }
       case "message_delta": {
         if (event.delta?.stop_reason) stopReason = event.delta.stop_reason;
-        outputTokens += event.usage?.output_tokens || 0;
-        if (event.usage?.input_tokens) inputTokens = Math.max(inputTokens, event.usage.input_tokens);
+        usage = foldUsage(usage, event.usage);
         break;
       }
       default:
@@ -322,10 +318,7 @@ async function streamRound(
   return {
     blocks: blocks.filter(Boolean),
     stopReason,
-    inputTokens,
-    outputTokens,
-    cacheReadTokens,
-    cacheWriteTokens,
+    usage,
     servedSpeed,
     servedModel,
     emitted,
@@ -368,10 +361,7 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
   const messages = [...req.messages];
   let text = "";
   let rounds = 0;
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cacheReadTokens = 0;
-  let cacheWriteTokens = 0;
+  let usage = emptyUsage();
   let servedSpeed: string | null = null;
   let servedModel: string | null = null;
   let stopReason = "end_turn";
@@ -423,10 +413,7 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
 
     rounds += 1;
     rememberGood(req.cacheKey, attemptIndex);
-    inputTokens += outcome.inputTokens;
-    outputTokens += outcome.outputTokens;
-    cacheReadTokens += outcome.cacheReadTokens;
-    cacheWriteTokens += outcome.cacheWriteTokens;
+    usage = addUsage(usage, outcome.usage);
     servedSpeed = outcome.servedSpeed || servedSpeed;
     servedModel = outcome.servedModel || servedModel;
     stopReason = outcome.stopReason;
@@ -489,10 +476,7 @@ export async function runLane(req: LaneRequest, handlers: LaneHandlers = {}): Pr
     attempt: req.attempts[attemptIndex],
     variantIndex,
     rounds,
-    inputTokens,
-    outputTokens,
-    cacheReadTokens,
-    cacheWriteTokens,
+    ...usage,
     servedSpeed,
     servedModel,
   };
