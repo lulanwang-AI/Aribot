@@ -5,7 +5,7 @@ import { SYNDROMES } from "./data/syndromes";
 import { COMORBIDITY_OPTIONS, COVERAGE_FLAG_LABELS, RISK_MODIFIERS } from "./data/risk-factors";
 import { getAntibiogram, REGIONS, hasFacilityAntibiogram } from "./data/antibiogram";
 import { recommendEmpiric, KNOWLEDGE_BASE_VERSION, deriveRiskFactors, resolveRegion } from "./engine/empiric";
-import { computeMetrics } from "./metrics";
+import { computeMetrics, computeNotifications } from "./metrics";
 import { TherapyAlreadyStartedError, emptyIntake, hoursToReview, isReviewDue } from "./store";
 import * as cases from "./case-repository";
 import type { Intake, StewardshipCase } from "./types";
@@ -227,6 +227,14 @@ router.post("/cases/:id/notes", async (req, res) => {
 
 router.get("/metrics", async (_req, res) => {
   res.json(computeMetrics(await cases.listCases()));
+});
+
+/**
+ * Worklist counters for the stewardship sidebar. Kept apart from the community
+ * /api/notifications feed, which reports news, triage, events and chats.
+ */
+router.get("/notifications", async (_req, res) => {
+  res.json(computeNotifications(await cases.listCases()));
 });
 
 export default router;

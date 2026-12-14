@@ -10,11 +10,23 @@ import type {
   StewardshipCaseView,
   SusceptibilityCategory,
 } from "@shared/amr/types";
-import type { AmrApi, AntibiogramView, ReferenceData, StewardshipMetrics } from "./amrApiTypes";
+import type {
+  AmrApi,
+  AntibiogramView,
+  ReferenceData,
+  StewardshipMetrics,
+  StewardshipNotifications,
+} from "./amrApiTypes";
 import { localAmrApi } from "./amrLocal";
 
 export type * from "@shared/amr/types";
-export type { AmrApi, AntibiogramView, ReferenceData, StewardshipMetrics } from "./amrApiTypes";
+export type {
+  AmrApi,
+  AntibiogramView,
+  ReferenceData,
+  StewardshipMetrics,
+  StewardshipNotifications,
+} from "./amrApiTypes";
 
 /* ------------------------------------------------------------------ */
 /* API                                                                 */
@@ -45,6 +57,7 @@ const httpAmrApi: AmrApi = {
   syndrome: (id: string) => request<Syndrome>(`/syndromes/${id}`),
   antibiogram: (regionId: string) => request<AntibiogramView>(`/antibiogram/${regionId}`),
   metrics: () => request<StewardshipMetrics>("/metrics"),
+  notifications: () => request<StewardshipNotifications>("/notifications"),
   cases: () => request<StewardshipCaseView[]>("/cases"),
   case: (id: string) => request<StewardshipCaseView>(`/cases/${id}`),
   explain: (intake: Intake) =>
@@ -206,8 +219,10 @@ export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
 }
 
-/** "in 14 h" / "6 h overdue" - the phrasing the worklist leans on. */
-export function formatReviewClock(hours: number): string {
+/** "in 14 h" / "6 h overdue" - the phrasing the worklist leans on. A missing
+ *  or non-numeric value reads "none" rather than leaking NaN into the page. */
+export function formatReviewClock(hours: number | null | undefined): string {
+  if (typeof hours !== "number" || !Number.isFinite(hours)) return "none";
   if (hours > 0) {
     if (hours < 24) return `due in ${hours} h`;
     return `due in ${Math.round(hours / 24)} d`;

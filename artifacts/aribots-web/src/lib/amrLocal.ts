@@ -27,7 +27,7 @@ import {
   recommendEmpiric,
   resolveRegion,
 } from "@engine/engine/empiric";
-import { computeMetrics } from "@engine/metrics";
+import { computeMetrics, computeNotifications } from "@engine/metrics";
 import {
   addNote,
   createCase,
@@ -41,7 +41,7 @@ import {
   submitReview,
 } from "@engine/store";
 import type { Intake, StewardshipCase } from "@shared/amr/types";
-import type { AmrApi, ReferenceData, StewardshipMetrics } from "./amrApiTypes";
+import type { AmrApi, ReferenceData, StewardshipMetrics, StewardshipNotifications } from "./amrApiTypes";
 
 function withDerived(record: StewardshipCase) {
   return { ...record, hoursToReview: hoursToReview(record), reviewDue: isReviewDue(record) };
@@ -127,6 +127,10 @@ export const localAmrApi: AmrApi = {
     return computeMetrics(listCases());
   },
 
+  async notifications(): Promise<StewardshipNotifications> {
+    return computeNotifications(listCases());
+  },
+
   async cases() {
     return listCases().map(withDerived);
   },
@@ -200,19 +204,6 @@ export const localSupportApi = {
     };
   },
   notifications() {
-    const cases = listCases();
-    const metrics = computeMetrics(cases);
-    return {
-      reviewsDue: metrics.reviewsDue,
-      reviewsOverdue: metrics.reviewsOverdue,
-      alerts: metrics.coverageGapAlerts.filter((a) => a.severity === "high").length,
-      activeCases: metrics.activeCases,
-      nextReviewHours:
-        cases
-          .filter((c) => !c.targeted && !["completed", "stopped"].includes(c.status))
-          .map(hoursToReview)
-          .filter((hours) => hours > 0)
-          .sort((a, b) => a - b)[0] ?? null,
-    };
+    return computeNotifications(listCases());
   },
 };
