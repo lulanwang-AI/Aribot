@@ -14,7 +14,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 DIR=artifacts/api-server/evals/ari-verified
-FLOW=.claude/hillclimb/ari-verified
+# ARI_EVAL_SELFTEST=oracle|null|trap checks the grader on synthetic answers and
+# writes to its own folder, so it never mixes with real results.
+FLOW=.claude/hillclimb/ari-verified${ARI_EVAL_SELFTEST:+-selftest-$ARI_EVAL_SELFTEST}
 VARIANT="${1:?variant: baseline or v<N>}"
 REPS="${2:?reps: how many times to ask each question}"
 shift 2
