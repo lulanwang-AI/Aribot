@@ -5,14 +5,11 @@
  * and provides all endpoints consumed by the ARIbots Mobile (Expo) app.
  */
 import { Router } from "express";
-import type { MessageCreateParamsStreaming } from "@anthropic-ai/sdk/resources/beta/messages";
 import jwt from "jsonwebtoken";
 import multer, { MulterError } from "multer";
 import { randomUUID } from "crypto";
 import { transcribeAudioFile, synthesizeSpeech, stripAriMarkup } from "../ari/voice";
-import { anthropic } from "../ari/client";
-import { getAriAgentConfig } from "../ari/agentSync";
-import { buildClinicianPromptAddendum } from "../ari/license";
+import { normaliseHistory, runChatTurn } from "../ari/harness";
 import { isActiveCapability, CAPABILITY_REJECTION_MESSAGE } from "../ari/capabilities";
 import { DEMO_EMAIL, DEMO_PASSWORD, MOBILE_JWT_SECRET } from "../auth-setup";
 import type {
@@ -622,32 +619,6 @@ function sniffImageType(buf: Buffer): string | null {
   return null;
 }
 
-// Earlier turns of the same conversation, so follow-up questions keep their
-// context. Bounded so a long chat cannot grow the prompt without limit.
-const MAX_HISTORY_TURNS = 10;
-const MAX_HISTORY_CHARS = 6000;
-
-function normaliseHistory(input: unknown): { role: "user" | "assistant"; content: string }[] {
-  if (!Array.isArray(input)) return [];
-  const turns: { role: "user" | "assistant"; content: string }[] = [];
-  for (const raw of input.slice(-MAX_HISTORY_TURNS)) {
-    const role = (raw as any)?.role;
-    const text = (raw as any)?.text;
-    if ((role !== "user" && role !== "assistant") || typeof text !== "string") continue;
-    const content = text.trim().slice(0, MAX_HISTORY_CHARS);
-    if (!content) continue;
-    const last = turns[turns.length - 1];
-    // The API needs alternating roles; fold repeats into the previous turn.
-    if (last && last.role === role) last.content += `\n\n${content}`;
-    else turns.push({ role, content });
-  }
-  // The conversation must open with the user and end on the assistant, since
-  // the new question is appended as the next user turn.
-  while (turns.length && turns[0].role !== "user") turns.shift();
-  while (turns.length && turns[turns.length - 1].role !== "assistant") turns.pop();
-  return turns;
-}
-
 mobile.post("/ari/chat", requireMobileAuth, async (req: any, res) => {
   const { query, mode = "ari", capability, images } = req.body;
   const hasImages = Array.isArray(images) && images.length > 0;
@@ -696,45 +667,33 @@ mobile.post("/ari/chat", requireMobileAuth, async (req: any, res) => {
   }
 
   try {
-    // Use the SAME managed-agent configuration as the web Ask Ari pipeline
-    // (system prompt, model, MCP servers) so mobile and web behave alike.
-    // The old mobile-only mini prompt didn't describe the JSON request
-    // envelope or the structured-block output format, which is why mobile
-    // replies came back looking like raw JSON.
-    const agentConfig = await getAriAgentConfig();
-    // Mobile JWT users don't carry a license type yet — default to OTHER,
-    // same fallback the web endpoint uses for unknown clinicians.
-    const systemPrompt = agentConfig.system + buildClinicianPromptAddendum("OTHER" as any);
-
-    // Same payload envelope the web sends; the system prompt defines it.
-    const payloadBlock = {
-      type: "text" as const,
-      text: JSON.stringify(capability ? { mode, capability, query } : { mode, query }),
-    };
-    const userContent = [...imageBlocks, payloadBlock];
-    // Earlier user turns go back in the same envelope the prompt describes.
-    const priorTurns = normaliseHistory(req.body?.history).map((turn) =>
-      turn.role === "user" ? { role: turn.role, content: JSON.stringify({ mode, query: turn.content }) } : turn,
-    );
-
-    const stream = await anthropic.beta.messages.create(
+    // The same harness as the web chat, in its text-only form: the mobile apps
+    // render the reply as it streams and do not read the richer events. The
+    // capability still picks the skill and the sources for the turn.
+    await runChatTurn(
       {
-        model: agentConfig.model,
-        max_tokens: 4096,
-        system: systemPrompt,
-        messages: [...priorTurns, { role: "user", content: userContent as any }],
-        stream: true,
-        ...(mode !== "er" ? { mcp_servers: agentConfig.mcpServers } : {}),
-      } as MessageCreateParamsStreaming,
-      { headers: { "anthropic-beta": "mcp-client-2025-04-04" } },
+        req,
+        owner: null,
+        // Mobile JWT users don't carry a license type yet, so default to
+        // OTHER, the same fallback the web endpoint uses.
+        licenseType: "OTHER",
+        mode: mode === "er" ? "er" : "ari",
+        capability: typeof capability === "string" && capability ? capability : null,
+        product: "aribots",
+        query: typeof query === "string" && query.trim() ? query : "Please review the attached image.",
+        contentBlocks: imageBlocks,
+        history: normaliseHistory(req.body?.history),
+        protocol: 1,
+      },
+      {
+        text(delta) {
+          if (delta) res.write(`data: ${delta.replace(/\n/g, "\ndata: ")}\n\n`);
+        },
+        event() {
+          // Text-only client: nothing but the reply is sent.
+        },
+      },
     );
-
-    for await (const event of stream) {
-      if (event.type === "content_block_delta" && (event as any).delta?.type === "text_delta") {
-        const delta = (event as any).delta.text || "";
-        res.write(`data: ${delta.replace(/\n/g, "\ndata: ")}\n\n`);
-      }
-    }
     res.write(`event: done\ndata: {}\n\n`);
     res.end();
   } catch (err: any) {
