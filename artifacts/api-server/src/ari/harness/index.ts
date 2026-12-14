@@ -305,6 +305,9 @@ export function laneStats(r: LaneResult) {
     outputTokens: r.outputTokens,
     cacheReadTokens: r.cacheReadTokens,
     cacheWriteTokens: r.cacheWriteTokens,
+    iterations: r.iterations,
+    webSearches: r.webSearches,
+    webFetches: r.webFetches,
     toolCalls: r.evidence.calls,
     toolCallsFailed: r.evidence.failed,
   };

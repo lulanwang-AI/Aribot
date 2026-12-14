@@ -34,6 +34,7 @@ import { checkCitations, Evidence, normaliseUrl } from "../harness/evidence";
 import { normaliseHistory } from "../harness/history";
 import { laneAttempts, shouldStepDown } from "../harness/settings";
 import { detectPhi } from "../phi";
+import { addUsage, emptyUsage, foldUsage } from "../harness/usage";
 
 let fails = 0;
 function check(name: string, condition: boolean, detail = "") {
@@ -200,6 +201,50 @@ for (const [q, pattern] of [
   ["call 415-555-0134", "phone"],
 ] as const) {
   check(`PHI guard rejects an identifier: ${q.slice(0, 30)}`, detectPhi(q).matchedPatterns.includes(pattern), detectPhi(q).matchedPatterns.join(",") || "no match");
+}
+
+// ---- Token accounting ----------------------------------------------------
+{
+  // A request with no server-side tool: the closing event repeats the opening figures.
+  let u = foldUsage(emptyUsage(), { input_tokens: 120, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0, output_tokens: 1 });
+  u = foldUsage(u, { input_tokens: 120, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0, output_tokens: 800, iterations: null });
+  check("usage: a plain request keeps the opening input figures", u.inputTokens === 120 && u.cacheReadTokens === 9000 && u.outputTokens === 800 && u.iterations === 1, JSON.stringify(u));
+
+  // A request that ran tools: the closing event carries the running total.
+  let t = foldUsage(emptyUsage(), { input_tokens: 120, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0, output_tokens: 1 });
+  t = foldUsage(t, {
+    input_tokens: 5400,
+    cache_read_input_tokens: 27000,
+    cache_creation_input_tokens: 600,
+    output_tokens: 2100,
+    server_tool_use: { web_search_requests: 2, web_fetch_requests: 0 },
+    iterations: [
+      { type: "message", input_tokens: 120, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0, output_tokens: 300 },
+      { type: "message", input_tokens: 1800, cache_read_input_tokens: 9000, cache_creation_input_tokens: 600, output_tokens: 400 },
+      { type: "message", input_tokens: 3480, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0, output_tokens: 1400 },
+    ],
+  });
+  check("usage: tool passes are counted from the closing event", t.inputTokens === 5400 && t.cacheReadTokens === 27000 && t.cacheWriteTokens === 600 && t.outputTokens === 2100, JSON.stringify(t));
+  check("usage: passes and billed searches are recorded", t.iterations === 3 && t.webSearches === 2 && t.webFetches === 0, JSON.stringify(t));
+
+  // A closing event that reports only a breakdown still adds up.
+  let b = foldUsage(emptyUsage(), { input_tokens: 100, output_tokens: 1 });
+  b = foldUsage(b, {
+    input_tokens: null,
+    cache_read_input_tokens: null,
+    cache_creation_input_tokens: null,
+    output_tokens: 50,
+    iterations: [
+      { type: "message", input_tokens: 100, cache_read_input_tokens: 10, cache_creation_input_tokens: 0, output_tokens: 20 },
+      { type: "advisor_message", input_tokens: 9999, cache_read_input_tokens: 9999, cache_creation_input_tokens: 9999, output_tokens: 9999 },
+      { type: "message", input_tokens: 700, cache_read_input_tokens: 10, cache_creation_input_tokens: 5, output_tokens: 60 },
+    ],
+  });
+  check("usage: a breakdown alone is summed, without another model's passes", b.inputTokens === 800 && b.cacheReadTokens === 20 && b.cacheWriteTokens === 5 && b.outputTokens === 80 && b.iterations === 2, JSON.stringify(b));
+
+  check("usage: a missing usage block changes nothing", JSON.stringify(foldUsage(t, undefined)) === JSON.stringify(t));
+  const both = addUsage(u, t);
+  check("usage: rounds add together", both.inputTokens === 5520 && both.outputTokens === 2900 && both.iterations === 4 && both.webSearches === 2, JSON.stringify(both));
 }
 
 console.log(fails === 0 ? "\nAll Ari harness checks passed." : `\n${fails} check(s) failed.`);
