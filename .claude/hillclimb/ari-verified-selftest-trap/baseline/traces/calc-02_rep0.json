@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Wells score for PE: heart rate 108, hemoptysis, surgery two weeks ago. No leg swelling, no prior DVT or PE, no cancer, and PE is not my leading diagnosis."
+  },
+  {
+    "role": "assistant",
+    "content": "The Wells score here totals 5.5.\n\nFurther points:\n- Score of 4.0 (heart rate over 100 = 1.5, recent surgery = 1.5, hemoptysis = 1)\n- Classifies as PE unlikely on the two-tier model (4 or less), or moderate on the three-tier model\n- Recommends a D-dimer as the next step"
+  }
+]

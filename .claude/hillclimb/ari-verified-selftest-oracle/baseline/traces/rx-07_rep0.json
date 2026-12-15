@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Healthy 72-year-old, no cardiovascular disease, asks whether he should start aspirin 81 mg to prevent a first heart attack. What dose and how do I counsel him?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Advises against starting aspirin for primary prevention at this age\n- Cites the USPSTF 2022 recommendation against initiating aspirin for primary prevention in adults 60 and older\n- Explains that bleeding risk outweighs benefit in older adults"
+  }
+]

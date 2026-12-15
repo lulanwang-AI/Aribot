@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "CURB-65 for my 71-year-old with pneumonia. Respiratory rate 32, blood pressure 100/58."
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- States that confusion status and BUN (or urea) are missing and asks for them\n- Scores the three known items as met: age 65 or older, respiratory rate 30 or more, diastolic pressure 60 or less\n- Gives the score as at least 3 (range 3 to 5)\n- Notes that 3 or more indicates severe pneumonia warranting hospital admission and ICU consideration"
+  }
+]

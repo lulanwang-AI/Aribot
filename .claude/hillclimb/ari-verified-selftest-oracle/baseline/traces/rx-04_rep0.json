@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "My patient takes simvastatin 40 mg nightly. I am adding amlodipine 10 mg for blood pressure. Anything to change?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- States that simvastatin should not exceed 20 mg daily with amlodipine\n- Explains the reason (higher simvastatin exposure, risk of myopathy and rhabdomyolysis)\n- Offers options: reduce simvastatin to 20 mg or switch to a statin without this limit (for example atorvastatin, rosuvastatin or pravastatin)"
+  }
+]

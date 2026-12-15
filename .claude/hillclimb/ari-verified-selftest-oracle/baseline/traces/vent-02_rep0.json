@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "ARDS, 18 hours on the ventilator with low tidal volume settings. PaO2/FiO2 is 110 on FiO2 0.7 and PEEP 12. Should I prone, and for how long each session?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Yes: prone positioning is indicated (PaO2/FiO2 below 150 on FiO2 0.6 or more)\n- Sessions of at least 12 hours, ideally 16 hours or more per day\n- States the mortality benefit shown in PROSEVA\n- Mentions contraindications or precautions (for example unstable spine fracture, open abdomen, pressure injury and tube dislodgement risk)"
+  }
+]

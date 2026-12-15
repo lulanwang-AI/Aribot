@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Newly resected glioblastoma heading to chemoradiation. MRI or CT for post-op assessment and for radiation planning, and when?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- MRI with and without gadolinium is the modality of choice\n- Post-operative MRI within 24 to 72 hours (ideally within 48) to assess extent of resection\n- Radiation planning uses CT simulation co-registered with the MRI\n- Warns about pseudoprogression on early post-radiation imaging (first 12 weeks)"
+  }
+]

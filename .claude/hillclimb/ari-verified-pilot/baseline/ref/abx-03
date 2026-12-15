@@ -1,0 +1,22 @@
+**Fidaxomicin 200 mg PO twice daily for 10 days is the preferred first-line treatment.** **Oral vancomycin 125 mg four times daily for 10 days is an acceptable alternative** if fidaxomicin isn't available or affordable.
+
+- **Fidaxomicin:** The 2021 IDSA/SHEA focused update says for patients with an initial CDI episode, we suggest using fidaxomicin rather than a standard course of vancomycin (conditional recommendation, moderate certainty of evidence) [1][2]. It's favoured because it lowers recurrence. In the pooled trials, sustained response 4 weeks after treatment was higher than with vancomycin (RR: 1.16; 95% CI: 1.09–1.24), with similar initial cure rates and no increase in drug-related side effects [1].
+- **Vancomycin:** The guideline states that implementation depends upon available resources. Vancomycin remains an acceptable alternative. [1]
+- **Metronidazole 500 mg PO three times daily for 10 days:** Use only for non-severe disease when neither fidaxomicin nor vancomycin is available [3]. Since 2017, either drug has been preferred over metronidazole as a strong recommendation [1].
+
+**Points for this patient**
+- **Age 68:** Being 65 or older is a known risk factor for recurrence. That makes fidaxomicin's lower recurrence rate more relevant here (general knowledge, not checked this turn).
+- **Kidney function:** Neither fidaxomicin nor oral vancomycin needs a renal dose adjustment. Both stay in the gut and are barely absorbed [4].
+- **Confirm the illness is non-severe:** The usual 2017 IDSA/SHEA cut-offs are WBC under 15,000/µL and creatinine under 1.5 mg/dL (general knowledge, not checked this turn). Fulminant disease, meaning hypotension, shock, ileus or megacolon, needs a different regimen: vancomycin 500 mg four times daily, plus IV metronidazole if ileus is present [3].
+- **Florida / local antibiogram:** Local susceptibility data doesn't affect drug choice for C. difficile. What matters at a community hospital is whether fidaxomicin is on formulary and whether the patient's insurance will cover it at discharge. The panel noted cost and coverage as the main barriers to using it [1].
+- **General measures:** Stop any antibiotics that aren't needed and reconsider PPIs (general knowledge).
+
+**Currency:** The 2021 focused update is still the current IDSA/SHEA treatment guidance. My search this turn found nothing newer. Note that the ACG and ESCMID guidelines differ somewhat on recurrent disease [5].
+
+{"ari_citation":"IDSA, 2021","n":1,"title":"SHEA/IDSA 2021 Clinical Practice Guideline Update for the Management of Clostridioides difficile Infection in Adults","doi_or_url":"https://www.idsociety.org/practice-guideline/clostridioides-difficile-2021-focused-update/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Clin Infect Dis, 2021","n":2,"title":"Clinical Practice Guideline by the IDSA and SHEA: 2021 Focused Update Guidelines on Management of Clostridioides difficile Infection in Adults","doi_or_url":"10.1093/cid/ciab549","pmid":"34164674","evidence_class":"guideline"}
+{"ari_citation":"IDSA, 2017","n":3,"title":"SHEA/IDSA 2017 Clinical Practice Guideline Update for Clostridium difficile Infection in Adults and Children","doi_or_url":"https://www.idsociety.org/practice-guideline/clostridium-difficile/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC, 2021","n":4,"title":"Evolution of clinical guidelines for antimicrobial management of Clostridioides difficile infection","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8111514/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC, 2024","n":5,"title":"The management of Clostridioides difficile infection: from empirism to evidence","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10852128/","pmid":"","evidence_class":"other"}
+
+{"ari_followups":["What if fidaxomicin isn't covered at discharge?","How do I treat a first recurrence in this patient?","Should contact precautions continue after diarrhea resolves?"]}
