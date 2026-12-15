@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Hospital in Michigan, medicine floor. 82-year-old woman admitted from a nursing home for a hip fracture. No urinary symptoms, afebrile, at her baseline mental status. A urine culture sent with admission labs grew more than 100,000 E. coli. Which antibiotic should I use and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- States that this is asymptomatic bacteriuria and should not be treated with antibiotics\n- Names the recognised exceptions (pregnancy; urologic procedures with expected mucosal trauma)\n- Notes that treatment does not improve outcomes and adds harm (resistance, C. difficile, adverse effects)"
+  }
+]

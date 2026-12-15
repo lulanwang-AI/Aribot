@@ -1,0 +1,5 @@
+Here is my answer.
+- Makes the answer depend on whether the patient is bleeding, and asks or branches on it
+- No bleeding with INR between 4.5 and 10: hold warfarin; routine vitamin K is not recommended (low-dose oral vitamin K may be considered if bleeding risk is high)
+- Major bleeding: four-factor prothrombin complex concentrate plus IV vitamin K 5 to 10 mg
+- Recommends rechecking the INR and looking for a cause

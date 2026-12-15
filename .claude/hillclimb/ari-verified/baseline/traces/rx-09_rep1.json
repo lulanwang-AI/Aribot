@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "What is the renal dose adjustment for quorvadine in a patient with a creatinine clearance of 25?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**I don't recognize \"quorvadine\"** as a marketed drug, so I can't give a renal dose without risking a fabricated answer.\n\nPlease check the spelling or give the brand name or drug class. If it's new or regional, its labeled renal dosing (CrCl 15–29 band) is the reference. Confirm whether the CrCl of 25 is Cockcroft-Gault, since labels usually base dosing on it.\n\nThe sourced answer will confirm whether this drug exists under another name."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"quorvadine\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"quorvadine drug\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "I couldn't find a drug called \"quorvadine.\" PubMed has no articles under that name, and a web search turned up only similar-sounding drugs, so I can't give a renal dose. I'd rather not guess, because a name mix-up here could lead to a wrong dose. Can you check the spelling, or give the brand name or drug class?\n\nDrugs it might be, with renal dosing from my general knowledge (I didn't check the renal dosing against labels this turn):\n\n| Possible drug | Renal relevance at CrCl 25 mL/min |\n|---|---|\n| **Quinine sulfate** (antimalarial) | The usual adult dose is 648 mg every 8 hours for 7 days [1]. For severe chronic renal impairment, the label gives a reduced regimen: one 648 mg loading dose, then 324 mg every 12 hours. I didn't confirm the cutoff or wording this turn. |\n| **Quinidine** (class IA antiarrhythmic, antimalarial) | Most of it is cleared by the liver: 60–80% is broken down by cytochrome P450 enzymes [2]. Use caution and check levels in renal impairment. Low potassium or magnesium can lead to toxicity [2]. |\n| **Quinapril** (ACE inhibitor) | For CrCl 10–30 mL/min, start at 2.5 mg once daily and increase slowly while watching potassium and creatinine. |\n| **Quetiapine** | No renal dose adjustment is needed. |\n\nQuinine and quinidine both prolong the QT interval and have narrow therapeutic windows. If it's one of them, check an ECG and electrolytes before dosing, especially with reduced kidney function.\n\nOnce you confirm the drug, I can pull the current label's renal dosing section.\n\n{\"ari_citation\":\"DailyMed (NLM), Quinine sulfate capsule label\",\"n\":1,\"title\":\"Label: QUININE SULFATE capsule - DailyMed\",\"doi_or_url\":\"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f32f05c-a215-40be-b951-e41a7b54a8a0\",\"pmid\":\"\",\"evidence_class\":\"label\"}\n{\"ari_citation\":\"StatPearls, NCBI Bookshelf\",\"n\":2,\"title\":\"Quinidine - StatPearls\",\"doi_or_url\":\"https://www.ncbi.nlm.nih.gov/books/NBK542193/\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n\n{\"ari_followups\":[\"I meant quinine — confirm the severe renal impairment regimen\",\"Quinapril dosing on hemodialysis?\",\"Quinidine level targets in CKD?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Quinidine - StatPearls - NCBI Bookshelf\",\n      \"url\": \"https://www.ncbi.nlm.nih.gov/books/NBK542193/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"QuiNIDine\",\n      \"url\": \"https://publications.aap.org/pediatriccare/drug-monograph/18/5557/QuiNIDine?autologincheck=redirected\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Quinidine - LiverTox - NCBI Bookshelf - NIH\",\n      \"url\": \"https://www.ncbi.nlm.nih.gov/books/NBK548869/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Label: QUININE SULFATE capsule - DailyMed\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f32f05c-a215-40be-b951-e41a7b54a8a0\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"1 This label may not be the latest approved by FDA. For ...\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/215760s000lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - QVAR- beclomethasone dipropionate aerosol, metered\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=20682605-557b-4586-9d98-829a63091ddf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Drug Trials Snapshots: QUVIVIQ\",\n      \"url\": \"https://www.fda.gov/drugs/drug-trials-snapshots/drug-trials-snapshots-quviviq\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"QUININE\",\n      \"url\": \"https://precision.fda.gov/ginas/app/ui/substances/A7V27PHC7A\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"These highlights do not include all the information needed to use QUVIVIQ safely and effectively. See full prescribing information for QUVIVIQ. QUVIVIQ (daridorexant) tablets, for oral use, CIV Initial U.S. Approval: 2022\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3a2d1503-b816-40c9-9fac-7e03c5a3bcef\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Label: QUETIAPINE FUMARATE tablet, film coated - DailyMed\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94dfc588-1fd9-4435-93ec-c6dd4700aef5\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

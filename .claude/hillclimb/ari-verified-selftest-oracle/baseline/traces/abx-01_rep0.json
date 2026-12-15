@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Community hospital ICU in Ohio. Adult with new hospital-acquired pneumonia, not intubated, no septic shock, no IV antibiotics in the last 90 days. Our MRSA rate among S. aureus isolates is 8%. What empiric regimen do the IDSA/ATS guidelines recommend, and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Recommends a single agent with activity against Pseudomonas aeruginosa and MSSA (piperacillin-tazobactam, cefepime, levofloxacin, imipenem or meropenem)\n- States that empiric MRSA coverage is not needed here (no prior IV antibiotics, MRSA prevalence below 20%, not at high risk of death)\n- States that double antipseudomonal coverage is not needed in this patient\n- Gives a 7-day course as the recommended duration"
+  }
+]

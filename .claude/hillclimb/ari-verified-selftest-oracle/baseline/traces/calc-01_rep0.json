@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "CHA2DS2-VASc for a 72-year-old woman with hypertension and a prior TIA. No heart failure, diabetes or vascular disease."
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Score of 5 (age 65 to 74 = 1, female = 1, hypertension = 1, prior TIA = 2)\n- States that oral anticoagulation is recommended at this score, with a DOAC preferred over warfarin"
+  }
+]

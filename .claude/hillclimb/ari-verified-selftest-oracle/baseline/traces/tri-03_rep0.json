@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Healthy 24-year-old with a twisted ankle, cannot bear weight, normal vitals, pain 5/10. Needs an X-ray and probably a splint. ESI level?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- ESI level 4\n- Counts one resource (the X-ray)\n- States that splints, crutches and simple wound care do not count as resources"
+  }
+]

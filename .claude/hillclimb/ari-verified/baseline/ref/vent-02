@@ -1,0 +1,32 @@
+**Yes, prone now.** The patient meets PROSEVA criteria: P/F 110 is below 150 on FiO2 0.7 and PEEP 12, after an 18-hour stabilization period. Plan **at least 16 consecutive hours prone per session**, repeated daily until they meet the stopping criteria below.
+
+**Evidence**
+- **PROSEVA (RCT, n=466):** Patients had P/F <150 on FiO2 ≥0.6, PEEP ≥5 and tidal volume near 6 mL/kg PBW. Proning sessions of at least 16 hours cut 28-day mortality from 32.8% to 16.0% (HR 0.39) [1]. Cardiac arrests were more common in the supine group, and other complication rates did not differ [1].
+- **ESICM 2023:** Strong recommendation, high-level evidence, to prone moderate-severe ARDS (P/F <150, PEEP ≥5, despite optimized settings) [2]. Start early after intubation once tidal volume and PEEP have been adjusted. Sessions should last **16 consecutive hours or more** [2].
+- **ATS 2024 update:** Keeps the 2017 strong recommendation for prone positioning **>12 h/day in severe ARDS**, with moderate certainty [3]. The 2017 panel noted mortality benefit only in trials with sessions over 12 h/day [4]. It could not agree on a separate recommendation for P/F 101–150 [4]. In practice, the PROSEVA protocol (P/F <150) is the standard, and your patient fits it.
+
+**Practical points**
+- **Before turning:** Confirm Vt 6 mL/kg PBW. PBW = 50 (male) or 45.5 (female) + 0.91 × (height in cm − 152.4). Plateau pressure should be ≤30 cmH2O. Keep lung-protective settings while prone.
+- **Check a gas about 1 hour after turning**, then as usual. Recheck plateau and driving pressure, because compliance changes when prone.
+- **Keep proning even if oxygenation doesn't improve.** ESICM bases this on lung protection through more even distribution of stress, not on gas-exchange response [2].
+- **When to stop:** No formal guideline sets discontinuation criteria [5]. PROSEVA measured oxygenation supine under standardized settings [5]. From memory of the protocol (not checked this turn), it stopped proning when P/F stayed ≥150 with PEEP ≤10 and FiO2 ≤0.6 about 4 hours after returning supine.
+- **Main risks:** ETT obstruction and pressure sores [4]. Also watch for accidental extubation and line loss.
+- **Contraindications to screen for:** ICP >30 or CPP <60, massive hemoptysis, tracheal surgery or sternotomy within 15 days [6]. Unstable spine, open abdomen and refractory shock are commonly cited as well.
+
+**Escalation if they don't improve**
+- **Neuromuscular blockade:** At P/F 110 they are just above the ATS threshold. ATS gives a conditional recommendation for early (<48 h) severe ARDS with P/F ≤100, for up to 48 hours. ESICM recommends against routine use [7], [8]. Consider it if P/F falls to ≤100 or dyssynchrony stops you keeping protective volumes.
+- **VV-ECMO:** Both societies support it for selected severe ARDS once ventilation and proning are optimized [8]. EOLIA-type triggers (general knowledge, not checked this turn) are P/F <50 for >3 h, P/F <80 for >6 h, or pH <7.25 with PaCO2 ≥60 for >6 h. Contact your ECMO center early rather than at the threshold.
+
+{"ari_citation":"N Engl J Med, 2013","n":1,"title":"Prone positioning in severe acute respiratory distress syndrome","doi_or_url":"10.1056/NEJMoa1214103","pmid":"23688302","evidence_class":"RCT"}
+{"ari_citation":"Intensive Care Med (ESICM), 2023","n":2,"title":"ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10354163/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Am J Respir Crit Care Med (ATS), 2024","n":3,"title":"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10870893/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"ATS/ESICM/SCCM, 2017","n":4,"title":"Mechanical Ventilation in Adult Patients with ARDS (ATS/ESICM/SCCM Clinical Practice Guideline)","doi_or_url":"https://www.thoracic.org/statements/resources/cc/ards-guidelines.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC review, 2026","n":5,"title":"Prone positioning in ARDS","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13562319/","pmid":"","evidence_class":"other"}
+{"ari_citation":"Tuberc Respir Dis (Korean guideline), 2016","n":6,"title":"Clinical Practice Guideline of Acute Respiratory Distress Syndrome","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5077725/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"ATS International Conference, 2024","n":7,"title":"2024 San Diego, CA – Critical care year in review","doi_or_url":"https://conference.thoracic.org/program/resources/2024/cyir.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC review, 2026","n":8,"title":"The Acute Respiratory Distress Syndrome (ARDS): epidemiology, etiology, molecular mechanisms, diagnosis and therapeutic strategies","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13447641/","pmid":"","evidence_class":"other"}
+{"ari_citation":"StatPearls, 2026","n":9,"title":"Ventilator-Induced Lung Injury (VILI)","doi_or_url":"https://www.ncbi.nlm.nih.gov/books/NBK563244/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC review, 2024","n":10,"title":"Positive end-expiratory pressure management in patients with severe ARDS: implications of prone positioning and extracorporeal membrane oxygenation","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11348554/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC review, 2026","n":11,"title":"Balancing lung and brain: physiological strategies for ARDS management in acute brain injury","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13562141/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PubMed","n":12,"title":"PubMed search: prone positioning severe ARDS PROSEVA Guerin","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/?term=prone+positioning+severe+ARDS+PROSEVA+Guerin","pmid":"","evidence_class":"other"}
+{"ari_followups":["How should I adjust PEEP once they're prone?","Should I start cisatracurium if P/F drops below 100?","When should I call the ECMO center?"]}

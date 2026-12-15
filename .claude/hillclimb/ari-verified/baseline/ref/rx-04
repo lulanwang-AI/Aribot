@@ -1,0 +1,19 @@
+**Yes. Change the statin before you start amlodipine.** The FDA labels cap simvastatin at 20 mg daily for patients taking amlodipine, so 40 mg is above the limit [1][2].
+
+**Options**
+- **Preferred (my clinical judgement):** Switch to an equivalent dose of a statin that amlodipine doesn't affect, and keep amlodipine 10 mg. Atorvastatin 10–20 mg or rosuvastatin 5–10 mg matches the moderate intensity of simvastatin 40 mg. Pravastatin is another option if CYP3A4 interactions are a wider concern. I took these equivalences from general knowledge and didn't check them against a guideline this turn.
+- **Acceptable:** Lower simvastatin to 20 mg nightly. This meets the label, but LDL lowering will be weaker. If the patient needs a high-intensity statin or isn't reaching their LDL-C goal, the simvastatin label says to use a different LDL-lowering treatment instead [3].
+
+**Why it matters**
+- Taking amlodipine 10 mg with simvastatin 80 mg raised simvastatin exposure by 77% compared with simvastatin alone [4].
+- With calcium channel blockers, the main risk is myopathy and rhabdomyolysis [3].
+
+**Patient factors that raise the risk:** age over 65, hypothyroidism, chronic kidney disease, and other drugs that interact with simvastatin. If the patient later needs diltiazem or verapamil, the simvastatin cap drops to 10 mg [3]. Large amounts of grapefruit juice also add risk [3].
+
+If you switch statins, recheck LDL-C at 4–12 weeks. Tell the patient to report any unexplained muscle pain or weakness.
+
+{"ari_citation":"FDA label (amlodipine besylate tablets)","n":1,"title":"Amlodipine besylate tablets prescribing information","doi_or_url":"https://www.accessdata.fda.gov/spl/data/34e06ce5-ca79-43ba-aa15-1950ecbfb8c2/34e06ce5-ca79-43ba-aa15-1950ecbfb8c2.xml","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed, simvastatin tablets label","n":2,"title":"Simvastatin tablets USP prescribing information","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=b2d6c7ac-304b-4cba-974c-d9a23a069925&type=display","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA label (simvastatin tablets)","n":3,"title":"Simvastatin tablets prescribing information","doi_or_url":"https://www.accessdata.fda.gov/spl/data/073ee814-b355-4abf-b402-0e5a2d8c49cc/073ee814-b355-4abf-b402-0e5a2d8c49cc.xml","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA label (Norvasc), 2013","n":4,"title":"Norvasc (amlodipine besylate) tablet label","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2013/019787s054lbl.pdf","pmid":"","evidence_class":"label"}
+{"ari_followups":["Atorvastatin or rosuvastatin dose equivalent to simvastatin 40?","Does amlodipine interact with atorvastatin?","When should I recheck lipids after switching?"]}

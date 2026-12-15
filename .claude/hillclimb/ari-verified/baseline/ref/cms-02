@@ -1,0 +1,38 @@
+**Yes, you can bill both.** Report the ED visit (99281–99285) and **99291 ×1** for the 45 minutes. Add **modifier 25**. CMS sources disagree about which line it goes on (see below).
+
+**When Medicare pays both**
+
+Your note has to show three things. The other E/M visit was provided prior to the critical care services at a time when the patient did not require critical care. The services were medically necessary. The services were separate and distinct, with no duplicative elements from the critical care services provided later on that date.
+
+Your timeline fits: a 9 am ED visit, then she crashed at 2 pm. Write the 9 am note so it shows she was not critically ill then. In the critical care note, document the change in her condition, when it started, and what you managed.
+
+**Coding the time**
+
+- When you provide 30–74 minutes of critical care services to a patient on a given day, report CPT code 99291. At 45 minutes, don't add 99292. Under CMS's counting rule, 99292 starts only at 104 minutes total.
+- Count only critical care time. Don't count time from the 9 am visit or time spent on separately billable procedures such as intubation, central lines or CPR. For example, the time spent performing CPR shall be excluded from the determination of the time spent providing critical care.
+- Document the total minutes of critical care in the note, not just "critical care provided."
+
+**Where modifier 25 goes**
+
+- The Claims Processing Manual (Ch. 12 §30.6.12.6) says practitioners must use modifier -25 (same-day significant, separately identifiable evaluation and management service) on the claim when reporting these critical care services. That wording reads as if it belongs on 99291.
+- CMS's E/M booklet (MLN006764) has a same-day E/M and critical care table that says to include modifier 25 on the E/M service code.
+- In practice:
+  - Follow your MAC's published instruction if it has one.
+  - If it doesn't, many billers append 25 to the ED E/M line, since that's the earlier, separately identifiable visit.
+  - Some MACs expect it on 99291. Check with your billing team or MAC so you don't get a modifier-placement denial.
+- Modifier FT is for critical care during a surgical global period or other unrelated same-day E/M visits. It isn't needed here unless she had a procedure with a global period that day.
+
+**Common denials**
+
+- No modifier 25, or 25 on the line your MAC doesn't expect.
+- Critical care time not documented, or under 30 minutes.
+- The morning note already describes critical illness, so the two services look duplicative.
+- Procedure time counted toward critical care minutes.
+
+This is a CMS manual rule, not an NCD or LCD. The source is Medicare Claims Processing Manual Ch. 12 §30.6.12.6, Rev. 11288, effective 1/1/2022, implemented 2/15/2022. Commercial payers may handle same-day ED visit plus critical care differently. This is coding guidance, not a guarantee of payment.
+
+{"ari_citation":"CMS, Medicare Claims Processing Manual Ch. 12","n":1,"title":"Medicare Claims Processing Manual Chapter 12 – §30.6.12 Critical Care Visits","doi_or_url":"http://go.cms.gov/manual-physicians-nonphysician-practitioners","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS MLN, 2025","n":2,"title":"MLN006764 – Evaluation and Management Services","doi_or_url":"https://www.cms.gov/files/document/mln006764-evaluation-management-services.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS, Medicare Claims Processing Manual Ch. 12 (2020 version)","n":3,"title":"Medicare Claims Processing Manual Chapter 12","doi_or_url":"https://www.cms.gov/sites/default/files/2020-05/clm104c12_0.pdf","pmid":"","evidence_class":"other"}
+
+{"ari_followups":["Can I bill intubation separately from 99291?","How do I document critical care time correctly?","Does split/shared critical care with my PA change this?"]}

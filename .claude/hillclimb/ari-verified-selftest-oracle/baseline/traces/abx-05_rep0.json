@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Outpatient clinic in Arizona. Healthy 30-year-old non-pregnant woman with uncomplicated cystitis, no drug allergies. What are the first-line options and durations?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Nitrofurantoin 100 mg twice daily for 5 days\n- Trimethoprim-sulfamethoxazole DS twice daily for 3 days, only if local E. coli resistance is under 20%\n- Fosfomycin 3 g single dose as an option\n- Fluoroquinolones should be reserved, not used first-line"
+  }
+]

@@ -1,0 +1,34 @@
+**Yes, oral step-down is reasonable, but not at 72 hours.** Keep cefazolin until day 5–7 of IV therapy, then switch to a highly bioavailable oral agent. Give 14 days in total, counted from the first negative blood culture, not from the first dose [1][2]. If the 48-hour culture was the first negative, stop on about day 16 from the index culture. Whatever cefazolin was given before clearance doesn't count toward the 14 days.
+
+**Duration (2026 IDSA/ESCMID consensus):** For adults with low-risk *S. aureus* bacteremia (SAB) and no deep-seated or metastatic focus, the panel suggests 14 days rather than shorter or longer courses. It is a consensus statement, not GRADE-rated [1].
+- Day 1 is the day of blood culture clearance. If source control happens after clearance, you can count from the day the focus was removed [1].
+- Under 14 days only with ID guidance, careful risk assessment and close follow-up [1].
+- No benefit was found for going beyond 14 days in low-risk SAB. If a deep focus turns up later, that focus sets the duration [1].
+
+**Evidence for oral switch (SABATO RCT):** 213 adults with low-risk SAB were randomized after 5–7 days of IV therapy to switch to oral or to continue IV [2].
+- The primary endpoint (relapse, deep-seated infection or attributable death at 90 days) occurred in 13% with oral vs 12% with IV, which met non-inferiority [2].
+- Limits: the trial stopped early at about half its planned size. Serious adverse events were numerically higher with oral therapy (34% vs 26%, not significant) [2].
+- The authors stress screening carefully for complicated SAB before any early switch [2].
+- The 2026 panel mentions oral therapy as a way to complete the 14 days [1]. I could not confirm a formal 2026 IDSA/ESCMID statement on choice of oral agent. The guideline is being published in parts, and antibiotic selection is a later part.
+
+**Check the low-risk criteria before switching.** The panel's criteria [1] are below; your patient already meets the last four.
+- **Peripheral IV removed?** This is your source control. Examine the site for suppurative thrombophlebitis. If present, the patient is not low-risk.
+- **Afebrile within 72 h** of starting active therapy.
+- **Repeat cultures at 48–96 h negative.** ✔
+- **No prosthetic or intravascular material.** ✔ Ask specifically about pacemakers, vascular grafts and joint hardware.
+- **Adequate-quality TTE without endocarditis.** ✔
+- **No clinical signs of metastatic infection** (back pain, new joint pain, pulmonary findings). ✔ if the exam supports it.
+
+**Choosing the oral agent.** This part comes from general knowledge and was not checked this turn. I'm assuming normal renal function and no beta-lactam allergy, and no local antibiogram was applied.
+- **Trimethoprim-sulfamethoxazole** (2 DS tablets BID, weight- and renal-adjusted) or **linezolid** 600 mg BID are common choices with good bioavailability. Base the choice on the isolate's susceptibilities.
+- High-dose **cephalexin** is widely used for MSSA step-down in US practice. Randomized data for it in bacteremia are thinner.
+- Avoid **clindamycin** if the D-test is positive or resistance is inducible.
+- Monitoring:
+  - On trimethoprim-sulfamethoxazole, check potassium and creatinine.
+  - On linezolid, check for serotonergic co-medications and watch counts if the course runs long.
+
+**ID consult:** Get one if you haven't. It is standard of care for SAB, and the panel advises ID involvement for any deviation from 14 days [1].
+
+{"ari_citation":"IDSA/ESCMID, 2026","n":1,"title":"2026 Consensus Statement 6 by the IDSA and ESCMID on the Duration of Antibiotic Therapy in Low-Risk Patients with SAB without Evidence of Deep-Seated or Metastatic Foci of Infection","doi_or_url":"https://www.idsociety.org/globalassets/idsa/practice-guidelines/sab/consensus-statement-6.-duration-of-therapy-in-low-risk-sab-without-deep-seated-or-metastatic-foci-of-infection-manuscript.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Lancet Infect Dis, 2024","n":2,"title":"Efficacy and safety of an early oral switch in low-risk Staphylococcus aureus bloodstream infection (SABATO): an international, open-label, parallel-group, randomised, controlled, non-inferiority trial","doi_or_url":"10.1016/S1473-3099(23)00756-9","pmid":"38244557","evidence_class":"RCT"}
+{"ari_followups":["TMP-SMX vs cephalexin dosing for MSSA step-down?","Is dalbavancin an option instead of oral therapy?","When should I order TEE despite a negative TTE?"]}

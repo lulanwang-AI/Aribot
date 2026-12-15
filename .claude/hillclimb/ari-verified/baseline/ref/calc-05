@@ -1,0 +1,20 @@
+**Corrected sodium is about 136–140 mEq/L, so the true sodium is normal.** The 128 is low because the high glucose pulls water into the blood and dilutes the sodium. It is not true hyponatremia.
+
+**Calculation** (glucose 600 mg/dL, which is 500 above the 100 mg/dL baseline, so 5 units of 100):
+
+| Formula | Factor | Math | Corrected Na |
+|---|---|---|---|
+| Katz (classic) | 1.6 mEq/L per 100 mg/dL | 128 + (1.6 × 5) | **136** |
+| Hillier | 2.4 mEq/L per 100 mg/dL | 128 + (2.4 × 5) | **140** |
+| Hillier, two-step | 1.6 up to 400, then 4.0 above 400 | 128 + (1.6 × 3) + (4.0 × 2) | **~141** |
+
+**Where the factors come from.** Hillier et al. raised glucose above 600 mg/dL in 6 healthy volunteers. Sodium fell by an average of 2.4 mEq/L per 100 mg/dL of glucose, which is more than the classic 1.6. The relationship was not a straight line: 1.6 fit well up to 400 mg/dL, but 4.0 fit better above that [1]. Most MDCalc-style calculators show both 1.6 and 2.4. At a glucose of 600 the 2.4 factor is probably the more accurate one. The study was very small and used healthy people, not patients in DKA or HHS.
+
+**Clinical points**
+- **Watch the corrected sodium during insulin therapy.** As glucose falls, measured sodium should rise by roughly the same factor. If the corrected sodium is falling, the patient may be getting too much free water, which raises the risk of cerebral edema, especially in younger patients. If it rises to 145 or above, many DKA/HHS protocols switch to 0.45% saline. That threshold is from general knowledge and I did not check it against the current ADA consensus this turn.
+- **Rule out pseudohyponatremia** if the patient has very high triglycerides or paraprotein. Lab analyzers that dilute the sample (indirect ISE) can report a falsely low sodium. A blood gas analyzer (direct ISE) gives the real value.
+- **Calculate effective osmolality** if you suspect HHS: 2 × 128 + 600/18 ≈ 289 mOsm/kg, before adding a BUN term. If the BUN is high, total osmolality will be higher than this.
+- I assumed the glucose is in mg/dL.
+
+{"ari_citation":"Am J Med, 1999","n":1,"title":"Hyponatremia: evaluating the correction factor for hyperglycemia.","doi_or_url":"https://doi.org/10.1016/s0002-9343(99)00055-8","pmid":"10225241","evidence_class":"other"}
+{"ari_followups":["Which IV fluid for HHS with corrected sodium 140?","What's the effective osmolality with BUN included?","How fast should glucose fall in HHS?"]}

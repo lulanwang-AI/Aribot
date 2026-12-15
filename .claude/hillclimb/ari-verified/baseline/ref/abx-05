@@ -1,0 +1,31 @@
+For a healthy, non-pregnant woman with uncomplicated cystitis, start **nitrofurantoin monohydrate/macrocrystals 100 mg PO twice daily for 5 days**. The other first-line options are **TMP-SMX 160/800 mg twice daily for 3 days**, if local E. coli resistance is under 20%, or **fosfomycin 3 g PO once** [1][2]. Because TMP-SMX depends on local resistance, nitrofurantoin is usually the safest empiric choice in Arizona unless your local antibiogram shows TMP-SMX resistance below 20%.
+
+| Agent | Regimen | Notes |
+|---|---|---|
+| Nitrofurantoin (Macrobid) | 100 mg BID × 5 days | Preferred empiric choice. The 2010 IDSA update cut the course from 7 days to 5 [2] |
+| TMP-SMX DS | 160/800 mg BID × 3 days | Use only if local E. coli resistance is under 20% [3] |
+| Fosfomycin | 3 g × 1 dose | Convenient, but likely less effective (see below). Often costly in the US [2][4] |
+
+**Why nitrofurantoin over fosfomycin:** In a randomized trial in JAMA, symptoms had resolved by day 28 in 70% of women given 5 days of nitrofurantoin, versus 58% after a single dose of fosfomycin [4]. The IDSA's resistance guidance also cites RCT data that oral fosfomycin has a higher clinical failure rate than nitrofurantoin for uncomplicated cystitis [5].
+
+**Second line:**
+- **Fluoroquinolones:** IDSA lists these as alternatives because of their collateral ecological damage and rising resistance. Save them for other infections [3].
+- **Beta-lactams** (amoxicillin-clavulanate, cefpodoxime, cefdinir) are not recommended first, because of resistance concerns [1].
+- **Newer oral agents:** The 2026 IDSA resistance guidance names gepotidacin, pivmecillinam and sulopenem among preferred options for cystitis caused by ESBL-producing organisms [6]. I would keep them for resistant isolates or when first-line drugs can't be used, not as routine empiric therapy for this patient. That is my judgment, not a guideline statement.
+
+**What could change the choice:**
+- **Signs of pyelonephritis** (fever, flank pain, CVA tenderness, systemic symptoms): do not use nitrofurantoin or fosfomycin, because neither reaches adequate levels in kidney tissue [7].
+- **Who needs a culture:** Reserve urine culture for recurrent infection, treatment failure, a history of resistant organisms, or an atypical presentation [8]. Prior culture results should guide the drug choice.
+- **Kidney function** is not a concern in a healthy 30-year-old.
+
+**One gap:** I did not find a current Arizona-specific TMP-SMX resistance rate. Many US regions are near or above 20%, but that comes from general knowledge, not a source I checked. The IDSA/ESCMID cystitis guideline itself dates from 2010–2011. The later IDSA updates I found deal with resistant organisms and don't replace these empiric recommendations.
+
+{"ari_citation":"American Family Physician, 2011","n":1,"title":"Diagnosis and Treatment of Acute Uncomplicated Cystitis","doi_or_url":"https://www.aafp.org/afp/2011/1001/p771","pmid":"","evidence_class":"other"}
+{"ari_citation":"Clin Infect Dis, 2011","n":2,"title":"International clinical practice guidelines for the treatment of acute uncomplicated cystitis and pyelonephritis in women: A 2010 update by IDSA and ESCMID","doi_or_url":"10.1093/cid/ciq257","pmid":"21292654","evidence_class":"guideline"}
+{"ari_citation":"PMC (Open Forum Infect Dis), 2015","n":3,"title":"Low Concordance With Guidelines for Treatment of Acute Cystitis in Primary Care","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4675917/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"JAMA, 2018","n":4,"title":"Effect of 5-Day Nitrofurantoin vs Single-Dose Fosfomycin on Clinical Resolution of Uncomplicated Lower Urinary Tract Infection in Women: A Randomized Clinical Trial","doi_or_url":"10.1001/jama.2018.3627","pmid":"","evidence_class":"RCT"}
+{"ari_citation":"IDSA, 2023","n":5,"title":"IDSA Antimicrobial Resistant Treatment Guidance","doi_or_url":"https://www.idsociety.org/globalassets/idsa/practice-guidelines/amr-guidance/idsa-amr-guidance.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"IDSA, 2026","n":6,"title":"IDSA 2026 Guidance on the Treatment of Antimicrobial Resistant Gram-Negative Infections","doi_or_url":"https://www.idsociety.org/practice-guideline/amr-guidance/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"IDSA, 2023","n":7,"title":"IDSA AMR Guidance 4.0 (last updated December 31, 2023)","doi_or_url":"https://www.idsociety.org/globalassets/idsa/practice-guidelines/amr-guidance/4.0/amr-guidance-4.0.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"American Family Physician, 2024","n":8,"title":"Acute Uncomplicated UTIs in Adults","doi_or_url":"https://www.aafp.org/afp/2024/0200/acute-uncomplicated-utis-adults.pdf","pmid":"","evidence_class":"other"}
+{"ari_followups":["What if symptoms persist after 48 hours of nitrofurantoin?","When should I start prophylaxis for recurrent cystitis?","How would treatment change if she were pregnant?"]}

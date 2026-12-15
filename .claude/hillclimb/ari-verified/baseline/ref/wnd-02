@@ -1,0 +1,38 @@
+**This is a moderate infection: IWGDF grade 3 / IDSA moderate.** It's infection because there is purulence. It's grade 3 because erythema extends more than 2 cm from the wound edge and the patient has no systemic inflammatory response. The guideline puts infection in grade 3 if *either* the erythema is over 2 cm *or* it involves tissue deeper than skin and subcutaneous tissue. Add "(O)" (grade 3(O)) if osteomyelitis is confirmed. Many patients at this grade can be treated as outpatients with oral antibiotics. Admit if there is a deep abscess, significant ischaemia, a need for urgent surgery, or a reason they can't manage at home.
+
+This is based on the IWGDF/IDSA 2023 guideline [1][2]. I retrieved it from PubMed, but only the abstract, which doesn't list the individual recommendations. The specific criteria and regimens below are from my general knowledge of the guideline and were not quoted from the text this turn.
+
+**Assess before treating**
+- **Bone:** do a probe-to-bone test and plain films. Check ESR and/or CRP; an ESR over 70 points towards osteomyelitis. Get an MRI if it's still unclear.
+- **Depth and abscess:** "tracking" needs to be explored at the bedside. Fluctuance, a deep plantar space abscess, or pain out of proportion means **urgent surgical debridement or drainage**.
+- **Perfusion:** check pedal pulses, ABI (falsely high when arteries are calcified), and toe pressures or TcPO2. Refer urgently to vascular if the foot is ischaemic.
+- **Cultures:** take **tissue samples (curettage or biopsy) after cleansing and debridement**. Don't swab.
+- Check glucose control.
+
+**Empiric antibiotics (moderate, no recent antibiotics)**
+- Target **gram-positive cocci** (*S. aureus*, streptococci). Cover aerobic gram-negatives too, especially if antibiotics were used recently or there is chronic or deep infection. Common options:
+  - amoxicillin-clavulanate 875/125 mg PO BID
+  - cefalexin plus metronidazole, or a fluoroquinolone plus clindamycin if the patient is penicillin-allergic
+- **Add MRSA cover** if there is prior MRSA, local prevalence is high, or recent hospitalisation or long-term care. Options: doxycycline, TMP-SMX, linezolid; vancomycin if IV.
+- **Don't routinely cover *Pseudomonas*** unless it grew before or the patient has risk factors (warm climate, a macerated or soaked foot).
+- **Narrow** once tissue cultures return.
+
+**Duration (soft tissue only)**
+- Usually **1–2 weeks**.
+- Extend to 3–4 weeks if improvement is slow or there is severe PAD.
+- Stop when signs of infection resolve, not when the wound heals.
+- If osteomyelitis is confirmed, the plan changes: typically 6 weeks without resection, and shorter after bone resection.
+
+**Wound care**
+- Sharp debridement of slough and necrotic tissue.
+- Choose a dressing to manage exudate (absorbent foam or alginate for heavy exudate).
+- **Offload** (removable walker or total contact cast once the infection is controlled and perfusion allows).
+- The guideline advises against topical antimicrobials, hyperbaric oxygen or other adjuncts as treatment for the infection itself.
+
+**Escalate the same day** for any of: crepitus or gas on X-ray, rapidly spreading erythema, bullae or necrosis, pain out of proportion, new SIRS or sepsis, or critical ischaemia. Those findings move the patient to grade 4 or a surgical emergency. Reassess in 48–72 h; if they aren't improving, look for an undrained collection, ischaemia, osteomyelitis or a resistant organism.
+
+Sources (PubMed): [doi.org/10.1002/dmrr.3687](https://doi.org/10.1002/dmrr.3687), [doi.org/10.1093/cid/ciad527](https://doi.org/10.1093/cid/ciad527)
+
+{"ari_citation":"Diabetes Metab Res Rev, 2024","n":1,"title":"IWGDF/IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections (IWGDF/IDSA 2023).","doi_or_url":"10.1002/dmrr.3687","pmid":"37779323","evidence_class":"guideline"}
+{"ari_citation":"Clin Infect Dis, 2023","n":2,"title":"IWGDF/IDSA Guidelines on the Diagnosis and Treatment of Diabetes-related Foot Infections (IWGDF/IDSA 2023).","doi_or_url":"10.1093/cid/ciad527","pmid":"37779457","evidence_class":"guideline"}
+{"ari_followups":["Probe-to-bone positive — how long to treat osteomyelitis?","Oral regimen if penicillin-allergic with prior MRSA?","When should this patient be admitted versus outpatient?"]}
