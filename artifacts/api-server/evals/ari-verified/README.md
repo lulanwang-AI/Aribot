@@ -72,6 +72,14 @@ Measured in the 6-question pilot on 2026-12-14:
 
 Re-measure Ari's cost on a small run before quoting a full-run price.
 
+## Source check and reports
+
+`source-check.json` records a check of every key point against its primary source on 2026-12-15, with a verbatim quote and link for each. Of 157 key points, 126 were confirmed, 28 need a qualifier and 3 were wrong or out of date. 9 of 79 fail conditions need rewording. This is not a clinician review.
+
+- `node build-signoff.mjs cases.json source-check.json signoff.html` builds the clinician sign-off packet.
+- `node build-report.mjs cases.json <hillclimb-dir> report.html` builds the full evaluation report.
+- `node to-pdf.cjs page.html out.pdf "footer label"` turns either into a PDF (needs Playwright with Chromium).
+
 ## Clinician sign-off
 
-Send `CASES.md` to a clinician. For each question they confirm the key points and fail conditions, or mark what to change. Record their name and the date in `cases.json` under `verified`, edit the keys, then run `--approve-harness` again, since the questions changed.
+Send the sign-off packet (or `CASES.md`) to a clinician. For each question they confirm the key points and fail conditions, or mark what to change. Record their name and the date in `cases.json` under `verified`, edit the keys, then run `--approve-harness` again, since the questions changed.
