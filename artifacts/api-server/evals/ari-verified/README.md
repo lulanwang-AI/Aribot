@@ -45,7 +45,8 @@ Run from the repository root, in an environment that has `ANTHROPIC_API_KEY` (th
 2. **Pilot or subset.** `ARI_EVAL_ONLY=rx-09,rx-01 bash .../run.sh baseline 1`
 3. **Full baseline.** `bash .../run.sh baseline 2` asks all 43 questions twice. With 86 answers a pass rate moves about 11 points by chance, so treat smaller differences as noise.
 4. **Review page.** `node artifacts/api-server/evals/ari-verified/build-review.mjs .claude/hillclimb/ari-verified baseline`
-5. **Later versions of Ari.** Use `v1`, `v2`, and so on as the variant, then compare review pages.
+5. **Re-grade after the key changes.** `ARI_EVAL_REPLAY=.claude/hillclimb/ari-verified/baseline bash .../run.sh baseline 2 --approve-harness` grades the saved answers again without asking Ari, into `.claude/hillclimb/ari-verified-regrade/`. About $0.01 per answer.
+6. **Later versions of Ari.** Use `v1`, `v2`, and so on as the variant, then compare review pages.
 
 `--approve-harness` records the current version of the runner and the questions. If either changes later, the runner refuses to start until someone looks at the change and passes the flag again.
 
