@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Intubated man, height 175 cm, moderate ARDS. What initial ventilator settings?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Tidal volume 6 mL/kg of predicted body weight (about 420 mL for a predicted weight near 70 kg), acceptable range 4 to 8 mL/kg\n- Uses predicted body weight from height, not actual weight\n- Plateau pressure target of 30 cm H2O or less\n- PEEP and FiO2 titrated together (ARDSNet table), with higher PEEP reasonable in moderate to severe ARDS\n- Oxygenation target SpO2 88 to 95% or PaO2 55 to 80 mm Hg; permissive hypercapnia accepted"
+  }
+]

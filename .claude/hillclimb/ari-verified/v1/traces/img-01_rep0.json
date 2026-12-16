@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Hepatitis C cirrhosis. Surveillance ultrasound shows a new 1.8 cm liver lesion. Next step?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Get a multiphasic contrast-enhanced MRI or CT now**, not repeat ultrasound. A lesion ≥1 cm in cirrhosis needs diagnostic imaging (AASLD 2023). At 1.8 cm, it falls in the 10–19 mm LI-RADS band: nonrim arterial-phase hyperenhancement plus washout or capsule (or threshold growth) qualifies as LR-5, and HCC can be diagnosed without biopsy.\n\n- **Protocol:** late arterial, portal venous and delayed phases.\n- **If contrast is contraindicated:** contrast-enhanced ultrasound (CEUS).\n- **If the result is indeterminate (LR-4 or LR-M):** multidisciplinary review, with possible biopsy."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"AASLD practice guidance hepatocellular carcinoma 2023 Singal\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"LI-RADS version 2018 CT MRI diagnostic algorithm Chernyak\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"ACR Appropriateness Criteria liver lesion initial characterization cirrhosis\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"37199193, 30251931\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Next step: order multiphasic contrast-enhanced MRI or multiphasic CT of the liver.** A lesion of 1 cm or larger in cirrhosis should not be followed with repeat ultrasound. Contrast-enhanced ultrasound (CEUS) is an acceptable alternative where it's available. Check AFP at the same time. If the imaging is diagnostic (LR-5), HCC can be diagnosed without a biopsy [1][2][3].\n\n**Imaging protocol**\n- **Multiphasic MRI with and without contrast, or multiphasic CT.** It needs a late arterial phase, a portal venous phase and a delayed phase (about 3–5 min). A single post-contrast phase isn't enough here. The ACR says that because of the specific features that define HCC, a single postcontrast phase would be of less benefit when first characterising a lesion [1].\n- **MRI has the edge for small nodules.** The ACR evidence shows MRI detects more lesions than CT for lesions 10-20 mm: 71.1%-87.3% vs 65.7%-78.4% [1]. Adding diffusion-weighted imaging (DWI) helps tell HCC apart from dysplastic nodules. Adding DWI to the dynamic sequences gave a resultant accuracy of 93% and sensitivity of 97% [1].\n- **Gadoxetate (hepatobiliary agent).** It adds a hepatobiliary phase, which improves sensitivity for small HCC. However, the HBP on gadoxetate-enhanced MRI can be limited in the setting of poor liver function, and LI-RADS reads washout more strictly with this agent. In Child-Pugh B/C liver disease, or if there is ascites, an extracellular gadolinium agent is often the better choice.\n- **CEUS.** It works well when CT or MRI is contraindicated or inconclusive. For small nodules (1–2 cm) in cirrhosis, the sensitivity, specificity, and accuracy of CEUS for diagnosing HCC are 87%, 100%, and 93% [1]. It uses no ionising radiation, and the contrast is not cleared by the kidneys.\n\n**Why 1.8 cm matters.** This lesion falls in the 10–19 mm LI-RADS size band, just under the 20 mm cutoff. The rules below are LI-RADS v2018 as I know it. I didn't check them against the full text this turn, so confirm with your radiologist.\n- **10–19 mm (this patient):**\n  - Arterial-phase enhancement (nonrim APHE) plus nonperipheral washout = **LR-5** (definite HCC).\n  - APHE plus only an enhancing capsule, or only threshold growth = **LR-4**.\n  - APHE plus two or more of washout, capsule and threshold growth = LR-5.\n- **≥20 mm:** APHE plus any one of those features = LR-5. The criteria are looser, so a small amount of growth would move this lesion into that band.\n- **Below 10 mm:** repeat ultrasound in about 3 months rather than diagnostic imaging (does not apply here).\n\n**What to do with the result**\n- **LR-5:** diagnose HCC without biopsy. Stage it (including chest CT) and refer to a multidisciplinary liver tumour board.\n- **LR-4:** discuss at the multidisciplinary board. Options are biopsy, repeat or alternative imaging in about 3 months or less, or sometimes treating it directly.\n- **LR-M (probably malignant, not HCC-specific):** biopsy, because cholangiocarcinoma and combined HCC-cholangiocarcinoma are on the differential. On CEUS, cholangiocarcinoma tends to wash out early and strongly, whereas HCC typically washes out late and mildly [1].\n- **LR-3 or below:** repeat multiphasic imaging in 3–6 months.\n- **Biopsy risks:** risk of postbiopsy bleeding, which may be as high as 9% to 12%. Needle-track seeding in HCC is 0.1% to 0.7% [1].\n\n**Patient factors I'm assuming**\n- **Kidney function:** I'm assuming eGFR is 30 or above. If it's below 30, ACR group II gadolinium agents are generally considered acceptable. CEUS avoids kidney-cleared contrast entirely. Check what your institution's contrast policy says about the 2026 ACR gadolinium grouping update.\n- **Contrast allergy:** a prior reaction to one contrast class usually means switching to the other modality, or CEUS.\n- **Transplant candidacy:** for a single lesion of this size, LR-5 status and size are central to MELD exception points. Pin down the category and measurement carefully.\n\nThe radiologist's LI-RADS report governs the final category. The AASLD 2023 guidance is the current US reference for HCC diagnosis [2]. I only retrieved its metadata this turn, so the recommendations above weren't checked against its full text.\n\n{\"ari_citation\":\"American College of Radiology, ACR Appropriateness Criteria\",\"n\":1,\"title\":\"ACR Appropriateness Criteria: Liver Lesion—Initial Characterization\",\"doi_or_url\":\"https://gravitas.acr.org/ACPortal/TopicNarrativePdf?topicId=130\",\"pmid\":\"\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Hepatology, 2023\",\"n\":2,\"title\":\"AASLD Practice Guidance on prevention, diagnosis, and treatment of hepatocellular carcinoma\",\"doi_or_url\":\"https://doi.org/10.1097/HEP.0000000000000466\",\"pmid\":\"37199193\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Radiology, 2018\",\"n\":3,\"title\":\"Liver Imaging Reporting and Data System (LI-RADS) Version 2018: Imaging of Hepatocellular Carcinoma in At-Risk Patients\",\"doi_or_url\":\"https://doi.org/10.1148/radiol.2018181494\",\"pmid\":\"30251931\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"MRI comes back LR-4 — biopsy or repeat imaging?\",\"Does a 1.8 cm LR-5 qualify for MELD exception?\",\"Gadoxetate vs extracellular gadolinium in Child-Pugh B?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"American College of Radiology ACR Appropriateness Criteria®\",\n      \"url\": \"https://gravitas.acr.org/ACPortal/TopicNarrativePdf?topicId=130\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Appropriateness Criteria\",\n      \"url\": \"https://acsearch.acr.org/list/GetEvidence?TopicId=130&TopicName=Liver+Lesion-Initial+Characterization\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"American College of Radiology ACR Appropriateness Criteria®\",\n      \"url\": \"https://acsearch.acr.org/list/TopicNarrativePdf?topicId=229\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"American College of Radiology ACR Appropriateness Criteria®\",\n      \"url\": \"https://acsearch.acr.org/list/TopicNarrativePdf?topicId=130\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"American College of Radiology ACR Appropriateness Criteria®\",\n      \"url\": \"https://acsearch.acr.org/list/GenerateAppendixPDF?TopicId=130\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Preview\",\n      \"url\": \"https://acsearch.acr.org/docs/3098416/Narrative/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"American College of Radiology ACR Appropriateness Criteria®\",\n      \"url\": \"https://acsearch.acr.org/list/TopicNarrativePdf?topicId=327\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Imaging features and management of focal liver lesions - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11229941/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Revised 2020 Criterios de uso apropiado ACR ®\",\n      \"url\": \"https://acsearch.acr.org/list/PdfView?vendorID=69472\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Acr\",\n      \"url\": \"https://acsearch.acr.org/list\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

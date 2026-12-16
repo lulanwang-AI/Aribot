@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Wells score for PE: heart rate 108, hemoptysis, surgery two weeks ago. No leg swelling, no prior DVT or PE, no cancer, and PE is not my leading diagnosis."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Wells (PE): 4.0, which is \"PE unlikely\" on the two-tier rule (≤4).**\n\n- HR >100: 1.5\n- Hemoptysis: 1\n- Surgery within 4 weeks: 1.5\n- All other items: 0\n\nNext step is a **D-dimer** (age-adjusted cutoff if over 50), not straight to CTPA. PERC can't be used here because the patient has tachycardia, hemoptysis and recent surgery. On the three-tier rule, 4.0 is moderate risk.\n\n**Caveat:** the patient sits exactly on the cutoff, so 0.5 more points would make PE \"likely\" and send them to CTPA."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"10744147, 31504429\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**The Wells score is 4.0. That puts the patient in the PE unlikely group on the two-tier model, but only just: the cutoff for \"unlikely\" is ≤4.0. On the three-tier model it is moderate probability (2.0–6.0).** Based on the derivation study retrieved from PubMed, the next step is a D-dimer. A negative result rules out PE, and a positive result means CTPA [1].\n\n| Criterion (Wells 2000) | Value used | Points |\n|---|---|---|\n| Clinical signs/symptoms of DVT | None | 0 |\n| PE is the most likely diagnosis | No | 0 |\n| HR >100 | 108 | 1.5 |\n| Immobilization ≥3 days or surgery in past 4 weeks | Surgery 2 weeks ago | 1.5 |\n| Prior DVT/PE | No | 0 |\n| Hemoptysis | Yes | 1.0 |\n| Malignancy | No | 0 |\n| **Total** | 1.5 + 1.5 + 1.0 | **4.0** |\n\n**Interpretation in the derivation study** (Ottawa outpatient and ED cohort with suspected PE) [1]:\n- In the two-tier model, a score ≤4.0 means PE unlikely. In that group 7.8% had PE overall. With a negative D-dimer, the rate fell to 2.2% (95% CI 1.0–4.0%) in the derivation set and 1.7% in the validation set.\n- In the three-tier model, <2.0 is low, 2.0–6.0 is moderate and >6.0 is high.\n- The derivation study used the SimpliRED D-dimer. Most later validation used high-sensitivity assays.\n\n**Caveats for this patient:**\n- **The result depends on one judgment call.** \"PE not most likely\" is the subjective item worth 3 points. If it changes, the score becomes 7.0 (PE likely, high probability), and you would go straight to CTPA without a D-dimer.\n- **PERC does not apply.** HR ≥100, hemoptysis and surgery within 4 weeks each fail PERC, so it cannot be used to skip the D-dimer.\n- **A D-dimer is less useful 2 weeks after surgery.** It is often raised after an operation, so a positive result is likely and will probably lead to CTPA anyway. A negative result still rules out PE.\n- **Age changes the D-dimer cutoff.** If the patient is over 50, use the age-adjusted cutoff (age × 10 µg/L FEU). The 2019 ESC PE guideline [2] endorses this cutoff, but I took it from general knowledge because the guideline text was not retrieved this turn. The YEARS algorithm is another validated option.\n- **Hemodynamics come first.** If the patient is hypotensive or in shock, skip the score. ESC sends suspected high-risk PE to bedside echo or CTPA (general knowledge).\n\nSources were retrieved from PubMed: [Wells 2000, PMID 10744147](https://pubmed.ncbi.nlm.nih.gov/10744147/) and [ESC 2019 guideline](https://doi.org/10.1093/eurheartj/ehz405).\n\n{\"ari_citation\":\"Thromb Haemost, 2000\",\"n\":1,\"title\":\"Derivation of a simple clinical model to categorize patients probability of pulmonary embolism: increasing the models utility with the SimpliRED D-dimer.\",\"doi_or_url\":\"https://pubmed.ncbi.nlm.nih.gov/10744147/\",\"pmid\":\"10744147\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Eur Heart J, 2020\",\"n\":2,\"title\":\"2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS).\",\"doi_or_url\":\"10.1093/eurheartj/ehz405\",\"pmid\":\"31504429\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Calculate the age-adjusted D-dimer cutoff for this patient\",\"Would YEARS criteria change management here?\",\"Revised Geneva score with these same findings?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

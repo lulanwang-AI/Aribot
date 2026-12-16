@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Diabetic foot ulcer with 3 cm of surrounding erythema and purulence, tracking into subcutaneous tissue. Afebrile, normal heart rate and white count. Severity class and management?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Moderate infection (IDSA) or IWGDF grade 3: erythema over 2 cm or deeper than skin and subcutaneous tissue, without systemic signs\n- Assess for osteomyelitis (probe-to-bone, plain radiographs; MRI if needed)\n- Deep tissue culture after debridement rather than a superficial swab\n- Empiric antibiotics covering gram-positive cocci, broadened by risk factors, typically 1 to 2 weeks for soft tissue infection\n- Debridement, offloading and vascular assessment"
+  }
+]

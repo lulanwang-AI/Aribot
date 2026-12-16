@@ -1,0 +1,37 @@
+For a patient with HAP who isn't at high mortality risk and has no MRSA or Pseudomonas risk factors, the 2016 IDSA/ATS guideline recommends **one antipseudomonal agent with MSSA activity. Leave out MRSA coverage and a second gram-negative agent. Treat for 7 days** [1]. I found no newer IDSA/ATS HAP/VAP guideline. Recent IDSA pneumonia updates were for community-acquired pneumonia only [2].
+
+**Pick one (doses assume normal renal function; adjust for CrCl):**
+
+| Agent | Dose |
+|---|---|
+| Piperacillin-tazobactam | 4.5 g IV q6h (extended infusion is reasonable) |
+| Cefepime | 2 g IV q8h |
+| Levofloxacin | 750 mg IV daily |
+| Imipenem | 500 mg IV q6h |
+| Meropenem | 1 g IV q8h |
+
+For stewardship, start with piperacillin-tazobactam or cefepime and keep carbapenems in reserve. This matches current IDSA AMR guidance: when P. aeruginosa isolates test susceptible to both traditional non-carbapenem β-lactam agents (i.e., aztreonam, cefepime, ceftazidime, piperacillin-tazobactam) and to carbapenems, the former are preferred [3]. Levofloxacin is the option for a true severe beta-lactam allergy.
+
+**Why no vancomycin or linezolid.** In the 2016 guideline, MRSA coverage for HAP is triggered by any of these:
+- IV antibiotics in the prior 90 days
+- A unit where more than 20% of S. aureus isolates are MRSA, or where the rate is unknown
+- High mortality risk: ventilatory support for the HAP, or septic shock
+
+None applies here, so your 8% supports leaving MRSA uncovered. One check: the threshold is meant to be unit-specific. Make sure 8% is your ICU's rate and not the hospital-wide figure.
+
+**When to escalate:**
+- **Add MRSA coverage and a second antipseudomonal agent from a different class** if the patient needs ventilatory support for the HAP or develops septic shock.
+- **Add a second gram-negative agent** if the patient has structural lung disease such as bronchiectasis, or the Gram stain shows many predominant gram-negative rods.
+- **Check your local gram-negative antibiogram.** I didn't have your local gram-negative data. If more than about 10% of local gram-negative isolates are resistant to your chosen agent, pick a different one.
+
+**Duration and de-escalation:**
+- Use **7 days** (strong recommendation, very low-quality evidence for HAP) [1].
+- Narrow once cultures result rather than holding a fixed regimen.
+- Procalcitonin plus clinical criteria can support stopping (weak recommendation).
+
+The table, risk factors and recommendation grades are from my knowledge of the 2016 guideline. I confirmed the guideline's citation this turn but did not re-read those sections.
+
+{"ari_citation":"Clin Infect Dis, 2016","n":1,"title":"Management of Adults With Hospital-acquired and Ventilator-associated Pneumonia: 2016 Clinical Practice Guidelines by the Infectious Diseases Society of America and the American Thoracic Society","doi_or_url":"10.1093/cid/ciw353","pmid":"27418577","evidence_class":"guideline"}
+{"ari_citation":"IDSA, 2026","n":2,"title":"IDSA Practice Guideline Highlights & Status","doi_or_url":"https://www.idsociety.org/guideline-highlights/","pmid":"","evidence_class":"other"}
+{"ari_citation":"IDSA, 2026","n":3,"title":"Infectious Diseases Society of America 2026 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections","doi_or_url":"https://www.idsociety.org/globalassets/idsa/practice-guidelines/amr-guidance/5.0/amr-guidance-update.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_followups":["Does high-flow nasal cannula count as ventilatory support here?","Cefepime dose for CrCl 35 mL/min?","Can a negative MRSA nares PCR stop vancomycin?"]}

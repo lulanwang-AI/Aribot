@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Tertiary hospital in Texas, medicine floor. 54-year-old with MSSA bacteremia from a peripheral IV site. Cefazolin for 72 hours, repeat cultures negative at 48 hours, afebrile, TTE negative, no prosthetic material. Can I switch to oral therapy, and what total duration?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes, if they're truly uncomplicated.** Treat **14 days from the first negative culture**. Oral step-down after about 5–7 days of IV is reasonable (SABATO trial). Options include TMP-SMX or linezolid (best trial data) or high-dose cephalexin (common practice, less data).\n\nConfirm the IV catheter was removed and there are no metastatic foci, such as spine or joint symptoms.\n\n**Verification may change:** whether current IDSA guidance endorses oral step-down this early, and which oral agent it prefers."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"early oral switch Staphylococcus aureus bacteremia SABATO\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"SNAP trial Staphylococcus aureus oral switch randomized\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38244557, 37921609\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"SNAP trial early oral switch Staphylococcus aureus results\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes, this looks like low-risk MSSA bacteremia and oral step-down is reasonable, but not yet. At 72 hours the patient is earlier than the trial evidence supports. **Continue cefazolin 2 g IV q8h until about day 5–7, then switch to oral if they still meet low-risk criteria. Treat for 14 days total, counted from the first negative blood culture.**\n\n**Evidence for switching**\n- **SABATO trial** [1]: adults with low-risk *S. aureus* bacteremia were randomized after 5–7 days of IV therapy to oral therapy or continued IV. Patients had a median of 6 days of IV therapy in both groups before treatment assignment. Oral switch was non-inferior: the primary endpoint (relapse, deep-seated infection or death from the infection within 90 days) occurred in 13% on oral vs 12% on IV [1]. The trial fits your patient well: two-thirds of patients in each arm had venous catheter-related bacteremia.\n- **Oral drugs used in SABATO:** TMP-SMX (160/800 mg BD), clindamycin (600 mg TDS) or (for MRSA) linezolid (600 mg BD) [2].\n- **Limitations:** the trial stopped at 213 of a planned 430 patients, and the non-inferiority margin was widened to 10% [1]. Serious adverse events were 34% on oral vs 26% on IV (not significant). There were two deaths due to S. aureus bacteremia in the oral switch group and none in the IV group.\n- **SNAP trial:** its early oral switch arm assesses stable patients with uncomplicated disease at day 7 ± 2 [2]. I could not find published results for that arm. SNAP has published a backbone result: cefazolin was noninferior to flucloxacillin or cloxacillin with respect to 90-day mortality and was associated with a lower incidence of acute kidney injury. That supports your current agent.\n\n**Confirm low-risk status before switching.** Every item below must hold; if any fails, treat as complicated (4–6 weeks IV):\n- Peripheral catheter removed. Examine the old site for septic thrombophlebitis, and get an ultrasound if it is tender, indurated or purulent.\n- Afebrile, with negative repeat cultures within 72 hours. You have both.\n- No new symptoms suggesting a metastatic focus, such as back pain, joint pain or new murmur.\n- No prosthetic material, no injection drug use, not significantly immunosuppressed.\n- Able to take and absorb oral medication, and likely to adhere.\n- TTE negative. A TEE is not mandatory in this setting.\n\n**Oral options for MSSA** (I have assumed normal renal function and no beta-lactam allergy):\n\n| Agent | Dose | Notes |\n|---|---|---|\n| TMP-SMX | 160/800 mg PO BID (SABATO dose) [2] | Confirm susceptibility. Monitor potassium and creatinine. Dose-adjust if CrCl <30. |\n| Clindamycin | 600 mg PO TID [2] | Requires a negative D-test. Higher *C. difficile* risk. |\n| Cephalexin or cefadroxil | e.g., cephalexin 1 g PO q6h | Not used in SABATO. The support is observational only. Adjust for renal function. |\n| Linezolid | 600 mg PO BID | Generally reserve for MRSA or intolerance. Check for serotonergic drugs and monitor counts. |\n\n**Duration.** Most US practice uses 14 days from the first negative culture for uncomplicated *S. aureus* bacteremia. That figure comes from the IDSA MRSA/catheter-related infection guidance, which I did not retrieve this turn. I also did not confirm whether newer IDSA *S. aureus* bacteremia guidance with an explicit oral step-down recommendation has been published, so check before relying on that. In practice: about 5–7 days of cefazolin, then oral to complete 14 days.\n\n**Practical points**\n- Get an ID consult if one isn't already involved. It is standard for *S. aureus* bacteremia and is usually what makes early oral switch acceptable at US institutions.\n- Arrange follow-up within 90 days for relapse, which is when complications appeared in SABATO.\n- Your local antibiogram matters less here because the isolate is MSSA with known susceptibilities. Base the oral choice on this isolate's TMP-SMX and clindamycin (D-test) results.\n\n{\"ari_citation\":\"Lancet Infect Dis, 2024\",\"n\":1,\"title\":\"Efficacy and safety of an early oral switch in low-risk Staphylococcus aureus bloodstream infection (SABATO): an international, open-label, parallel-group, randomised, controlled, non-inferiority trial\",\"doi_or_url\":\"10.1016/S1473-3099(23)00756-9\",\"pmid\":\"38244557\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Clin Infect Dis, 2024\",\"n\":2,\"title\":\"Early Oral Antibiotic Switch in Staphylococcus aureus Bacteraemia: The Staphylococcus aureus Network Adaptive Platform (SNAP) Trial Early Oral Switch Protocol\",\"doi_or_url\":\"10.1093/cid/ciad666\",\"pmid\":\"37921609\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Is cephalexin acceptable instead of TMP-SMX for step-down?\",\"Does the peripheral IV site need ultrasound for thrombophlebitis?\",\"When would TEE be needed despite a negative TTE?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Early Oral Antibiotic Switch in Staphylococcus aureus Bacteraemia: The Staphylococcus aureus Network Adaptive Platform (SNAP) Trial Early Oral Switch Protocol - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11478773/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"The Staphylococcus aureus Network Adaptive Platform Trial Protocol: New Tools for an Old Foe - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC9710697\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"O03 Are proposed definitions of low-risk Staphylococcus aureus bacteraemia (SAB) clinically useful? - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11756283/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Patient-reported Perceptions, Experiences, and Preferences Around Intravenous and Oral Antibiotics for the Treatment of Staphylococcus aureus Bacteremia: A Descriptive Qualitative Study - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC13131953/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"An Update on Recent Clinical Trial Data in Bloodstream Infection - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11591257/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Can patients with S. aureus bacteremia be switched to oral therapy after 5-7 days of IV therapy?\",\n      \"url\": \"https://www.idsociety.org/science-speaks-blog/2024/can-patients-with-s.-aureus-bacteremia-be-switched-to-oral-therapy-after-5-7-days-of-iv-therapy\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CENTER FOR DRUG EVALUATION AND RESEARCH APPLICATION NUMBER: 205572Orig1s000\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/nda/2015/205572Orig1s000LBL.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"P-64. Assessing Outcomes and Methods of Early Switch to Oral Therapy for Low-Risk Staphylococcus aureus Bacteremia: A Retrospective Chart Review Study - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12791781\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Oral switch therapy for paediatric Staphylococcus aureus bloodstream infections: A retrospective study in a tertiary hospital - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/41846044/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Cefazolin for Methicillin-Susceptible Staphylococcus aureus Bacteremia - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/42308484/\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,16 @@
+**Give enoxaparin 70 mg SC once every 24 hours** (1 mg/kg × 70 kg). The usual 1 mg/kg every 12 hours or 1.5 mg/kg once daily is not used at a CrCl of 24 mL/min [1].
+
+- **What the label says:** Section 2.3, Table 1, covers patients with severe renal impairment (creatinine clearance <30 mL/minute). For DVT treatment with or without PE, the dose is 1 mg/kg administered subcutaneously once daily [1]. The label gives the reason: the AUC at steady state is significantly increased on average by 65% when CrCl is below 30 [1].
+- **The usual dose this replaces:** 1 mg/kg every 12 hours administered subcutaneously or 1.5 mg/kg once a day for inpatient treatment [2]. Neither applies here.
+- **Monitoring:** In patients with renal impairment anti-Factor Xa levels may be used to monitor the anticoagulant effects [1]. The usual practice is to check a peak level about 4 hours after a dose at steady state (after about the 3rd–4th dose). The once-daily therapeutic target is about 1.0–2.0 IU/mL, though this target comes from general knowledge and I did not check it this turn. Also watch potassium, because treatment with enoxaparin has been associated with the development of hyperkalemia in renal failure [3].
+- **Neuraxial procedures:** At this CrCl the label advises waiting at least 48 hours for the higher dose (1 mg/kg/day) before removing a catheter [2].
+
+**Things to consider:**
+- If renal function is unstable, falling, or heading toward dialysis, unfractionated heparin is often the better choice: it is easy to titrate and fully reversible.
+- If they will move to an oral anticoagulant, check the specific DOAC's CrCl cutoffs. Warfarin is also an option.
+- If the patient is 75 or older, or has other bleeding risks, there is more reason to get an anti-Xa level.
+
+{"ari_citation":"FDA (Lovenox prescribing information), 2021","n":1,"title":"LOVENOX (enoxaparin sodium) injection – Full Prescribing Information","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/020164s129lbl.pdf","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed (Lovenox label)","n":2,"title":"LOVENOX- enoxaparin sodium injection","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=de6fb917-a94a-41ea-9d7d-937d4080ffcd","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed (enoxaparin sodium label)","n":3,"title":"Label: ENOXAPARIN SODIUM injection","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=65025e0d-eb54-4c4e-bd14-f294ce038902","pmid":"","evidence_class":"label"}
+{"ari_followups":["When should I draw the anti-Xa level?","Should I switch to IV heparin instead?","Which DOAC is OK at CrCl 24?"]}

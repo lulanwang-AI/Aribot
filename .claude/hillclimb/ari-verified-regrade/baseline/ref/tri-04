@@ -1,0 +1,29 @@
+**This is ESI level 2, and you should call a stroke alert at triage.** The patient has a sudden focal deficit, is 50 minutes from last known well, and has a normal glucose, so stroke is the working diagnosis and they are well inside the thrombolysis window. If they need an immediate airway or hemodynamic intervention, they become ESI 1. Either way, treat it as a stroke code.
+
+**Triage level**
+- Under ESI, patients who need immediate intervention or resuscitation are level 1, and those in a "high-risk situation" or with abnormal vital signs are level 2. ESI guidance suggests triaging acute neurologic deficits as ESI 1 or 2 [1].
+- The AHA nursing statement says triage nurses may be the first to activate the stroke code team, and stroke alerts at ESI 1 or 2 should get the same time-to-imaging and time-to-treatment workflow [2].
+
+**What happens next**
+1. **Stroke code, NIHSS, and non-contrast head CT right away.** Glucose is already back, and 104 rules out hypoglycemia as a mimic. Don't wait for other labs unless you suspect anticoagulant use or a bleeding disorder. Check what anticoagulants they take and when they last took a dose. *(Workflow points from general knowledge, not checked this turn. Typical targets are CT within about 20 minutes and door-to-needle under 60 minutes, with many centers aiming for under 45.)*
+2. **Thrombolysis if the deficit is disabling and there's no hemorrhage or contraindication.** The 2026 AHA/ASA guideline gives a Class 1 recommendation to start treatment as quickly as possible, avoiding delays from additional multimodal neuroimaging such as CTA/MRA and CT/MR perfusion [3].
+   - **Tenecteplase** 0.25 mg/kg as a single bolus, max 25 mg. Weight bands: <60 kg 15 mg, 60–69 kg 17.5 mg, 70–79 kg 20 mg, 80–89 kg 22.5 mg, ≥90 kg 25 mg [3].
+   - **Or alteplase** 0.9 mg/kg, max 90 mg. Give 10% as a bolus over 1 minute and infuse the rest over 60 minutes [3].
+   - Do not use tenecteplase 0.4 mg/kg. The guideline recommends against it [3].
+   - Don't delay thrombolysis to get an exact weight.
+   - The US label for tenecteplase specifies starting within 3 hours, which differs from the guideline-supported 4.5-hour window [4]. At 50 minutes this doesn't matter.
+   - If the deficit is mild and not disabling, thrombolysis hasn't shown benefit. The guideline prefers dual antiplatelet therapy for that group [5].
+3. **CTA head and neck to look for a large vessel occlusion, done after or alongside the lytic, never before it.** A right face and arm deficit, especially with aphasia, raises concern for a left MCA occlusion. Thrombectomy is Class 1 for large vessel occlusion within 6 hours, and for selected patients up to 24 hours. It should follow IV thrombolysis unless thrombolysis is contraindicated [6]. Don't hold the lytic while you wait for the thrombectomy team.
+4. **Blood pressure.** Before the lytic, BP needs to be ≤185/110. This threshold is from general knowledge and I didn't confirm it this turn. After the lytic, keep it ≤180/105. Check BP and neuro status every 15 minutes for 2 hours, then every 30 minutes for 6 hours, then hourly until 24 hours [3]. After successful thrombectomy, don't push SBP below 140. The guideline rates that target as harmful [3].
+5. **After the lytic.** Admit to a stroke unit or ICU. Hold antithrombotics until a 24-hour follow-up CT or MRI. If headache, vomiting, sudden hypertension, or neurologic worsening develops, stop any running infusion and get an emergent CT, CBC, PT/INR, aPTT, fibrinogen, and type and crossmatch [3].
+
+Caution: if the patient takes a DOAC or warfarin, the decision depends on when they last took it and on drug levels or INR. Confirm this before you push the lytic.
+
+{"ari_citation":"West J Emerg Med (PMC), 2014","n":1,"title":"Lack of Gender Disparities in Emergency Department Triage of Acute Stroke Patients","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4307718/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"Stroke (AHA), 2021","n":2,"title":"Care of the Patient With Acute Ischemic Stroke (Prehospital and Acute Phase of Care): Update to the 2009 Comprehensive Nursing Care Scientific Statement","doi_or_url":"https://www.ahajournals.org/doi/10.1161/STR.0000000000000356","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Stroke (AHA/ASA), 2026","n":3,"title":"2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke","doi_or_url":"https://www.ahajournals.org/doi/10.1161/STR.0000000000000513","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC, 2026","n":4,"title":"What the 2026 AHA acute ischemic stroke guideline changes in emergency care","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13786581/","pmid":"","evidence_class":"other"}
+{"ari_citation":"AHA Stroke Alert podcast, 2026","n":5,"title":"Stroke Alert February 2026","doi_or_url":"https://www.ahajournals.org/do/10.1161/podcast.20260217.20096/full/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PubMed, 2026","n":6,"title":"Treatment of Acute Ischemic Stroke: A Review","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/43018963/","pmid":"43018963","evidence_class":"systematic review"}
+
+{"ari_followups":["Patient is on apixaban—can we still give tenecteplase?","BP is 200/115—which agent to get under 185/110?","NIHSS is 3—disabling or DAPT instead?"]}

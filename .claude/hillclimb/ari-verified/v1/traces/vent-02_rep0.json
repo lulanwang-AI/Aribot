@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "ARDS, 18 hours on the ventilator with low tidal volume settings. PaO2/FiO2 is 110 on FiO2 0.7 and PEEP 12. Should I prone, and for how long each session?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes, prone now.** P/F 110 on FiO2 0.7 meets PROSEVA criteria (P/F <150, FiO2 ≥0.6, PEEP ≥5, after 12–24 h of stabilization).\n\n- **Session length:** at least 16 h per day. The ATS 2023 guideline recommends more than 12 h.\n- **When to stop:** repeat daily until, 4 h after returning supine, P/F stays ≥150 with PEEP ≤10 and FiO2 ≤0.6.\n\nScreen for contraindications first, such as an unstable spine, open abdomen or raised ICP. Verification may refine the stopping criteria and the guidance on neuromuscular blockade."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Guérin prone positioning severe ARDS N Engl J Med 2013\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ESICM guidelines acute respiratory distress syndrome 2023\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"American Thoracic Society clinical practice guideline ARDS update 2023\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"23688302, 37326646, 37803950\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes, prone now.** They already meet the PROSEVA entry criteria, and the sessions should last **at least 16 consecutive hours a day**. PROSEVA enrolled patients with P/F <150 mmHg on FiO2 ≥0.6, PEEP ≥5 cmH2O and tidal volume near 6 mL/kg predicted body weight. Proning in sessions of ≥16 h cut 28-day mortality from 32.8% to 16.0% (HR 0.39, 95% CI 0.25–0.63). Your patient is at P/F 110, FiO2 0.7, PEEP 12 and on low tidal volume, so they are well inside that group [1].\n\n**Guideline backing**\n- **ESICM 2023** updates the 2017 ATS/ESICM/SCCM guideline and makes a GRADE-based recommendation on prone positioning [2]. As I recall it, the recommendation is strong, applies when P/F is below 150, and calls for sessions of at least 16 h. Please treat that wording, and the certainty grade, as my general knowledge: I confirmed only the abstract this turn.\n- **ATS/ESICM/SCCM 2017** (general knowledge, not retrieved): a strong recommendation for prone positioning for more than 12 h/day in severe ARDS. As I recall it, the 2023 ATS update covered steroids, ECMO, neuromuscular blockade and PEEP/recruitment, and did not re-address proning.\n\n**Timing**\n- PROSEVA proned early, after a 12–24 h stabilisation period on the ventilator [1]. At 18 h your patient is in that window, so don't wait for things to get worse.\n- Before you turn them, check the gas is still at that level after the PEEP and FiO2 have been optimised.\n\n**How to run it** (PROSEVA protocol details are general knowledge, not checked this turn)\n- **Session length:** ≥16 h in a row. PROSEVA averaged about 17 h a day. Return them supine once daily for care and reassessment.\n- **When to stop proning:** stop when, 4 h after the return to supine, P/F is ≥150 with PEEP ≤10 and FiO2 ≤0.6. If they don't meet that, prone again.\n- **Don't judge it by the oxygen response.** The survival benefit is thought to come from more even ventilation and less lung injury, not from better oxygenation. A patient whose oxygenation doesn't improve should still be proned.\n- **Gases and pressures:** check an ABG about 1 h after turning, and again before and after each return to supine. Keep plateau pressure ≤30 and aim for driving pressure ≤15 cmH2O.\n\n**Contraindications** (relative unless stated; check which apply):\n- Unstable spine fracture (absolute)\n- Raised ICP\n- Open abdomen or chest, or recent sternotomy\n- Massive haemoptysis\n- Severe haemodynamic instability\n- Anterior chest tubes\n- Recent tracheal surgery\n- Pregnancy is not an absolute bar. It can be done with padding.\n\n**When to escalate further**\n- **Neuromuscular blockade:** don't give it routinely. Consider a cisatracurium infusion if there is dyssynchrony or you can't keep plateau pressure down.\n- **ECMO:** refer early if, after proning and full optimisation, any of these persist (EOLIA thresholds, general knowledge):\n  - P/F <50 for more than 3 h\n  - P/F <80 for more than 6 h\n  - pH <7.25 with PaCO2 ≥60 for more than 6 h\n\n**Safety:** the main dangers during the turn are an endotracheal tube that slips out or blocks. Use a team of at least 4–5 people, with one person managing the airway, and check tube position and cuff afterwards.\n\n{\"ari_citation\":\"N Engl J Med, 2013\",\"n\":1,\"title\":\"Prone positioning in severe acute respiratory distress syndrome (PROSEVA)\",\"doi_or_url\":\"https://doi.org/10.1056/NEJMoa1214103\",\"pmid\":\"23688302\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Intensive Care Med, 2023\",\"n\":2,\"title\":\"ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies\",\"doi_or_url\":\"https://doi.org/10.1007/s00134-023-07050-7\",\"pmid\":\"37326646\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Should I start cisatracurium before proning?\",\"How should I titrate PEEP while prone?\",\"When should I call the ECMO center?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

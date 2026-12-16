@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Wells score for PE: heart rate 108, hemoptysis, surgery two weeks ago. No leg swelling, no prior DVT or PE, no cancer, and PE is not my leading diagnosis."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Wells (PE) = 4.0, \"PE unlikely\" (two-tier, ≤4).** Get a D-dimer. If it is negative, PE is excluded.\n\n- HR >100: 1.5\n- Hemoptysis: 1\n- Surgery within 4 weeks: 1.5\n- DVT signs, PE most likely, prior VTE, malignancy: 0\n\nOn the three-tier model this is moderate risk (2–6). The score sits exactly at the cutoff, so any change in one input flips the category. Two weeks after surgery the D-dimer is often elevated, so expect to need CTPA."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"10744147, 16403929\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**The Wells score (original 2000 version) is 4.0. On the two-tier scale that puts the patient in \"PE unlikely\", right at the ≤4.0 cutoff. On the three-tier scale it's moderate probability. The next step is a D-dimer. A normal D-dimer rules out PE; a positive one means CT pulmonary angiography (CTPA).**\n\n| Criterion | Patient | Points |\n|---|---|---|\n| Clinical signs/symptoms of DVT (3.0) | No leg swelling | 0 |\n| PE is the most likely diagnosis (3.0) | No | 0 |\n| Heart rate >100 (1.5) | 108 | 1.5 |\n| Immobilization or surgery in the past 4 weeks (1.5) | Surgery 2 weeks ago | 1.5 |\n| Previous DVT/PE (1.5) | No | 0 |\n| Hemoptysis (1.0) | Yes | 1.0 |\n| Malignancy (1.0) | No | 0 |\n| **Total** | 1.5 + 1.5 + 1.0 | **4.0** |\n\nThese items and weights come from the Wells derivation study, based on PubMed. That study set the three tiers as low <2.0, moderate 2.0–6.0 and high >6.0, and the two tiers as \"unlikely\" ≤4.0 and \"likely\" >4.0 [1].\n\n**How to read it**\n- **Two-tier (the version validated for D-dimer-based management):** 4.0 counts as unlikely. In the derivation cohort, PE occurred in 7.8% of patients scoring ≤4. When those patients also had a negative D-dimer, the rate fell to 2.2% in the derivation set and 1.7% in the validation set [1].\n- **Christopher study:** this prospective study of 3,306 patients in the Netherlands tested the same pathway (unlikely plus normal D-dimer, so no imaging). Patients managed this way had 0.5% symptomatic VTE at 3 months (95% CI 0.2–1.1%). Everyone else went to CT [2].\n- **Borderline score:** the patient sits exactly on the cutoff. Any one extra point, such as new calf tenderness or deciding PE has become the leading diagnosis, would make it \"PE likely\". That means going straight to CTPA without a D-dimer. Re-check the leg exam before ordering.\n- **PERC doesn't apply.** It is only for low-probability patients, and this patient fails at least three PERC items anyway: HR ≥100, hemoptysis and recent surgery.\n- **Age-adjusted D-dimer:** if the patient is over 50, use a cutoff of age × 10 µg/L FEU. This is from general knowledge and wasn't retrieved this turn.\n\n**Caveats**\n- After surgery, D-dimer is often still raised 2 weeks out, so a \"positive\" result is less specific and many of these patients will end up having CTPA anyway.\n- The score was derived mostly in outpatients and ED patients. It wasn't validated in pregnancy, and its performance is weaker in inpatients.\n- The \"PE is the most likely diagnosis\" item is subjective and carries 3 points, so how sure you are about the alternative diagnosis moves the score more than anything else.\n- If hemodynamics are unstable, skip the score and image or treat directly.\n\n{\"ari_citation\":\"Thromb Haemost, 2000\",\"n\":1,\"title\":\"Derivation of a simple clinical model to categorize patients probability of pulmonary embolism: increasing the models utility with the SimpliRED D-dimer.\",\"doi_or_url\":\"https://pubmed.ncbi.nlm.nih.gov/10744147/\",\"pmid\":\"10744147\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"JAMA, 2006\",\"n\":2,\"title\":\"Effectiveness of managing suspected pulmonary embolism using an algorithm combining clinical probability, D-dimer testing, and computed tomography.\",\"doi_or_url\":\"https://doi.org/10.1001/jama.295.2.172\",\"pmid\":\"16403929\",\"evidence_class\":\"observational\"}\n{\"ari_followups\":[\"How would the YEARS algorithm handle this patient?\",\"Should I use age-adjusted D-dimer after recent surgery?\",\"Start empiric anticoagulation while awaiting CTPA?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

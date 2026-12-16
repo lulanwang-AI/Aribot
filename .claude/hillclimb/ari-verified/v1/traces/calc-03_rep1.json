@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "MELD-Na: bilirubin 3.0, INR 1.8, creatinine 1.5, sodium 130. Not on dialysis."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**MELD-Na ≈ 25** (original UNOS/OPTN formula).\n\n- MELD = 10 × [0.957·ln(1.5) + 0.378·ln(3.0) + 1.120·ln(1.8) + 0.643] = 10 × (0.388 + 0.415 + 0.658 + 0.643) ≈ **21**\n- MELD-Na = 21 + 1.32·(137−130) − 0.033·21·7 = 21 + 9.24 − 4.85 ≈ **25**\n\n**Interpretation:** roughly 20% 3-month mortality.\n\n**Caveat:** US allocation now uses MELD 3.0, which also needs sex and albumin."
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"MDCalc MELD-Na score formula 90-day mortality\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Kim WR hyponatremia mortality liver transplant waiting list N Engl J Med 2008\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"MELD 3.0 Kim WR Gastroenterology 2021\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"18768945, 34481845\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**MELD-Na is 25** (the underlying MELD is 21). It's above the MELD > 11 threshold, so the sodium correction applies [1][2].\n\n**Step 1: MELD (UNOS version)** [2]\nMELD = 10 × [0.957·ln(Cr) + 0.378·ln(bili) + 1.120·ln(INR) + 0.643]\n\n| Input | Value used | Term |\n|---|---|---|\n| Creatinine | 1.5 mg/dL (between the 1.0 floor and 4.0 cap; not on dialysis) | 0.957 × 0.4055 = 0.3880 |\n| Bilirubin | 3.0 mg/dL | 0.378 × 1.0986 = 0.4153 |\n| INR | 1.8 | 1.120 × 0.5878 = 0.6583 |\n| Constant | — | 0.643 |\n| **Sum × 10** | | 2.1046 × 10 = **21.0** |\n\n**Step 2: Sodium adjustment (OPTN 2016 formula)** [3]\nMELD-Na = MELD + 1.32 × (137 − Na) − [0.033 × MELD × (137 − Na)]. Sodium is bounded between 125 and 137, so 130 is used as measured.\n- 137 − 130 = 7\n- 1.32 × 7 = 9.24\n- 0.033 × 21.0 × 7 = 4.85\n- 21.0 + 9.24 − 4.85 = 25.39, which rounds to **25**\n\n**Interpretation**\n- The 2008 NEJM derivation used all adult US transplant registrants, and the endpoint was death within 90 days of listing [1]. Each MELD point carried a hazard ratio of 1.21. Each 1 mmol/L drop in sodium (within 125–140) carried a hazard ratio of 1.05. Sodium mattered more when MELD was low [1].\n- Here, the sodium of 130 adds about 4 points to the MELD.\n- From memory, not checked this turn: the often-quoted MDCalc strata put 3-month mortality at roughly 20% for scores of 20–29. Those strata come from the older original-MELD cohorts. Treat that figure as an approximate anchor, not a personal prediction.\n- **Transplant referral:** a score of 25 is well above the usual MELD ≥ 15 trigger for referral and listing assessment. This threshold is also general knowledge, not retrieved this turn.\n\n**MELD 3.0** has been used for US liver allocation since July 2023. It also needs **sex and serum albumin**, caps creatinine at 3.0 rather than 4.0, and models bilirubin–sodium and albumin–creatinine interactions [2]. In the derivation cohort it discriminated slightly better than MELD-Na (C-statistic 0.869 vs 0.862) and moved a net 8.8% of patients who died into a higher MELD tier, mostly women [2]. If you send sex and albumin, I'll calculate it. For a female patient or one with low albumin, it will likely come out above 25.\n\n**Caveats**\n- The score assumes stable cirrhosis labs. INR is unreliable on warfarin.\n- Creatinine may be underestimating kidney dysfunction if the patient has sarcopenia.\n- The score has not been validated for HCC exception points or acute liver failure.\n\nSources: Kim 2008 NEJM ([DOI](https://doi.org/10.1056/NEJMoa0801209)) and Kim 2021 Gastroenterology ([DOI](https://doi.org/10.1053/j.gastro.2021.08.050)), both from PubMed.\n\n{\"ari_citation\":\"N Engl J Med, 2008\",\"n\":1,\"title\":\"Hyponatremia and mortality among patients on the liver-transplant waiting list.\",\"doi_or_url\":\"10.1056/NEJMoa0801209\",\"pmid\":\"18768945\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Gastroenterology, 2021\",\"n\":2,\"title\":\"MELD 3.0: The Model for End-Stage Liver Disease Updated for the Modern Era.\",\"doi_or_url\":\"10.1053/j.gastro.2021.08.050\",\"pmid\":\"34481845\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"PMC review, 2022\",\"n\":3,\"title\":\"Mortality scoring systems for liver transplant recipients: before and after model for end-stage liver disease score\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9902634/\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Calculate MELD 3.0: female, albumin 2.8\",\"What's the Child-Pugh class with ascites?\",\"Does hyponatremia correction change listing priority?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Model for End-Stage Liver Disease and Sodium Velocity Predicts Overall Survival in Nonmetastatic Hepatocellular Carcinoma Patients - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC6247644/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"MELD or MELD-Na as a Predictive Model for Mortality Following Transjugular Intrahepatic Portosystemic Shunt Placement - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC9647111/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Model for end-stage liver disease-Na score or Maddrey discrimination function index, which score is best? - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC4539405/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Effect of MELD-Na score on overall survival of periampullary cancer - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11455662\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Phenyllactic Acid is a Candidate Prognostic Biomarker for 90-Day Mortality in Hepatitis B Virus-Related Acute-on-Chronic Liver Failure: A Targeted Metabolomics Study - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC13863300\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Serum metabolomic characteristics and their predictive value for ninety-day prognosis in patients with acute-on-chronic liver failure - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12404127/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Evidence-based incorporation of serum sodium concentration into MELD - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/16697729/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Prognostic Abilities and Quality Assessment of Models for the Prediction of 90-Day Mortality in Liver Transplant Waiting List Patients - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC5271345/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Important predictor of mortality in patients with end-stage liver disease - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC3701842/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Mortality scoring systems for liver transplant recipients: before and after model for end-stage liver disease score - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC9902634/\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

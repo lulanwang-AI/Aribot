@@ -1,0 +1,24 @@
+**Load with 1,750 mg IV once (25 mg/kg × 70 kg), then aim for an AUC24 of 400–600 mg·h/L, ideally estimated with Bayesian software.** Don't use a trough-only target of 15–20 mg/L. This comes from the 2020 ASHP/IDSA/PIDS/SIDP revised vancomycin consensus guideline [1]. I found the guideline on PubMed, but its abstract wasn't available, so I couldn't check the numbers against the text this turn. The figures below are from my knowledge of that guideline and are standard practice, but please confirm them.
+
+**Loading dose**
+- The guideline allows 20–35 mg/kg actual body weight, up to 3,000 mg, in critically ill patients. For 70 kg that is 1,400–2,450 mg. 25 mg/kg gives 1,750 mg (2,000 mg is also reasonable).
+- **Give the full load even though CrCl is 35.** Renal function changes how often you dose afterwards, not the size of the load.
+- Infuse at no more than 1 g/h, so 1,750 mg takes about 2 hours. This lowers the risk of infusion reactions.
+
+**Starting maintenance dose (to bridge until levels come back)**
+- My assumption: you calculated CrCl 35 with Cockcroft-Gault using actual weight, and creatinine is stable. In a frail 78-year-old with low muscle mass, CrCl is often overestimated. In critical illness, creatinine may also still be changing.
+- Rough estimate using the Matzke equation: vancomycin clearance ≈ 0.689 × 35 + 3.66 ≈ 27.8 mL/min ≈ 1.67 L/h.
+  - Daily dose for an AUC of 500: 500 × 1.67 ≈ 835 mg/day.
+  - So **750–1,000 mg every 24 hours**, starting about 24 hours after the load. 1,000 mg gives a predicted AUC of about 600, the top of the range, so I'd lean toward 750 mg if the patient is frail or creatinine is rising.
+
+**Monitoring targets**
+- **AUC24 of 400–600 mg·h/L**, assuming the MRSA MIC is 1 mg/L by broth microdilution. Above 600 the risk of kidney injury rises without better efficacy.
+- **Bayesian approach (preferred):** draw 1–2 levels within the first 24–48 hours. Steady state isn't needed, which helps in a critically ill patient.
+- **Without Bayesian software:** draw two levels at steady state, a peak 1–2 hours after the infusion ends and a trough just before the next dose. Calculate the AUC with first-order pharmacokinetic equations.
+- **Check creatinine daily** and recalculate the AUC whenever it changes. Be careful about adding nephrotoxins; piperacillin-tazobactam is the common one.
+- **If the MIC is 2 or higher, or bacteremia persists:** vancomycin is unlikely to reach the target safely, so switch to an alternative such as daptomycin.
+
+Also get repeat blood cultures and an echocardiogram, and look for a source. Treatment duration depends on whether this is uncomplicated or complicated bacteremia.
+
+{"ari_citation":"Am J Health Syst Pharm, 2020","n":1,"title":"Therapeutic monitoring of vancomycin for serious methicillin-resistant Staphylococcus aureus infections: A revised consensus guideline and review by ASHP, IDSA, PIDS, and SIDP","doi_or_url":"https://doi.org/10.1093/ajhp/zxaa036","pmid":"32191793","evidence_class":"guideline"}
+{"ari_followups":["When should I switch to daptomycin for persistent bacteremia?","How do I calculate AUC from peak and trough?","How to redose vancomycin if AKI develops?"]}

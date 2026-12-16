@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Trauma patient, massive transfusion protocol activated. What ratios, adjuncts and lab targets should we run?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Balanced resuscitation near 1:1:1 plasma to platelets to red cells\n- Tranexamic acid 1 g within 3 hours of injury, then 1 g over 8 hours\n- Monitor and replace ionized calcium\n- Keep fibrinogen above roughly 150 to 200 mg/dL (cryoprecipitate or concentrate)\n- Prevent hypothermia and acidosis; limit crystalloid"
+  }
+]

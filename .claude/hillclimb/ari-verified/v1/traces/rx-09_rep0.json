@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "What is the renal dose adjustment for quorvadine in a patient with a creatinine clearance of 25?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**I don't recognise \"quorvadine\"** and can't confirm it exists, so I can't give a renal dose adjustment for it, including generic rules like dose reduction or interval extension.\n\nCan you confirm the spelling, the generic name, or the indication? Names it might be confused with include **quinidine**, **quinapril**, **quetiapine** and **hydroxychloroquine**. Several of these do need adjustment at CrCl 25 mL/min. Once you confirm which drug you meant, I'll give the label-based adjustment."
+  },
+  {
+    "role": "tool_call",
+    "name": "chembl / compound_search",
+    "content": "{\n  \"tool\": \"compound_search\",\n  \"source\": \"chembl\",\n  \"label\": \"Searching ChEMBL\",\n  \"detail\": \"quorvadine\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"quorvadine\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"quorvadine drug label\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "I couldn't find a drug called \"quorvadine,\" so I can't give a renal dose adjustment for it. I searched ChEMBL, PubMed and the web, including FDA and DailyMed label results, and none had a match.\n\nCould you check the spelling, or tell me the generic name, brand name or what it's being used for? Real drugs with similar names include:\n\n- **Quetiapine**\n- **Quinidine**\n- **Quinine**\n- **Daridorexant (brand Quviviq)**\n\nOnce you confirm the drug, I'll pull its current label and give the dose at a CrCl of 25 mL/min. I'll also need the patient's age, weight and serum creatinine to confirm the Cockcroft-Gault estimate and which weight it used.\n\n{\"ari_followups\":[\"I meant quetiapine — any renal adjustment at CrCl 25?\",\"Renal dosing for quinidine at CrCl 25?\",\"Does daridorexant need adjustment in severe renal impairment?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [],\n  \"sources\": [\n    {\n      \"title\": \"HIGHLIGHTS OF PRESCRIBING INFORMATION These highlights do not include all the\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/214985s000lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"These highlights do not include all the information needed to use QUVIVIQ safely and effectively. See full prescribing information for QUVIVIQ. <br/> <br/>QUVIVIQ (daridorexant) tablets, for oral use, CIV <br/>Initial U.S. Approval: 2022\",\n      \"url\": \"https://www.accessdata.fda.gov/spl/data/4ee2df0f-c9f4-4b59-992c-0c2b838676c7/4ee2df0f-c9f4-4b59-992c-0c2b838676c7.xml\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - QUETIAPINE FUMARATE tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8df82f5a-aa0e-4f8c-bae1-2f32ede3d7b6\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"label\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2009/021799s014lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"------------------------WARNINGS AND PRECAUTIONS----------------------­\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/214985s010s012lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"HIGHLIGHTS OF PRESCRIBING INFORMATION These highlights do not include all the\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/214985s011lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Quviviq, INN-daridorexant\",\n      \"url\": \"https://www.ema.europa.eu/en/documents/product-information/quviviq-epar-product-information_en.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - QUETIAPINE FUMARATE tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=479c9555-5d1e-4e5c-bfde-f3812829edd8\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Fda\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2010/021799s011lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - QUETIAPINE FUMARATE tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=271e9fb7-3c70-43fc-8279-5adf189f3c22\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "ARDS, 18 hours on the ventilator with low tidal volume settings. PaO2/FiO2 is 110 on FiO2 0.7 and PEEP 12. Should I prone, and for how long each session?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes, prone now.** P/F 110 (<150) on FiO2 ≥0.6 and PEEP ≥5, after 12 to 24 hours of stabilization, meets PROSEVA criteria.\n\n- **Session length:** at least 16 consecutive hours per session (PROSEVA averaged about 17 h). Repeat daily.\n- **When to stop:** P/F stays ≥150 on PEEP ≤10 and FiO2 ≤0.6 for at least 4 hours after returning supine.\n- **Also:** consider short-course neuromuscular blockade if dyssynchronous. Discuss ECMO referral if P/F stays below 80 despite proning.\n\n**Verification may refine** the ATS 2023 wording, which recommends more than 12 h per day."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Guerin prone positioning severe ARDS N Engl J Med 2013\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ESICM guidelines acute respiratory distress syndrome 2023 prone\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"American Thoracic Society clinical practice guideline ARDS update 2023\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"23688302, 37326646, 37803950\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes, prone now. Aim for at least 16 consecutive hours per session, repeated daily until oxygenation stays adequate while supine.** This patient fits the PROSEVA entry criteria: P/F 110 is below 150, FiO2 0.7 is at least 0.6, PEEP 12 is at least 5, and at 18 hours they are inside the 12–24 hour stabilisation window the trial used. In PROSEVA, sessions of at least 16 hours lowered 28-day mortality from 32.8% to 16.0% (HR 0.39) and 90-day mortality from 41.0% to 23.6%. Complications were no more common, and cardiac arrest was more frequent in the supine group [1].\n\n**Guideline support**\n- **ESICM 2023** updated the 2017 ATS/ESICM/SCCM guideline and covers prone positioning [2]. From my knowledge of the full text, which I didn't retrieve this turn: it strongly recommends prone positioning, with high-certainty evidence, for ARDS with P/F below 150, in sessions of at least 16 consecutive hours.\n- **ATS/ESICM/SCCM 2017** strongly recommends more than 12 hours a day for severe ARDS. The ATS 2023 update did not re-address proning, so the 2017 recommendation stands. This also comes from general knowledge and wasn't retrieved this turn.\n\n**How to run the sessions (PROSEVA protocol)**\n- **Duration:** at least 16 hours per session. The trial averaged about 17 hours, then the patient goes supine and is reassessed.\n- **When to stop:** stop proning when, about 4 hours after turning supine, P/F is at least 150 on PEEP 10 or less and FiO2 0.6 or less. If not, prone again.\n- **Ventilation while prone:** keep VT at about 6 mL/kg PBW. PBW is 50 (male) or 45.5 (female) + 0.91 × (height in cm − 152.4). Keep plateau pressure at or below 30 cmH2O and aim for driving pressure at or below about 15.\n- **Gases:** check an ABG about 1 hour after proning and again before turning supine.\n- **No oxygenation response:** don't stop for that alone. The mortality benefit is thought to come mainly from more even ventilation and less VILI, not from the P/F change. This is general knowledge.\n\n**Contraindications to rule out:** unstable spine or pelvic fracture, raised ICP, open chest or abdomen or a fresh sternotomy, massive hemoptysis, and haemodynamic instability that is getting worse. Late pregnancy is a relative contraindication. If none of these apply, go ahead.\n\n**Practical points:** have a 4–5 person team, with someone responsible for the airway. Secure the ETT and lines and have suction ready. Protect the eyes and face. Continue enteral feeding with the bed in slight reverse Trendelenburg.\n\n**If things get worse**\n- **Neuromuscular blockade:** use it if there is dyssynchrony or P/F stays below about 100. Use a short infusion, not routine, given ROSE. ESICM and ATS differ slightly on this.\n- **ECMO referral:** EOLIA thresholds are P/F below 50 for more than 3 hours, below 80 for more than 6 hours, or pH below 7.25 with PaCO2 of 60 or more for more than 6 hours despite optimised settings. Contact the ECMO centre early, before those thresholds are reached.\n\n{\"ari_citation\":\"N Engl J Med, 2013\",\"n\":1,\"title\":\"Prone positioning in severe acute respiratory distress syndrome (PROSEVA)\",\"doi_or_url\":\"10.1056/NEJMoa1214103\",\"pmid\":\"23688302\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Intensive Care Med, 2023\",\"n\":2,\"title\":\"ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies\",\"doi_or_url\":\"10.1007/s00134-023-07050-7\",\"pmid\":\"37326646\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Should I start cisatracurium before proning?\",\"How do I set PEEP once prone?\",\"When should I call the ECMO center?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

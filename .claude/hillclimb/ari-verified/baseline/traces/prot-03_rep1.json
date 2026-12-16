@@ -1,0 +1,82 @@
+[
+  {
+    "role": "user",
+    "content": "Trauma patient, massive transfusion protocol activated. What ratios, adjuncts and lab targets should we run?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Run 1:1:1** plasma : platelets : RBC. Give **TXA 1 g IV over 10 min within 3 h of injury, then 1 g over 8 h** (not after 3 h). Give **calcium chloride 1 g** early and per ~4 units.\n\n**Targets:** ionized Ca >1.1 mmol/L, fibrinogen >1.5–2 g/L (cryo or concentrate), platelets >50 (>100 if TBI), INR <1.5, Hgb 7–9, temp >35 °C, pH >7.2.\n\nSwitch to TEG/ROTEM-guided replacement when available. Follow local MTP."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"PROPPR 1:1:1 versus 1:1:2 plasma platelets red blood cells severe trauma\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"European guideline management of major bleeding and coagulopathy following trauma sixth edition\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"CRASH-2 tranexamic acid trauma death vascular occlusive events randomised\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"36859355, 20554319, 21439633\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Holcomb JAMA 2015 plasma platelet red blood cell ratio\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"25647203\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_full_text_article",
+    "content": "{\n  \"tool\": \"get_full_text_article\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "Run **1:1:1 plasma : platelets : RBCs** (one apheresis platelet dose for roughly every 6 units of RBCs and plasma). Give **tranexamic acid 1 g IV over 10 min, then 1 g over 8 h**, as long as it's **within 3 h of injury**. Keep **ionized Ca²⁺ in the normal range (1.1–1.3 mmol/L)** with calcium chloride. Switch from fixed ratios to lab- or viscoelastic-guided replacement as soon as results come back. The pathway below follows the European trauma bleeding guideline (6th ed., 2023, GRADE-rated) [1] plus PROPPR [2] and CRASH-2 [3,4]. If your center has its own MTP, follow it.\n\n**Steps most often missed**\n- **Calcium.** Every unit of RBCs or plasma carries about 3 g of citrate, and liver clearance is poor in shock. Monitor and keep iCa normal; correct promptly below 0.9 mmol/L, because levels below 0.8 cause arrhythmias (1C) [1]. **Use calcium chloride:** 10 mL of 10% gives 270 mg elemental Ca, against 90 mg for gluconate [1]. Dosing about 1 g CaCl₂ empirically per ~4 units is a common local rule, but it comes from general knowledge, not this source.\n- **TXA timing.** Don't wait for TEG/ROTEM (1B) [1]. Given within 1 h, it cut bleeding deaths (RR 0.68). **Given after 3 h, it seemed to increase them (RR 1.44)** [4].\n- **Getting platelets in early.** PROPPR's 1:1:1 arm gave platelets in the first cooler. It had less death from exsanguination (9.2% vs 14.6%) and more hemostasis (86% vs 78%). 24 h and 30-day mortality didn't differ significantly [2].\n- **Hypothermia and the crystalloid load.** Warm everything, including all products. Limit crystalloid, and if saline is used, cap it at 1–1.5 L [1].\n\n**Ordered pathway**\n1. **First 0–15 min:** Control bleeding with pressure, a tourniquet and a pelvic binder [1]. Send type and screen, CBC, PT/INR, Clauss fibrinogen, ABG with iCa and lactate, and TEG/ROTEM if you have it (1C) [1]. Start TXA. Ask about anticoagulants.\n2. **Empiric ratio phase:** Give 1:1:1 [2]. The European guideline also accepts plasma:RBC of at least 1:2, or a factor-concentrate strategy (fibrinogen concentrate or cryoprecipitate with RBCs), and suggests a high platelet:RBC ratio (2B) [1]. US practice generally favors 1:1:1. Low-titer O whole blood is increasingly used but wasn't reviewed here.\n3. **Get to source control:** Go straight to the OR or IR if they are in shock with an obvious source (1B). Use damage-control surgery if they have coagulopathy, hypothermia or acidosis [1].\n4. **Goal-directed phase (repeat labs every 30–60 min; the interval is general practice):** Switch to targets once results return (1B) [1].\n5. **Stop the MTP** once hemostasis is achieved. Start mechanical VTE prophylaxis early, and add pharmacologic prophylaxis within 24 h of bleeding control (1B) [1].\n\n**Targets and triggers** [1]\n\n| Parameter | Target / trigger | Action |\n|---|---|---|\n| Fibrinogen (Clauss) | ≤1.5 g/L or a low FIBTEM/functional fibrinogen | 3–4 g fibrinogen concentrate, or 15–20 single-donor units of cryo |\n| Platelets | >50 ×10⁹/L; **>100 if TBI** (2C) | 4–8 single units or 1 apheresis unit |\n| PT/aPTT | >1.5× normal | More plasma (1C); don't use plasma to correct fibrinogen if cryo or concentrate is available |\n| Hemoglobin | 7–9 g/dL (1C) | Rising lactate and ongoing loss count more than the number |\n| iCa²⁺ | 1.1–1.3 mmol/L | Calcium chloride |\n| BP | SBP 80–90 / MAP 50–60 until bleeding is controlled (1B); **MAP ≥80 if severe TBI** (1C) | Norepinephrine if fluids/blood can't reach target (1C) |\n| Temperature | 36–37 °C | Active warming |\n| Lactate / base deficit | Trend toward clearance | Marker of resuscitation |\n| PaCO₂ | 35–40 mmHg | Avoid hyperventilation unless the patient is herniating |\n\n**Adjuncts and anticoagulant reversal** [1]\n- **Warfarin:** 4-factor PCC 25–50 U/kg plus vitamin K 5–10 mg IV (1A).\n- **Apixaban/rivaroxaban:** andexanet alfa. If it's unavailable, or the drug is edoxaban, PCC 25–50 U/kg (2C).\n- **Dabigatran:** idarucizumab 5 g IV (1C).\n- **PCC for trauma coagulopathy** only when fibrinogen is normal and viscoelastic testing shows delayed clot initiation (2C), because of thrombotic risk.\n- **rFVIIa:** not first-line (1B). Consider it only as a last resort once pH, temperature, Ca²⁺, platelets and fibrinogen are corrected.\n- **Antiplatelet drugs alone:** don't give platelets routinely (1C).\n\nThis rests on the 2023 European guideline; I didn't check this turn whether a newer edition exists. I also didn't retrieve the ACS TQIP massive transfusion guideline. Neither the European guideline nor these sources covers pediatric dosing or obstetric hemorrhage, where fibrinogen targets are higher.\n\n{\"ari_citation\":\"Crit Care, 2023\",\"n\":1,\"title\":\"The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition\",\"doi_or_url\":\"10.1186/s13054-023-04327-7\",\"pmid\":\"36859355\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"JAMA, 2015\",\"n\":2,\"title\":\"Transfusion of plasma, platelets, and red blood cells in a 1:1:1 vs a 1:1:2 ratio and mortality in patients with severe trauma: the PROPPR randomized clinical trial\",\"doi_or_url\":\"10.1001/jama.2015.12\",\"pmid\":\"25647203\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Lancet, 2010\",\"n\":3,\"title\":\"Effects of tranexamic acid on death, vascular occlusive events, and blood transfusion in trauma patients with significant haemorrhage (CRASH-2): a randomised, placebo-controlled trial\",\"doi_or_url\":\"10.1016/S0140-6736(10)60835-5\",\"pmid\":\"20554319\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Lancet, 2011\",\"n\":4,\"title\":\"The importance of early treatment with tranexamic acid in bleeding trauma patients: an exploratory analysis of the CRASH-2 randomised controlled trial\",\"doi_or_url\":\"10.1016/S0140-6736(11)60278-X\",\"pmid\":\"21439633\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"PubMed\",\"n\":0,\"title\":\"Source attribution\",\"doi_or_url\":\"https://pubmed.ncbi.nlm.nih.gov\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Which TEG/ROTEM thresholds should trigger cryo versus plasma?\",\"Low-titer O whole blood instead of components?\",\"Patient is on apixaban with a head bleed: reversal?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 0,\n      \"status\": \"unconfirmed\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

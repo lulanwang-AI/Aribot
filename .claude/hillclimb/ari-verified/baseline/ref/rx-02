@@ -1,0 +1,26 @@
+**Yes, this is a real problem. Don't start clarithromycin unless there's no alternative.** It's a strong CYP3A4 inhibitor, and the tacrolimus label warns that a rapid, sharp rise in tacrolimus levels has been reported after co-administration with a strong CYP3A4 inhibitor, clarithromycin, despite an initial reduction of tacrolimus dose [1]. A trough of 7 can easily become toxic within a few days. Pick a non-interacting antibiotic instead.
+
+**How the interaction works and what it causes**
+- **Mechanism:** Clarithromycin blocks CYP3A4, the main enzyme that clears tacrolimus. It also blocks P-gp and makes oral tacrolimus better absorbed (general knowledge). The CYP3A4 block is irreversible, so it lasts for days after the course ends. That makes the effect hard to predict and slow to wear off. Clarithromycin is a strong CYP3A4 inhibitor and this interaction may occur while using both drugs at their recommended doses. [2]
+- **Size of the effect:** Published case reports describe troughs rising several-fold, for example a heart transplant patient (Kunicki 2005, PMID 15665756, from PubMed) [3]. I didn't retrieve a pooled estimate of the fold-change this turn.
+- **Consequences:** Higher tacrolimus levels may increase the risk for nephrotoxicity [4], along with serious adverse reactions (e.g., neurotoxicity, QT prolongation) [4]. Clarithromycin prolongs the QT interval on its own, so the QT risk adds up. Expect hyperkalemia, tremor and an AKI that can look like rejection.
+
+**Better options (general knowledge; check against local resistance and the transplant team's protocol)**
+- **Doxycycline:** no meaningful CYP3A4 effect, so it's the cleanest choice when it covers the likely pathogen.
+- **Azithromycin:** it hardly inhibits CYP3A4, so it's the preferred macrolide here. It still adds some QT risk, and isolated reports describe tacrolimus levels rising. A trough check within about a week is reasonable.
+- **Levofloxacin or moxifloxacin:** no CYP interaction, but QT risk adds to tacrolimus. Get a baseline ECG if the patient has other QT risk factors.
+- If it's pneumonia, add a beta-lactam such as amoxicillin-clavulanate as appropriate. Have a low threshold for broader workup in a transplant recipient.
+
+**If clarithromycin can't be avoided** (for example, a specific mycobacterial indication):
+- Involve the transplant team before the first dose.
+- Many centres cut the tacrolimus dose by about 50% up front. That's practice convention, not a label figure, and the label says levels can still spike after a reduction.
+- Check a trough early and often. The label says monitoring should start within 1-3 days and continue monitoring as necessary [4]. Also check creatinine and potassium, and get an ECG.
+- When clarithromycin stops, levels will drop over several days as CYP3A4 recovers. Recheck troughs then and restore the original dose to avoid under-immunosuppression and rejection.
+
+I've assumed the patient has stable graft function and no other QT-prolonging drugs. If either is wrong, the case for avoiding clarithromycin gets stronger.
+
+{"ari_citation":"DailyMed (FDA label), PROGRAF (tacrolimus)","n":1,"title":"PROGRAF- tacrolimus capsule, injection, granule for suspension","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=7f667de1-9dfa-4bd6-8ba0-15ee2d78873b","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed (FDA label), clarithromycin","n":2,"title":"CLARITHROMYCIN tablet, film coated","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5047246b-310f-5ae0-e054-00144ff8d46c","pmid":"","evidence_class":"label"}
+{"ari_citation":"Ther Drug Monit, 2005","n":3,"title":"Pharmacokinetic interaction between tacrolimus and clarithromycin in a heart transplant patient.","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/15665756/","pmid":"15665756","evidence_class":"observational"}
+{"ari_citation":"DailyMed (FDA label), tacrolimus extended-release","n":4,"title":"TACROLIMUS capsule, extended release","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4eb1b6bd-beec-4dd5-9a48-c93a9fe918b3","pmid":"","evidence_class":"label"}
+{"ari_followups":["Is azithromycin safe with tacrolimus, and when to recheck trough?","Doxycycline dose for outpatient pneumonia in a transplant recipient?","How long does clarithromycin's CYP3A4 effect persist after stopping?"]}

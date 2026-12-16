@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "COPD exacerbation, intubated four days on AC/VC. Now FiO2 0.35, PEEP 5, awake, following commands, no vasopressors. How do I assess readiness and extubate?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Ready now:** FiO2 ≤0.4, PEEP ≤5, awake, off pressors. Do a 30–120 min SBT on pressure support 5–8/PEEP 5 (preferred over T-piece). Fail if RR >35, SpO2 <90%, HR or BP change >20%, distress, or rising PaCO2 with acidosis.\n\n**If they pass:** confirm a strong cough and manageable secretions, then extubate **directly to NIV**. Hypercapnic COPD is high-risk, and prophylactic NIV reduces reintubation.\n\nVerification may refine NIV versus HFNC and SBT duration."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"liberation from mechanical ventilation critically ill adults ATS/CHEST clinical practice guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Thille pressure support T-piece high risk extubation failure randomized 2022\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Thille high-flow nasal oxygen noninvasive ventilation after extubation high risk JAMA 2019\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"27762595, 27762608, 36286317, 31577036\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Your patient meets the screening criteria now, so do a spontaneous breathing trial (SBT) today.** Use pressure support 5–8 cmH2O with PEEP 5 for 30–120 minutes. If they pass, extubate **straight onto scheduled noninvasive ventilation (NIV) alternating with high-flow nasal oxygen (HFNO)**, not onto plain oxygen. COPD puts them in the high-risk group for extubation failure. In that group, HFNO plus preventive NIV cut 7-day reintubation from 18.2% to 11.8% compared with HFNO alone [3].\n\n### 1. Screen for readiness (daily, with a sedation hold)\n- **Cause improving**: less bronchospasm, manageable secretions (suctioning less often than about every 2 h), steroids and bronchodilators continuing.\n- **Gas exchange**: FiO2 ≤0.4–0.5, PEEP ≤5–8, SpO2 ≥88%. For a CO2 retainer, judge **pH (>7.30–7.35) and PaCO2 against their own baseline**, not 40. Check that you haven't over-ventilated them into a metabolic alkalosis on AC; that lowers their drive after extubation.\n- **Neuro and haemodynamics**: awake, following commands, no vasopressors. They meet all of these.\n- **Labs to correct**: potassium, magnesium and phosphate (low phosphate weakens the diaphragm).\n\n### 2. Spontaneous breathing trial\n- **Mode**: pressure support 5–8 cmH2O, PEEP 5, FiO2 unchanged, for 30–120 min. ATS/CHEST 2017 conditionally favours pressure augmentation over T-piece or CPAP (general knowledge; that recommendation wasn't in what I retrieved this turn) [1].\n- **T-piece is also fine.** In TIP-EX (969 high-risk patients, including chronic respiratory disease), PS 8/PEEP 0 vs T-piece made no difference to ventilator-free days. More PSV patients were extubated within 24 h (77.7% vs 72.2%), and reintubation was similar (14.9% vs 13.6%) [2].\n- **COPD point**: I'd keep PEEP 5 instead of 0. It offsets intrinsic PEEP and reduces the effort needed to trigger breaths.\n- **Stop the trial if any of these persist**: RR >35, SpO2 <88%, HR >140 or a >20% change, SBP >180 or <90, accessory muscle use or paradoxical breathing, diaphoresis, agitation. An RSBI (RR divided by tidal volume in litres) above 105 means a lower chance of success.\n- **Get a gas at the end of the trial.** In a retainer, a PaCO2 rise of more than about 8–10 mmHg or pH below 7.32 is failure, even if they look comfortable.\n\n### 3. Before you pull the tube\n- **Airway protection**: strong cough on suctioning, manageable secretions, mental status intact.\n- **Cuff leak test**: ATS/CHEST recommends it only if they're **high risk for post-extubation stridor** [1]. Risk factors are traumatic or multiple intubation attempts, intubation >6 days, a large tube, female sex, or reintubation after self-extubation. On day 4 with none of these, it's optional.\n- **If the cuff leak fails**: give systemic steroids at least 4 h before extubation [1]. Methylprednisolone 20 mg IV every 4 h is the usual regimen (general knowledge, not checked this turn).\n\n### 4. Extubate to preventive NIV\n- **What to use**: NIV alternating with HFNO. This is the HIGH-WEAN design; inclusion was age >65 or underlying cardiac or respiratory disease [3]. ATS/CHEST also recommends preventive NIV for high-risk patients (general knowledge, not checked this turn).\n- **Suggested start**: IPAP 10–14 / EPAP 5. Target an expired tidal volume of about 6–8 mL/kg of predicted body weight and SpO2 88–92%.\n- **Recheck a gas at 1–2 h.**\n- **Don't let NIV delay reintubation.** If they develop failure despite NIV, reintubate early.\n\n### If they fail the SBT\n- Put them back on full support (AC) to rest for 24 h, then repeat the trial.\n- Look for the cause, roughly in this order:\n  - **Weaning-induced pulmonary oedema**: common in COPD with cardiac disease. Check BNP and fluid balance, and consider diuresis.\n  - **Dynamic hyperinflation or bronchospasm**\n  - **Excess secretions**\n  - **Electrolytes and metabolic alkalosis**\n  - **Weakness and delirium**\n- **Option for COPD specifically**: in experienced units, extubating directly to NIV before they pass an SBT (NIV-assisted weaning) is an option. I'm going from memory on the ERS/ATS NIV guideline here; I didn't check it this turn.\n\nSources are from PubMed. The ATS/CHEST 2017 guideline is still the current edition as far as I know. TIP-EX and HIGH-WEAN are the newer trials that refine it.\n\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2017\",\"n\":1,\"title\":\"An Official American Thoracic Society/American College of Chest Physicians Clinical Practice Guideline: Liberation from Mechanical Ventilation in Critically Ill Adults. Rehabilitation Protocols, Ventilator Liberation Protocols, and Cuff Leak Tests.\",\"doi_or_url\":\"https://doi.org/10.1164/rccm.201610-2075ST\",\"pmid\":\"27762595\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"N Engl J Med, 2022\",\"n\":2,\"title\":\"Spontaneous-Breathing Trials with Pressure-Support Ventilation or a T-Piece.\",\"doi_or_url\":\"https://doi.org/10.1056/NEJMoa2209041\",\"pmid\":\"36286317\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"JAMA, 2019\",\"n\":3,\"title\":\"Effect of Postextubation High-Flow Nasal Oxygen With Noninvasive Ventilation vs High-Flow Nasal Oxygen Alone on Reintubation Among Patients at High Risk of Extubation Failure: A Randomized Clinical Trial.\",\"doi_or_url\":\"https://doi.org/10.1001/jama.2019.14901\",\"pmid\":\"31577036\",\"evidence_class\":\"RCT\"}\n{\"ari_followups\":[\"How do I manage auto-PEEP during the SBT?\",\"What NIV settings if PaCO2 rises after extubation?\",\"When should I consider tracheostomy if SBTs keep failing?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

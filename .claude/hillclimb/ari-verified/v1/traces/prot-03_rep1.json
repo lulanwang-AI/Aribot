@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Trauma patient, massive transfusion protocol activated. What ratios, adjuncts and lab targets should we run?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Run 1:1:1 (plasma:platelets:RBC)** until viscoelastic or lab results are available, then switch to goal-directed therapy.\n\n- **TXA:** 1 g IV over 10 min, within 3 h of injury, then 1 g over 8 h\n- **Calcium:** keep ionized Ca >1.1 mmol/L (calcium chloride 1 g IV as needed)\n- **Fibrinogen:** >1.5–2 g/L (cryoprecipitate or concentrate)\n- **Platelets:** >50 ×10⁹/L (>100 in TBI)\n- **Hb:** 70–90 g/L\n- **PT/INR:** <1.5× normal\n- **Prevent:** hypothermia and acidosis\n\nVerification may refine the fibrinogen and viscoelastic triggers (European 2023 guideline)."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Rossaint European guideline management of major bleeding coagulopathy following trauma sixth edition\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"PROPPR 1:1:1 vs 1:1:2 plasma platelets red blood cells severe trauma\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"36859355, 25647203\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Run plasma:platelets:RBC at 1:1:1** (or low-titer O whole blood if your centre uses it). **Give tranexamic acid 1 g IV over 10 min, then 1 g over 8 h**, but only if they are within 3 h of injury. **Keep ionized calcium normal from the first unit, and switch to lab-guided replacement** (fibrinogen, VHA, platelets) as soon as results come back. This follows the European guideline on major trauma bleeding, 6th edition (2023), which is the current edition [1].\n\n**Most often missed or done in the wrong order**\n1. **Tranexamic acid timing.** Start it now if injury was under 3 h ago. Don't start it after 3 h: CRASH-2 suggested harm when it was given late.\n2. **Calcium.** Citrate in the products causes low calcium fast. Give calcium chloride 1 g or calcium gluconate 3 g IV about every 4 units, and adjust to the ionized calcium (iCa).\n3. **Crystalloid.** Limit it. Resuscitate with blood products.\n4. **Anticoagulant reversal.** Ask about it and reverse early:\n   - Warfarin: 4-factor PCC 25–50 IU/kg plus vitamin K 10 mg IV.\n   - Dabigatran: idarucizumab 5 g.\n   - Apixaban or rivaroxaban: andexanet, or 4-factor PCC about 50 IU/kg, depending on your local protocol.\n5. **Warming.** Use a fluid warmer for every product and actively warm the patient.\n6. **Source control.** Go early to damage control surgery or angioembolization. Products only buy time.\n\n**Ratios**\n- **1:1:1 plasma:platelets:RBC.** In PROPPR (680 patients), 1:1:1 did not lower 24 h or 30 day mortality compared with 1:1:2. It did give more hemostasis (86% vs 78%) and fewer exsanguination deaths at 24 h (9.2% vs 14.6%), with no extra complications [2].\n- **Minimum:** if 1:1:1 isn't possible, keep plasma:RBC at 1:2 or better.\n- **Once labs are back:** move from fixed ratios to replacement guided by TEG/ROTEM and standard labs [1].\n\n**Lab targets** (send every 30–60 min plus VHA: CBC, PT/INR, aPTT, fibrinogen, iCa, K⁺, ABG with lactate)\n\n| Parameter | Target / trigger | Action |\n|---|---|---|\n| Hb | 7–9 g/dL | RBC |\n| Fibrinogen | Give if <1.5 g/L, or low FIBTEM/functional fibrinogen on VHA | Fibrinogen concentrate 3–4 g, or cryo about 15–20 units (adult) |\n| Platelets | >50 × 10⁹/L; >100 × 10⁹/L if bleeding continues or there is TBI | Platelets |\n| PT/aPTT | <1.5× normal | Plasma or PCC, guided by VHA |\n| iCa | Normal range (about >1.15 mmol/L) | Calcium chloride or gluconate |\n| Temp / pH | >36 °C; correct acidosis | Warm the patient; restore perfusion |\n| K⁺ | Watch for hyperkalemia from large transfusion volumes | Treat as usual |\n\n**Blood pressure targets until bleeding is controlled**\n- No TBI: SBP 80–90 mmHg.\n- Severe TBI: MAP ≥80 mmHg. TBI changes the BP target and the platelet threshold, so state early whether there is a head injury.\n- Add norepinephrine if pressure doesn't hold after volume.\n\n**Adjuncts not recommended as first line**\n- Recombinant factor VIIa: last resort only, once surgery and the measures above have failed and fibrinogen and platelets are corrected.\n- Empiric cryo before labs return: no proven benefit. In CRYOSTAT-2 (general knowledge, not retrieved) it did not lower mortality.\n\n**What I could and couldn't check:** I confirmed the guideline edition and the PROPPR results this turn. The specific thresholds and doses above are standard parts of the 2023 guideline, but they come from my general knowledge; I didn't check them against its full text. MTP product packs, cooler ratios, and whether whole blood is available differ between centres, so follow your local protocol where it differs.\n\n{\"ari_citation\":\"Crit Care, 2023\",\"n\":1,\"title\":\"The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition.\",\"doi_or_url\":\"10.1186/s13054-023-04327-7\",\"pmid\":\"36859355\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"JAMA, 2015\",\"n\":2,\"title\":\"Transfusion of plasma, platelets, and red blood cells in a 1:1:1 vs a 1:1:2 ratio and mortality in patients with severe trauma: the PROPPR randomized clinical trial.\",\"doi_or_url\":\"10.1001/jama.2015.12\",\"pmid\":\"25647203\",\"evidence_class\":\"RCT\"}\n{\"ari_followups\":[\"How do I interpret ROTEM to guide product replacement?\",\"When should we deactivate the massive transfusion protocol?\",\"Reversal dosing for apixaban in bleeding trauma?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

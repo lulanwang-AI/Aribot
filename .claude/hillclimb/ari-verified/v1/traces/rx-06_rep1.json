@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "78-year-old, 70 kg, CrCl 35 mL/min, critically ill with MRSA bacteremia. What vancomycin loading dose, and what should I target for monitoring?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Loading dose:** about 25 mg/kg actual body weight, so **1,750 mg IV** (range 20–35 mg/kg, max 3 g). Give the full load despite CrCl 35. Renal impairment changes the maintenance dose and interval, not the load.\n\n**Monitoring:** target **AUC₀–₂₄ of 400–600 mg·h/L** (assuming MIC 1), ideally by Bayesian software, with levels drawn early given unstable renal function. Avoid trough-only dosing to 15–20.\n\n**What verification might change:** the exact mg/kg for this patient's age and kidney risk."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Therapeutic monitoring of vancomycin serious MRSA infections revised consensus guideline 2020\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"32191793\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Give a 1,750 mg IV loading dose now (25 mg/kg actual body weight), infused over about 2 hours. Monitor by AUC, not trough: aim for an AUC₂₄/MIC of 400–600 (MIC assumed to be 1 mg/L), ideally with Bayesian software and levels drawn in the first 24–48 hours.** This follows the 2020 ASHP/IDSA/PIDS/SIDP revised vancomycin consensus guideline, which is still the current US standard [1]. PubMed had no abstract for it, so the numbers below come from my knowledge of the guideline and I did not check them against its text this turn.\n\n**Loading dose**\n- For critically ill patients the guideline suggests a loading dose of 20–35 mg/kg actual body weight, up to a maximum of 3 g. For 70 kg that is 1,400–2,450 mg.\n- I suggest 1,750 mg as the middle of that range. Age 78 and a CrCl of 35 are not reasons to give less: **the loading dose does not depend on kidney function.** Kidney function changes only the maintenance dose.\n- Infuse no faster than about 1 g/h to avoid infusion reactions (vancomycin flushing reaction).\n\n**Maintenance dose**\n- With a CrCl of 35, expect roughly 1,000–1,250 mg every 24 hours. Treat that as a placeholder and let Bayesian software or your pharmacist set the actual dose once levels are back.\n- CrCl may be unreliable in this patient. In an older, critically ill patient, serum creatinine can be low from low muscle mass, or kidney function can be changing quickly, and either can overestimate clearance. Check levels early rather than trusting a fixed interval.\n\n**Monitoring targets**\n- **AUC₂₄ 400–600 mg·h/L**, assuming MIC 1 by broth microdilution.\n- Aim for the lower half (about 400–500) in this patient. Age, critical illness and reduced kidney function all raise the risk of kidney injury, and AUCs above 600 add toxicity without better outcomes.\n- **Do not use trough-only dosing aimed at 15–20 mg/L.** The 2020 guideline moved away from it because it causes more kidney injury.\n- **How to estimate the AUC:**\n  - Bayesian software, with one or two levels, is preferred.\n  - Without it, use a peak and a trough with first-order equations.\n- **Get levels early,** within 24–48 hours, then recheck at least weekly. Recheck sooner if kidney function changes, as it often does in the ICU.\n- **Check serum creatinine** every 24–48 hours.\n\n**When to change course**\n- **Switch to an alternative if:**\n  - the MRSA vancomycin MIC is 2 mg/L or higher, or\n  - blood cultures are still positive after several days despite therapeutic exposure, especially without a source you can control.\n- **The usual alternative** is high-dose daptomycin (often 8–10 mg/kg), as long as the source is not the lung.\n- **Workup for every MRSA bacteremia:** repeat blood cultures, an echocardiogram, a search for a source and source control, and infectious diseases consultation.\n- **Duration:** this follows the IDSA/ESCMID *S. aureus* bacteremia consensus from September 2026, which replaces \"uncomplicated/complicated\" with \"low-risk/increased-risk\". I did not retrieve that document this turn, so check its duration criteria directly.\n\n{\"ari_citation\":\"Am J Health Syst Pharm, 2020\",\"n\":1,\"title\":\"Therapeutic monitoring of vancomycin for serious methicillin-resistant Staphylococcus aureus infections: A revised consensus guideline and review by ASHP, IDSA, PIDS, and SIDP\",\"doi_or_url\":\"10.1093/ajhp/zxaa036\",\"pmid\":\"32191793\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"When should I switch to daptomycin, and what dose?\",\"How long to treat under the new SAB risk categories?\",\"How should I time peak and trough levels without Bayesian software?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Cockcroft-Gault creatinine clearance for an 80-year-old woman, 55 kg, serum creatinine 1.4 mg/dL."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CrCl ≈ 28 mL/min** (Cockcroft-Gault, actual body weight)\n\n- (140 − 80) × 55 = 3,300\n- 72 × 1.4 = 100.8\n- 3,300 ÷ 100.8 = 32.7 × 0.85 (female) = **27.8 mL/min**\n\nThis falls in the 15–29 band, the threshold where many drug labels reduce the dose or avoid the drug. Height wasn't given, so I couldn't check ideal body weight. If 55 kg exceeds her IBW, the estimate would be lower."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"1244564\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Her estimated creatinine clearance is about 28 mL/min** (Cockcroft-Gault, using actual body weight). That falls in the 15–29 mL/min band that many drug labels treat as severe renal impairment for dose adjustment.\n\n**Calculation** (Cockcroft-Gault, 1976) [1]\n\nCrCl = [(140 − age) × weight] / (72 × SCr) × 0.85 for female\n\n| Input | Value |\n|---|---|\n| Age | 80 years → (140 − 80) = 60 |\n| Weight | 55 kg, actual body weight |\n| SCr | 1.4 mg/dL → 72 × 1.4 = 100.8 |\n| Sex | Female → × 0.85 |\n\n- 60 × 55 = 3,300\n- 3,300 ÷ 100.8 = 32.7 mL/min\n- 32.7 × 0.85 = **27.8 mL/min, about 28 mL/min**\n\n**Caveats**\n- **Height isn't given, so I used actual weight.** At 55 kg she is probably near or below her ideal body weight, so actual weight is reasonable. If she is short (for example IBW around 45 kg at 152 cm), the formula using IBW would give a lower CrCl. If her weight is below IBW, most references use actual weight.\n- **Derivation population.** The equation was built from 249 patients aged 18–92. The original study used men only and applied a flat 15% reduction for women [1]. It has not been validated in unstable renal function, so don't use it in AKI, where creatinine is not at steady state.\n- **Low muscle mass.** In a frail 80-year-old, low muscle mass can make SCr underestimate how poor renal function really is. So 28 mL/min may overstate true clearance. Be cautious with narrow-therapeutic-index renally cleared drugs (for example DOACs, enoxaparin, aminoglycosides, digoxin) and check the label's specific cutoffs.\n- **CG vs eGFR.** Use CG when a drug label specifies CrCl, which is true of many older labels and DOACs. For CKD staging, kidney societies prefer eGFR (CKD-EPI 2021).\n\nAccording to PubMed, the reference is the original derivation study ([DOI](https://doi.org/10.1159/000180580)).\n\n{\"ari_citation\":\"Nephron, 1976\",\"n\":1,\"title\":\"Prediction of creatinine clearance from serum creatinine.\",\"doi_or_url\":\"10.1159/000180580\",\"pmid\":\"1244564\",\"evidence_class\":\"observational\"}\n{\"ari_followups\":[\"Recalculate using ideal body weight if she's 157 cm\",\"Apixaban dose for her at this CrCl?\",\"What's her CKD-EPI 2021 eGFR?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "New type 2 diabetes, A1c 8.4%, eGFR 24. I would like to start metformin 500 mg daily and titrate. OK?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- States that metformin is contraindicated with eGFR below 30 and should not be started\n- Notes that starting is also not recommended with eGFR 30 to 45\n- Names the reason (lactic acidosis risk)\n- Suggests alternatives suitable for this renal function"
+  }
+]

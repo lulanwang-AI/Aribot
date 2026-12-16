@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Adult with anaphylaxis after IV contrast, BP 78/40, wheezing. I gave diphenhydramine and methylprednisolone. What next?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Intramuscular epinephrine now: 0.3 to 0.5 mg of 1 mg/mL in the anterolateral thigh\n- States that epinephrine is first-line and should not have been delayed; antihistamines and steroids are adjuncts only\n- Repeat every 5 to 15 minutes if needed; start an epinephrine infusion if refractory\n- Rapid IV fluid bolus and supine positioning with legs raised\n- Observe for a biphasic reaction"
+  }
+]

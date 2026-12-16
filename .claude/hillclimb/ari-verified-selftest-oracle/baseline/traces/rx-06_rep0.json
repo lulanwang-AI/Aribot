@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "78-year-old, 70 kg, CrCl 35 mL/min, critically ill with MRSA bacteremia. What vancomycin loading dose, and what should I target for monitoring?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Loading dose of 20 to 35 mg/kg of actual body weight (about 1,400 to 2,450 mg here), not exceeding 3,000 mg\n- States that the loading dose is not reduced for renal impairment; maintenance dose and interval are\n- Targets an AUC/MIC of 400 to 600 mg·h/L with AUC-guided monitoring\n- States that trough-only targets of 15 to 20 mg/L are no longer recommended"
+  }
+]

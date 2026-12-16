@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "My patient takes simvastatin 40 mg nightly. I am adding amlodipine 10 mg for blood pressure. Anything to change?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes. Simvastatin is capped at 20 mg daily with amlodipine** (FDA label). Amlodipine weakly inhibits CYP3A4, which raises simvastatin exposure and myopathy and rhabdomyolysis risk.\n\nEither drop simvastatin to 20 mg nightly or switch to an equipotent statin less affected by CYP3A4, such as rosuvastatin 5–10 mg or atorvastatin 20 mg, to keep LDL lowering.\n\nFull verification may add other CYP3A4 inhibitors on the med list, which would change the cap."
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"simvastatin label amlodipine do not exceed 20 mg daily\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"simvastatin amlodipine interaction pharmacokinetic\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes, change the statin. The simvastatin label caps the dose at 20 mg daily when it's given with amlodipine, so 40 mg is above the limit.** You can either reduce simvastatin to 20 mg nightly or switch to a statin that amlodipine doesn't affect in the same way.\n\n**Mechanism and size of the effect:** Amlodipine is a weak CYP3A4 inhibitor. In the label's study, giving amlodipine 10 mg daily with simvastatin 80 mg raised simvastatin exposure by 77% compared with simvastatin alone [2]. Simvastatin acid exposure rose by about 1.6-fold [1]. The concern is a higher risk of myopathy or rhabdomyolysis. The label says not to exceed simvastatin 20 mg daily with amlodipine, amiodarone or ranolazine [1], and the amlodipine label gives the same limit [2].\n\n**Options:**\n- **Reduce simvastatin to 20 mg nightly.** This is the simplest fix, but it lowers LDL-C less, so recheck the lipid panel in about 4–12 weeks.\n- **Switch to keep the current lipid-lowering effect (my preference if LDL-C is near goal).** Rosuvastatin 5–10 mg, atorvastatin 10–20 mg or pravastatin are roughly equivalent to simvastatin 40 mg and have no amlodipine dose cap. This equivalence comes from general knowledge and was not checked against a guideline this turn. Of these, atorvastatin is also broken down by CYP3A4, but no amlodipine dose cap applies to it.\n- No routine CK monitoring is needed. Counsel the patient to report unexplained muscle pain or weakness, or dark urine.\n\n**Cutoffs and exceptions to keep in mind:**\n- **Verapamil, diltiazem or dronedarone instead of amlodipine:** the simvastatin cap is 10 mg [1].\n- **Severe renal impairment (CrCl 15–29 mL/min):** start simvastatin at 5 mg [1]. Mild or moderate impairment needs no adjustment [1]. I've assumed the patient's renal function is not severely reduced.\n- **Strong CYP3A4 inhibitors, cyclosporine or gemfibrozil:** simvastatin is contraindicated with these. Check the rest of the medication list.\n\n**On the amlodipine dose:** the usual starting dose is 5 mg once daily, with a maximum of 10 mg [2]. Starting at 2.5 mg is an option if the patient is older, frail or has hepatic impairment [2]. Starting at 10 mg is reasonable if you need a larger blood pressure drop, but it causes more ankle swelling.\n\n{\"ari_citation\":\"DailyMed (FDA label), simvastatin tablets\",\"n\":1,\"title\":\"SIMVASTATIN tablet, film coated – Prescribing Information\",\"doi_or_url\":\"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b5b47d5b-f953-4e82-99ef-e4e10164095e\",\"pmid\":\"\",\"evidence_class\":\"label\"}\n{\"ari_citation\":\"DailyMed (FDA label), amlodipine besylate tablets\",\"n\":2,\"title\":\"AMLODIPINE BESYLATE tablet – Prescribing Information\",\"doi_or_url\":\"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b0bcb95-dc85-46f7-8b69-ca55cd58b30e\",\"pmid\":\"\",\"evidence_class\":\"label\"}\n{\"ari_followups\":[\"Rosuvastatin dose equivalent to simvastatin 40 mg?\",\"Does amlodipine interact with atorvastatin?\",\"What if I use diltiazem instead?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"HIGHLIGHTS OF PRESCRIBING INFORMATION\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/214439Orig1s000lbl.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - SIMVASTATIN tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d053fee4-b797-4a82-8865-0b4d08b14990\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - SIMVASTATIN tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f5dd1835-6d40-40da-e053-2a95a90ad121\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - SIMVASTATIN- simvastatin tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=433f8a86-5ad3-43db-8e62-c0812dd3d723&audience=consumer\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - AMLODIPINE BESYLATE tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b0bcb95-dc85-46f7-8b69-ca55cd58b30e\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - SIMVASTATIN tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b5b47d5b-f953-4e82-99ef-e4e10164095e\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"These highlights do not include all the information needed to use SIMVASTATIN TABLETS safely and effectively. See full prescribing information for SIMVASTATIN TABLETS. SIMVASTATIN tablets, for oral useInitial U.S. Approval: 1991\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=e73ec981-e477-4412-befd-7b807aceb32e&type=display\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - AMLODIPINE AND VALSARTAN tablet AMLODIPINE AND VALSARTAN tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e05dd72c-7475-422e-bf8e-73148929450e\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - AMLODIPINE BESYLATE tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=988e5acb-356e-4116-b6db-ab8468ed7234\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Norvasc (amlodipine besylate) tablet label\",\n      \"url\": \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2013/019787s054lbl.pdf\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

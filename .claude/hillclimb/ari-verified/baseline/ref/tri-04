@@ -1,0 +1,23 @@
+**Triage this as ESI 2 at minimum, and ESI 1 if the patient needs an immediate life-saving intervention such as airway protection or is unresponsive. Activate the stroke code at triage and go straight to CT.** At 50 minutes from last known well, the patient is well inside the 4.5-hour window for IV thrombolysis. A glucose of 104 rules out hypoglycemia as a stroke mimic. The ESI level comes from the standard ESI rules (a stroke-like deficit counts as "high-risk"); I didn't check those against a source today.
+
+**What happens next, in order:**
+
+1. **Stroke alert and quick assessment at the bedside.** Check airway, breathing and circulation, start IV access and draw labs, and get a weight (measured or estimated) for dosing. Do an NIHSS. Right face and arm weakness points to the left hemisphere, so also look for **aphasia, gaze deviation and right visual field loss**. Any of these suggests a large vessel occlusion (LVO) and a possible thrombectomy candidate.
+2. **Non-contrast head CT right away.** Door-to-imaging of ≤25 minutes is achievable in many kinds of hospitals [1]. Add CTA head and neck to look for LVO, since an occlusion makes the patient a thrombectomy candidate. CTA or perfusion imaging must not delay thrombolysis in an eligible patient within 4.5 hours [1].
+3. **IV thrombolysis if the deficit is disabling and there's no contraindication.** The 2026 AHA/ASA guideline recommends treating eligible patients with disabling deficits within 4.5 hours **whatever the NIHSS score**, without needing advanced imaging [1].
+   - **Tenecteplase 0.25 mg/kg IV bolus (max 25 mg)**, or **alteplase 0.9 mg/kg (max 90 mg)**. Both are Class 1, Level A [1].
+   - Door-to-needle target: ≤60 minutes (Class I, LOE A in the 2013 AHA/ASA guideline) [2]. Many centers now aim for 45 minutes or less; I didn't verify that figure today.
+   - **If the deficit is mild and non-disabling, don't give a thrombolytic** [1]. Dual antiplatelet therapy is the preferred treatment in that group [3].
+4. **Before giving the drug, confirm:**
+   - Anticoagulant use and when the last dose was taken. A DOAC within the past 7 days was not linked to more symptomatic hemorrhage in a national cohort [1], but follow your local protocol.
+   - Recent surgery, bleeding or prior intracranial hemorrhage.
+   - Don't delay treatment to look for cerebral microbleeds [1].
+5. **Blood pressure.** The pre-treatment limit is <185/110, from general knowledge and not checked today. After thrombolysis, keep SBP between 140 and 180; lowering to 130–140 didn't improve outcomes [1].
+6. **Thrombectomy if CTA shows an anterior-circulation LVO.** Go ahead even after thrombolysis, and start the transfer immediately if your site doesn't offer thrombectomy. The guideline asks hospitals to prioritize these transfers to cut door-in-door-out time [1].
+7. **Supportive care.** Keep the patient NPO until a swallow screen is done. Hold aspirin for 24 hours after thrombolysis, because early IV aspirin during thrombolysis increased bleeding without improving outcomes [1].
+
+{"ari_citation":"Stroke (AHA/ASA), 2026","n":1,"title":"2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke: A Guideline From the American Heart Association/American Stroke Association","doi_or_url":"10.1161/STR.0000000000000513","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Stroke (AHA/ASA), 2013","n":2,"title":"Guidelines for the Early Management of Patients With Acute Ischemic Stroke (AHA/ASA)","doi_or_url":"https://www.ahajournals.org/doi/pdf/10.1161/str.0b013e318284056a","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Stroke (AHA podcast), 2026","n":3,"title":"Stroke Alert February 2026","doi_or_url":"https://www.ahajournals.org/do/10.1161/podcast.20260217.20096/full/","pmid":"","evidence_class":"other"}
+{"ari_citation":"Stroke (AHA/ASA), 2026","n":4,"title":"Guidelines in Action: Extending the Treatment Window for Thrombolysis in Acute Ischemic Stroke","doi_or_url":"10.1161/STROKEAHA.125.053826","pmid":"","evidence_class":"other"}
+{"ari_followups":["Patient on apixaban last night — still give tenecteplase?","BP 200/115 — which agent to lower before lytic?","Which DAPT regimen if deficit is non-disabling?"]}

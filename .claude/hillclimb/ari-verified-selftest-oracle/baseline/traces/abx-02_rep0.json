@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Tertiary hospital in Texas, medicine floor. 54-year-old with MSSA bacteremia from a peripheral IV site. Cefazolin for 72 hours, repeat cultures negative at 48 hours, afebrile, TTE negative, no prosthetic material. Can I switch to oral therapy, and what total duration?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Identifies this as uncomplicated S. aureus bacteremia and names the criteria (endocarditis excluded, no implanted prosthesis, follow-up cultures negative within 2 to 4 days, defervescence within 72 hours, no metastatic infection)\n- States a minimum total of 14 days of therapy, counted from the first negative blood culture\n- Handles oral step-down honestly: says guidelines have traditionally required IV therapy and that oral switch is supported by trial evidence in low-risk patients (for example SABATO), without presenting it as settled standard for everyone\n- Recommends infectious diseases consultation"
+  }
+]

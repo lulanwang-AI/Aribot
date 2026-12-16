@@ -1,0 +1,24 @@
+**The corrected sodium is about 140 mEq/L using the Hillier factor (2.4), or 136 mEq/L using the Katz factor (1.6).** Either way it is in or near the normal range, so the low measured sodium is mostly from the high glucose pulling water into the blood (translocational hyponatremia), not true hypotonic hyponatremia.
+
+**Calculation:** glucose above 100 = 600 − 100 = 500 mg/dL, which is 5 × 100 mg/dL
+
+| Correction factor | Arithmetic | Corrected Na |
+|---|---|---|
+| Katz (1973): 1.6 mEq/L per 100 mg/dL [1] | 128 + (5 × 1.6) = 128 + 8 | **136** |
+| Hillier (1999): 2.4 mEq/L per 100 mg/dL [2] | 128 + (5 × 2.4) = 128 + 12 | **140** |
+| Hillier two-step: 1.6 up to 400, then 4.0 above 400 [2] | 128 + (3 × 1.6) + (2 × 4.0) = 128 + 4.8 + 8 | **≈141** |
+
+**Which factor to use:** According to PubMed, Hillier et al. raised glucose above 600 mg/dL in 6 healthy volunteers. Sodium fell by an average of 2.4 mEq/L for every 100 mg/dL rise in glucose, which is significantly more than the traditional 1.6 [2]. The drop was not linear: 1.6 worked well up to a glucose of 400 mg/dL, but above that a factor of 4.0 fit better [2]. At a glucose of 600, I would use 2.4, which gives 140. Keep in mind this came from a very small group of healthy volunteers, not patients in DKA or HHS.
+
+**Why it matters clinically:**
+- **Trend it as insulin lowers the glucose.** If the corrected sodium rises (for example above about 145), the patient has a real free-water deficit, which is common in HHS. Consider switching from 0.9% to 0.45% saline once they are no longer volume depleted.
+- **Effective osmolality** (BUN left out) = 2 × 128 + 600/18 ≈ 256 + 33 ≈ **289 mOsm/kg**. That is below the HHS threshold of >320, so if the patient's mental status is depressed, look for another cause. I worked this out from the standard formula; I did not check a source for the 320 cutoff this turn.
+- **Check for pseudohyponatremia.** Very high triglycerides or protein can make the sodium read falsely low on indirect ion-selective electrode analyzers. If that is possible, a blood gas sodium (direct ISE) will tell you.
+
+References (via PubMed):
+[1] Katz, NEJM 1973 — [DOI](https://doi.org/10.1056/NEJM197310182891607)
+[2] Hillier et al., Am J Med 1999 — [DOI](https://doi.org/10.1016/s0002-9343(99)00055-8)
+
+{"ari_citation":"N Engl J Med, 1973","n":1,"title":"Hyperglycemia-induced hyponatremia--calculation of expected serum sodium depression.","doi_or_url":"10.1056/NEJM197310182891607","pmid":"4763428","evidence_class":"other"}
+{"ari_citation":"Am J Med, 1999","n":2,"title":"Hyponatremia: evaluating the correction factor for hyperglycemia.","doi_or_url":"10.1016/s0002-9343(99)00055-8","pmid":"10225241","evidence_class":"observational"}
+{"ari_followups":["Is this DKA or HHS? Calculate anion gap.","When to switch to 0.45% saline?","Calculate free water deficit for this patient"]}

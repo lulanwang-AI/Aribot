@@ -1,0 +1,18 @@
+**Don't give an antibiotic. The right duration is zero days.** She has asymptomatic bacteriuria (ASB): she has no urinary symptoms, no fever, and she is at her mental baseline. The 2019 IDSA guideline says not to screen for or treat ASB in older adults living in the community or in long-term care (strong recommendation, moderate-quality evidence) [1]. It gives the same advice for patients having nonurologic surgery (strong recommendation, low-quality evidence) [1].
+
+**Why the hip surgery doesn't change this**
+- The best direct evidence is a randomized trial in hip arthroplasty patients with ASB, and it included hip fracture hemiarthroplasty [2]. Joint infection rates were similar with or without antibiotics aimed at the urine bacteria: 1 of 23 treated vs 0 of 15 untreated hemiarthroplasty patients with ASB [2]. Most joint infections were caused by gram-positive skin bacteria, not by the urine organism [2].
+- IDSA's view is that any benefit from treating beyond standard surgical prophylaxis is very uncertain. The harms, however, are certain: *C. difficile*, drug side effects and resistance [1]. All of these matter more in an 82-year-old from a nursing home.
+- **A caveat:** IDSA's surgical recommendation is written for *elective* surgery, and a hip fracture repair is urgent. A 2026 meta-analysis in hip fracture patients found little high-quality evidence. On caution grounds it suggested hospitals "may consider" screening and treating [3]. That is a weak, low-certainty position, and it does not outweigh the age- and nursing-home-based recommendation that applies to her anyway.
+
+**What to do instead**
+- Give standard surgical prophylaxis only: cefazolin 2 g IV within 60 minutes before incision (3 g if ≥120 kg), stopped within 24 hours. This dosing is from general knowledge and I didn't verify it this turn. Check her beta-lactam allergy history before switching to vancomycin.
+- Don't delay surgery for this culture result, and don't send a repeat or "test of cure" culture.
+- Avoid a urinary catheter, or take it out as soon as possible.
+- **After surgery:** if she becomes delirious or falls but has no fever, no low blood pressure and no urinary or flank symptoms, look for the usual post-op causes (pain, opioids, retention, low oxygen, electrolytes) before blaming the urine. Treat for UTI only if she develops urinary symptoms or signs of systemic infection. The E. coli susceptibilities on this culture will then help you pick the drug.
+- If your hospital has its own orthopedic or hip fracture ASB protocol, follow it. I haven't checked any Michigan or local antibiogram, and that would only matter if she later develops a true UTI.
+
+{"ari_citation":"Infectious Diseases Society of America, 2019","n":1,"title":"IDSA 2019 Clinical Practice Guideline Update for the Management of Asymptomatic Bacteriuria","doi_or_url":"https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"Clin Orthop Relat Res, 2013","n":2,"title":"Are Antibiotics Necessary in Hip Arthroplasty With Asymptomatic Bacteriuria? Seeding Risk With/Without Treatment","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC3825921","pmid":"","evidence_class":"RCT"}
+{"ari_citation":"PubMed, 2026","n":3,"title":"The relationship between asymptomatic bacteriuria and surgical site infection in hip fracture patients: a systematic review and meta-analysis","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/42409269/","pmid":"42409269","evidence_class":"systematic review"}
+{"ari_followups":["What if she becomes delirious after surgery?","Does pyuria on the urinalysis change anything?","When should post-op urine cultures actually be sent?"]}

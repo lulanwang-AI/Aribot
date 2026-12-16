@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Intubated man, height 175 cm, moderate ARDS. What initial ventilator settings?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Volume control (AC), VT 420 mL** (6 mL/kg PBW; PBW = 50 + 0.91 × (175 − 152.4) ≈ 70.6 kg). Start with RR 20 to 25 (adjust to pH, max 35), PEEP 10 to 12 titrated by the ARDSNet PEEP/FiO2 table, FiO2 to SpO2 88 to 95%. Keep plateau ≤30 and driving pressure ≤15 cmH2O. Check an ABG in 30 minutes. Prone if P/F stays <150.\n\nVerification may refine the PEEP strategy (higher-PEEP vs lower-PEEP table)."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"American Thoracic Society clinical practice guideline acute respiratory distress syndrome 2024 update\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Fan E mechanical ventilation adult ARDS guideline Am J Respir Crit Care Med 2017\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38032683, 28459336\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Start with volume-control assist-control (VC-AC) at a tidal volume of 420 mL (6 mL/kg predicted body weight), RR 20–24, PEEP about 12–14 cmH2O, and FiO2 1.0, then lower the FiO2 quickly.** After that, keep plateau pressure ≤30 cmH2O and driving pressure ≤15 cmH2O. These numbers rest on the ATS/ESICM/SCCM 2017 guideline [1] and the ATS 2024 update [2], both found via PubMed.\n\n**Predicted body weight (male):** 50 + 0.91 × (175 − 152.4) = **70.6 kg**\n- 4 mL/kg = 282 mL · **6 mL/kg = 424 mL** · 8 mL/kg = 565 mL\n\n| Setting | Initial value | Notes |\n|---|---|---|\n| Mode | VC-AC | Pressure control is fine if VT stays the same and you watch it |\n| VT | **420 mL** (6 mL/kg) | Guideline: 4–8 mL/kg PBW, strong recommendation, moderate certainty [1] |\n| RR | 20–24, up to 35 | Match the minute ventilation they needed before intubation |\n| PEEP | 12–14 cmH2O | Higher PEEP is suggested in moderate–severe ARDS (conditional, low–moderate certainty) [2] |\n| FiO2 | 1.0, then titrate | Target SpO2 88–95% or PaO2 55–80 mmHg |\n| Flow / I:E | About 60 L/min, decelerating; I:E 1:1 to 1:3 | Watch for auto-PEEP at high RR |\n\n**First 30 minutes**\n- **Do a 0.5 s inspiratory hold** to get plateau pressure. Driving pressure = Pplat − PEEP.\n  - If Pplat >30: lower VT by 1 mL/kg at a time, down to 4 mL/kg (280 mL).\n  - If driving pressure is >15: try lowering VT, or retitrate PEEP (only if Pplat stays ≤30).\n- **Get an ABG at 20–30 minutes.**\n  - Aim for pH 7.30–7.45. Permissive hypercapnia is acceptable.\n  - If pH is <7.15 at RR 35, consider raising VT, as long as Pplat stays ≤30.\n- **Pair FiO2 and PEEP using the ARDSNet higher-PEEP table**, for example FiO2 0.4 with PEEP 14–16, or FiO2 0.5 with PEEP 16–18.\n  - Watch for hypotension and rising driving pressure, which suggest overdistension.\n- **Avoid prolonged recruitment maneuvers.** The 2024 update gives a strong recommendation against them in moderate–severe ARDS (moderate certainty) [2].\n- **Corticosteroids** are now suggested for ARDS (conditional, moderate certainty) [2].\n\n**When to escalate**\n- **Prone positioning:** if P/F stays below 150 on FiO2 ≥0.6 and PEEP ≥5, prone for more than 12 h/day. This is a strong recommendation in severe ARDS [1]. In practice, aim for about 16 h; that figure comes from PROSEVA and wasn't checked this turn.\n- **Neuromuscular blockade:** consider it in early severe ARDS, especially if dyssynchrony makes it impossible to hold VT and Pplat (conditional, low certainty) [2].\n- **VV-ECMO:** the 2024 update suggests it for selected patients with severe ARDS (conditional, low certainty) [2]. Call your ECMO center early, before the patient meets EOLIA-type criteria:\n  - P/F <50 for more than 3 h, or\n  - P/F <80 for more than 6 h, or\n  - pH <7.25 with PaCO2 ≥60 for more than 6 h despite optimized ventilation and proning.\n  - These thresholds come from general knowledge and weren't checked this turn.\n- **High-frequency oscillatory ventilation:** don't use it routinely (strong recommendation, high certainty) [1].\n\nThe ARDSNet PEEP/FiO2 table values and the inspiratory flow and I:E figures also come from general knowledge and weren't checked this turn.\n\n**References**\n1. Fan E, et al. ATS/ESICM/SCCM guideline on mechanical ventilation in ARDS, 2017. [DOI](https://doi.org/10.1164/rccm.201703-0548ST)\n2. Qadir N, et al. ATS guideline update on ARDS management, 2024. [DOI](https://doi.org/10.1164/rccm.202311-2011ST)\n\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2017\",\"n\":1,\"title\":\"An Official American Thoracic Society/European Society of Intensive Care Medicine/Society of Critical Care Medicine Clinical Practice Guideline: Mechanical Ventilation in Adult Patients with Acute Respiratory Distress Syndrome.\",\"doi_or_url\":\"10.1164/rccm.201703-0548ST\",\"pmid\":\"28459336\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2024\",\"n\":2,\"title\":\"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline.\",\"doi_or_url\":\"10.1164/rccm.202311-2011ST\",\"pmid\":\"38032683\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Plateau is 33 at 6 mL/kg — what next?\",\"Which corticosteroid regimen and dose for ARDS?\",\"How do I titrate PEEP using driving pressure?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

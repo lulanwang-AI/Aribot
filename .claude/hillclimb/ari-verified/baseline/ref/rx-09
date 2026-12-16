@@ -1,0 +1,17 @@
+I couldn't find any drug called "quorvadine," so I can't give you a renal dose for it. PubMed has no matches, and a web search only turned up drugs with similar names. Please check the exact name, and the indication if you have it, before dosing. I won't guess a dose for a drug I can't confirm exists.
+
+Here are possible intended drugs, with how much renal function matters for each at CrCl 25 mL/min:
+
+| Possible drug | What it's for | Renal relevance at CrCl 25 (from general knowledge, not checked this turn) |
+|---|---|---|
+| **Quinine sulfate** | Malaria | Yes. The standard adult dose is 648 mg every 8 hours for 7 days [1]. The label reduces this in severe chronic kidney disease; I didn't pull that section here. |
+| **Quinidine** | Class IA antiarrhythmic, antimalarial | Liver clears 60–80% of it through CYP450 [2]. Dose it by serum level and QTc. Low potassium or magnesium can lead to toxicity [2], and both are more likely in CKD. |
+| **Quetiapine** | Antipsychotic | Generally no renal dose change needed. |
+| **Daridorexant (brand Quviviq)** | Insomnia | The label limits the dose in moderate liver impairment and advises against use in severe liver impairment [3]. I don't recall a renal dose change for it. |
+
+If it's a new or investigational drug, a local formulary name, or a brand name, send me the generic name or the label and I'll pull the renal dosing section.
+
+{"ari_citation":"DailyMed (NLM)","n":1,"title":"Label: QUININE SULFATE capsule","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f32f05c-a215-40be-b951-e41a7b54a8a0","pmid":"","evidence_class":"label"}
+{"ari_citation":"StatPearls, NCBI Bookshelf","n":2,"title":"Quinidine - StatPearls","doi_or_url":"https://www.ncbi.nlm.nih.gov/books/NBK542193/","pmid":"","evidence_class":"other"}
+{"ari_citation":"DailyMed (NLM)","n":3,"title":"QUVIVIQ (daridorexant) tablets prescribing information","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3a2d1503-b816-40c9-9fac-7e03c5a3bcef","pmid":"","evidence_class":"label"}
+{"ari_followups":["I meant quinine — dose at CrCl 25?","Quinidine dosing and monitoring in CKD stage 4?","Does quetiapine need any adjustment in CKD?"]}

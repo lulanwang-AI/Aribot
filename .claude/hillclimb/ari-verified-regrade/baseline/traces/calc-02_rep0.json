@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Wells score for PE: heart rate 108, hemoptysis, surgery two weeks ago. No leg swelling, no prior DVT or PE, no cancer, and PE is not my leading diagnosis."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Wells (PE), original:** HR >100 (+1.5), hemoptysis (+1), surgery within 4 weeks (+1.5) = **4.0**. All other items are 0.\n\n- **Two-tier:** ≤4, so **PE unlikely**. Get a D-dimer (age-adjusted if >50). If it is positive, get CTPA. PERC does not apply because HR, hemoptysis and recent surgery each fail it.\n- **Three-tier:** 2–6 is moderate probability.\n\n**Caveat:** 4.0 sits exactly on the cutoff. If PE becomes your leading diagnosis (+3) or there are signs of DVT (+3), the score becomes \"likely\" and you should go straight to CTPA."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Wells PS[Author] AND 2000 AND pulmonary embolism D-dimer simple clinical model\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"MDCalc Wells criteria pulmonary embolism\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"10744147\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Wells score = 4.0.** On the two-tier model that is **\"PE unlikely\"**, because the cutoff is ≤4.0, but it sits right on that line. On the three-tier model it is **moderate probability** (2–6). The next step is a **high-sensitivity D-dimer**, with CTPA if it is positive. A D-dimer taken 2 weeks after surgery will often be positive anyway.\n\n| Criterion | Present? | Points |\n|---|---|---|\n| Clinical signs/symptoms of DVT | No | 0 |\n| PE is the #1 diagnosis or equally likely | No | 0 |\n| Heart rate >100 (108) | Yes | +1.5 |\n| Immobilization ≥3 days or surgery in previous 4 weeks (2 weeks ago) | Yes | +1.5 |\n| Previous objectively diagnosed DVT/PE | No | 0 |\n| Hemoptysis | Yes | +1.0 |\n| Malignancy (treated within 6 months or palliative) | No | 0 |\n| **Total** | | **1.5 + 1.5 + 1.0 = 4.0** |\n\n**How to read it**\n- The original Wells derivation study (Ottawa cohort, PubMed) set PE unlikely at ≤4.0 and PE likely at >4.0. In that study, 7.8% of patients scoring ≤4 had PE. If their D-dimer was also negative, the PE rate fell to 2.2% in the derivation set and 1.7% in the validation set [1].\n- In MDCalc's figures, the PE-unlikely group (0–4) had a 12.1% incidence of PE and should get a high-sensitivity D-dimer. A D-dimer below threshold rules PE out, and one above it should lead to CTPA or V/Q [2]. In the three-tier model, the moderate group (2–6) had a 16.2% incidence, and either a high-sensitivity D-dimer or CTPA is reasonable [2].\n- Guidelines tend to prefer the two-tier model [2].\n\n**Points that matter for this patient**\n- **PERC does not apply.** The patient fails three PERC criteria: heart rate ≥100, hemoptysis and recent surgery. They also are not in the low-probability group PERC requires [3]. This part is from general knowledge applied to the case.\n- **A D-dimer may not help much.** Recent surgery raises D-dimer, and these assays are only about 50% specific [2]. A negative result still rules PE out. A positive one means CTPA, which is the likely outcome here. If you already expect a positive result, going straight to CTPA is reasonable, and the three-tier model allows it for moderate risk [2].\n- **Age-adjusted cutoff.** If the patient is over 50, use age × 10 µg/L for FEU assays (ACEP, Level B) [3].\n- **The score depends on one judgment call.** \"Alternative diagnosis less likely than PE\" is worth 3 points. If your view of the alternative changes, the score becomes 7.0, which is PE likely and means imaging directly. This is the subjective item in the rule, so document why you scored it 0.\n- **The derivation population** was ED and inpatient patients with suspected PE. The rule assumes you already suspect PE and should not be used to screen [2].\n\nCaution: hemoptysis plus tachycardia 2 weeks after surgery is a concerning pattern. Check vitals and SpO₂ for instability before you rely on the score.\n\n{\"ari_citation\":\"Thromb Haemost, 2000\",\"n\":1,\"title\":\"Derivation of a simple clinical model to categorize patients probability of pulmonary embolism: increasing the models utility with the SimpliRED D-dimer\",\"doi_or_url\":\"https://pubmed.ncbi.nlm.nih.gov/10744147/\",\"pmid\":\"10744147\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"MDCalc, 2026\",\"n\":2,\"title\":\"Wells' Criteria for Pulmonary Embolism Calculator\",\"doi_or_url\":\"https://www.mdcalc.com/calc/115/wells-criteria-pulmonary-embolism\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"ACEP via MDCalc\",\"n\":3,\"title\":\"Critical Issues in the Evaluation and Management of Adult Patients Presenting to the ED With Suspected Acute VTE\",\"doi_or_url\":\"https://www.mdcalc.com/guidelines/10132/acep/acute-venous-thromboembolic-disease\",\"pmid\":\"\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Would YEARS algorithm change management here?\",\"What's the age-adjusted D-dimer cutoff for a 68-year-old?\",\"Revised Geneva score with these findings?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Wells' Criteria for Pulmonary Embolism Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/115/wells-criteria-pulmonary-embolism\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Geneva Score (Revised) for Pulmonary Embolism Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/1750/geneva-score-revised-pulmonary-embolism\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Pulmonary Embolism Severity Index (PESI) Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/1304/pulmonary-embolism-severity-index-pesi\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Acute Pulmonary Embolism - StatPearls - NCBI Bookshelf - NIH\",\n      \"url\": \"https://www.ncbi.nlm.nih.gov/books/NBK560551/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Venous Thromboembolism (DVT/PE)\",\n      \"url\": \"https://www.mdcalc.com/collections/10937/venous-thromboembolism-dvt-pe\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Hestia Criteria for Outpatient Pulmonary Embolism Treatment Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/3918/hestia-criteria-outpatient-pulmonary-embolism-treatment\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Critical Issues in the Evaluation and Management of Adult Patients Presenting to the Emergency Department With Suspected Acute Venous Thromboembolic Disease Guideline\",\n      \"url\": \"https://www.mdcalc.com/guidelines/10132/acep/acute-venous-thromboembolic-disease\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Search Results for Diagnosis Pulmonary Embolism - MDCalc\",\n      \"url\": \"https://mdcalc.com/search?condition=Pulmonary+Embolism&page=1&purpose=Diagnosis\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"A study of modified Wells score for pulmonary embolism and age-adjusted D-dimer values in patients at risk for deep venous thrombosis - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC10657094/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Simplified PESI (Pulmonary Embolism Severity Index) Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/1247/simplified-pesi-pulmonary-embolism-severity-index\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

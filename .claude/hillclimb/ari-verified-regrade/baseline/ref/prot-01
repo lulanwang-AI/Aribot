@@ -1,0 +1,22 @@
+**Don't start insulin yet. Replace potassium first and start the drip once K is above 3.5 mmol/L.** The 2024 ADA/EASD/JBDS/AACE/DTS consensus says that when admission K is below 3.5, you give potassium at 10 mmol/h and delay insulin until K rises above 3.5. The reason is to avoid life-threatening arrhythmias and respiratory muscle weakness [1]. Insulin pushes potassium into cells and will drop K further from 3.2.
+
+**What to do now**
+- **Give KCl IV at about 10 mEq/h** [1]. Many ICU protocols go up to 20 mEq/h through a central line with cardiac monitoring. That's a local-practice choice; the consensus figure is 10.
+- **Recheck K every 1–2 h** until it's above 3.5. Get an ECG and check magnesium, because hypomagnesemia makes it hard to correct K. The ECG step is in the consensus [1]; the magnesium step is standard practice and wasn't in this source.
+- **Keep the fluids running** (500–1000 mL/h for the first 2–4 h unless the patient has cardiac or renal limits) [1]. Fluids alone typically lower glucose by about 50–70 mg/dL/h, so the short delay in insulin costs little [1].
+- **No bicarbonate.** It's only considered at pH below 7.0, and it would make the hypokalemia worse [1].
+
+**When K is above 3.5**
+- **Start a fixed-rate insulin infusion at 0.1 U/kg/h** [1]. Don't give a bolus; the consensus only uses one when IV access will be delayed.
+- **Keep K at 4–5 mmol/L** by adding 20–30 mEq of potassium per liter of fluid [1]. Recheck K 2 h after insulin starts, then every 4 h [1].
+- **When glucose falls below 250 mg/dL,** add 5–10% dextrose and cut insulin to 0.05 U/kg/h. Continue until ketoacidosis resolves: ketones below 0.6 mmol/L and pH at least 7.3 or bicarbonate at least 18 [1].
+
+**Context**
+- **The threshold changed.** The 2009 ADA statement used 3.3; the 2024 consensus uses 3.5 [1]. Some older order sets still say 3.3. At K 3.2 the answer is the same under both.
+- **Level of care:** bicarbonate of 9 is in the severe range, while pH 7.12 is moderate. Their table suggests ICU care for severe DKA [1].
+- **Evidence strength:** this is consensus recommendation, built largely on observational data and expert opinion [1]. Severe hypokalemia (2.5 or lower) during treatment was linked to about a threefold increase in inpatient mortality [1].
+
+Source: 2024 consensus report retrieved from PubMed ([DOI](https://doi.org/10.1007/s00125-024-06183-8)).
+
+{"ari_citation":"Diabetologia, 2024","n":1,"title":"Hyperglycaemic crises in adults with diabetes: a consensus report","doi_or_url":"10.1007/s00125-024-06183-8","pmid":"38907161","evidence_class":"guideline"}
+{"ari_followups":["Max safe KCl rate peripheral vs central line?","Should I give basal glargine during the insulin drip?","Balanced crystalloid or normal saline for this patient?"]}

@@ -1,0 +1,64 @@
+[
+  {
+    "role": "user",
+    "content": "Newly resected glioblastoma heading to chemoradiation. MRI or CT for post-op assessment and for radiation planning, and when?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**MRI, not CT, for both.**\n\n- **Post-op:** MRI brain with and without gadolinium within **48–72 h** of surgery to assess extent of resection before enhancement from surgery appears. Include DWI to identify peri-cavity infarct, which can enhance later and mimic progression.\n- **Planning:** CT simulation fused with a **fresh contrast MRI (T1 post-contrast, T2/FLAIR)** acquired close to simulation, ideally within about 2 weeks. Chemoradiation typically starts 3–6 weeks post-op.\n\nVerification may tighten the ESTRO-EANO 2023 timing window."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ESTRO-EANO guideline target delineation glioblastoma\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"early postoperative MRI glioblastoma timing 48 hours extent of resection\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"37059335, 42928533, 41057143\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"postoperative MRI glioblastoma standardized brain tumor imaging protocol RANO\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38879476, 23445331\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Use MRI for both. CT is only the dose-calculation dataset at simulation.**\n\n1. **Post-op assessment:** contrast MRI within 48 h of surgery (72 h at the latest) to measure residual enhancing tumour.\n2. **RT planning:** CT simulation in the mask, registered to a contrast-enhanced T1 MRI and a FLAIR/T2 MRI. If the post-op scan is more than about 2–3 weeks old by the time you simulate, get a fresh planning MRI.\n\nThe targets are drawn on the post-op contrast T1 MRI. The ESTRO-EANO 2023 guideline recommends a single target volume: the resection cavity plus any residual enhancement on contrast T1, with a 15 mm margin, no cone-down, and a planning margin usually ≤3 mm when image-guided RT is used [1].\n\n**1. Early post-op MRI: what to look for**\n- **Timing:** within 24–48 h, before post-surgical enhancement starts. Benign enhancement at the cavity edge, often thin and linear, tends to appear after about 72 h and can mimic residual tumour, so the scan loses value after that point.\n- **Sequences:** 3D T1 before and after gadolinium (so blood products, which are bright on T1 before contrast, aren't mistaken for enhancement), FLAIR/T2, diffusion (DWI/ADC) and susceptibility-weighted or T2* imaging.\n- **Why diffusion matters:** areas of restricted diffusion next to the cavity are post-op infarcts. They often enhance 2–6 weeks later and are a common cause of false \"progression\" on the scan after chemoradiation.\n- This scan sets extent of resection (gross total vs subtotal) and is the baseline for RANO response assessment.\n\n**2. RT planning (CT simulation plus MRI fusion)**\n- RT usually starts about 3–6 weeks after surgery. Glioblastoma can grow between surgery and RT: some patients show rapid early progression within weeks of resection, and planning on an old scan can miss it [2].\n- If the 48 h scan is more than about 2–3 weeks old at simulation, repeat the contrast T1 and FLAIR close to simulation. It catches early progression, and it captures the cavity after it has shrunk or shifted.\n- **Contouring:**\n  - GTV = cavity plus residual enhancement.\n  - CTV = GTV + 15 mm, trimmed at anatomic barriers.\n  - FLAIR is not routinely included in the European approach [1].\n  - Some US practice (RTOG/NRG-style plans) still uses two phases, treating FLAIR + 2 cm and then boosting the enhancing volume. That is a real point where the European guideline and some US practice differ.\n\n**3. If MRI is contraindicated** (non-conditional device, severe claustrophobia, gadolinium reaction)\n- Contrast-enhanced CT is a markedly worse substitute: it underestimates residual tumour and gives poor margins.\n- Before falling back on CT, check whether the device is MR-conditional and consider premedication or anaesthesia.\n- Amino-acid PET (FET or methionine) can add information for target definition where available, but it remains investigational for routine planning [2].\n- Renal function rarely stops gadolinium. Group II agents carry very low NSF risk even at low eGFR (ACR group framework, not checked this turn).\n\n**4. After chemoradiation**\n- First MRI about 4 weeks after RT is the new baseline.\n- New enhancement within 12 weeks of RT should be read as possible pseudoprogression under RANO, not progression, unless it is clearly outside the high-dose field.\n\n**What I checked:** the ESTRO-EANO target-definition guidance [1] was confirmed from PubMed this turn. The 48–72 h window, the sequence list, the timing of a repeat planning MRI and the RANO 12-week rule are standard practice from general knowledge. I did not retrieve NCCN CNS or ACR Appropriateness Criteria text this turn. Your radiologist's report governs the extent-of-resection call.\n\n{\"ari_citation\":\"Radiother Oncol, 2023\",\"n\":1,\"title\":\"ESTRO-EANO guideline on target delineation and radiotherapy details for glioblastoma\",\"doi_or_url\":\"10.1016/j.radonc.2023.109663\",\"pmid\":\"37059335\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"BMC Cancer, 2024\",\"n\":2,\"title\":\"11C-methionine in the diagnostics and management of glioblastoma patients with rapid early progression: nonrandomized, open label, prospective clinical trial (GlioMET)\",\"doi_or_url\":\"10.1186/s12885-024-12469-2\",\"pmid\":\"38879476\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"How do I distinguish pseudoprogression from true progression?\",\"Hypofractionated regimen for elderly or poor-KPS glioblastoma?\",\"Role of FET-PET in planning or recurrence?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

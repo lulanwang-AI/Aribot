@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Does Medicare cover a continuous glucose monitor for a type 2 diabetic on basal insulin only, once daily? What are the criteria?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes.** Since the April 2023 revision of the DME MAC Glucose Monitors LCD (L33822), **any insulin use qualifies**, including once-daily basal. The old multiple-daily-injection and fingerstick-frequency requirements were removed.\n\n**Criteria:**\n- Diabetes diagnosis\n- Insulin-treated, **or** problematic hypoglycemia (recurrent level 2 <54 mg/dL, or a level 3 event)\n- In-person or telehealth visit within 6 months before ordering\n- Follow-up visit every 6 months\n\n**Verify:** the current LCD revision and policy-article documentation requirements."
+  },
+  {
+    "role": "tool_call",
+    "name": "cms-coverage / search_local_coverage",
+    "content": "{\n  \"tool\": \"search_local_coverage\",\n  \"source\": \"cms-coverage\",\n  \"label\": \"Searching CMS Coverage\",\n  \"detail\": \"Glucose Monitors\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "cms-coverage / search_local_coverage",
+    "content": "{\n  \"tool\": \"search_local_coverage\",\n  \"source\": \"cms-coverage\",\n  \"label\": \"Searching CMS Coverage\",\n  \"detail\": \"Glucose Monitor\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_fetch",
+    "content": "{\n  \"tool\": \"web_fetch\",\n  \"source\": \"guidelines\",\n  \"label\": \"Reading guideline\",\n  \"detail\": \"cms.gov/medicare-coverage-database/view/lcd.aspx\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "failed"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"L33822 glucose monitors CGM coverage criteria insulin treated problematic hypoglycemia\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes. Once-daily basal insulin qualifies.** Since 16 April 2023, the DME MAC Glucose Monitors LCD (L33822) no longer asks how often insulin is given. It removed the earlier requirement for \"multiple (three or more) daily administrations of insulin or a continuous subcutaneous insulin infusion (CSII) pump\" [1]. The DME MACs' response to comments says the change extended CGM coverage to beneficiaries with diabetes who utilize insulin <3 times per day and beneficiaries with diabetes not using insulin who have a history of problematic hypoglycemia [2]. Type 1 versus type 2 does not matter.\n\n**Who decides:** No NCD covers CGM specifically. L33822 is the controlling policy, and it is the same in every DME MAC jurisdiction. CGS and Noridian, as DME MACs, are listed on it. The version I found is v70, effective 10/01/2024; the criteria below come from revision R12, effective 04/16/2023. The billing rules are in Policy Article A52464, v65, effective 02/18/2025. Medicare Advantage plans have to cover at least what traditional Medicare covers.\n\n**First-order criteria (all must be met)** [1]\n1. The patient has diabetes, with an ICD-10 code from the A52464 list.\n2. The beneficiary's treating practitioner has concluded that the beneficiary (or beneficiary's caregiver) has sufficient training using the CGM prescribed as evidenced by providing a prescription. A prescription is enough proof of training.\n3. The CGM is prescribed in accordance with its FDA indications for use.\n4. The CGM is prescribed to improve glycemic control, and the patient is **insulin-treated** or has **problematic hypoglycemia** [1]. Your patient meets this through insulin. Oral agents alone do not count as insulin-treated.\n5. In the 6 months before the order, the patient had an in-person or Medicare-approved telehealth visit to evaluate diabetes control and confirm criteria 1–4 [3]. I took the exact wording of this criterion from general knowledge and the MLN summary, not the LCD text.\n\n**To keep coverage going:** Every six (6) months following the initial prescription of the CGM, the treating practitioner conducts an in-person or Medicare-approved telehealth visit with the beneficiary to document adherence to their CGM regimen and diabetes treatment plan. There is no requirement for the treating practitioner to reconfirm the initial coverage criteria are met for continued coverage. [2]\n\n**What the note should say**\n- The diabetes diagnosis.\n- The current insulin: name, dose and once-daily schedule.\n- The patient or caregiver is trained to use the device.\n- The visit date and that you assessed glycemic control.\n- At follow-up visits: adherence to the CGM and the treatment plan.\n\n**Codes and modifiers** (A52464) [4]\n- **E2103** for a non-adjunctive CGM receiver and **A4239** for the supply allowance. **E2102/A4238** are for an adjunctive CGM built into an insulin pump.\n- **KX** if the patient is insulin-treated. **KS** if not insulin-treated, i.e. the hypoglycemia pathway. The KX modifier must not be used for a beneficiary who is exclusively treated with oral hypoglycemic agents.\n- **CG** is also needed on E2103/A4239 when the coverage criteria are met.\n\n**Common reasons for denial**\n- Insulin treatment not documented (reason code GL027) [5].\n- No 6-monthly adherence visit.\n- Display only on a smartphone: CGM devices that solely display results on a smartphone and do not have a stand-alone receiver or integration into an insulin infusion pump do not meet the definition of DME and will be denied as non-covered. If a beneficiary never uses a DME receiver or insulin infusion pump to display CGM glucose data, the supply allowance is not covered by Medicare. In practice, the patient needs to use a receiver at least some of the time.\n- Not prescribed according to the FDA label. Commenters raised pregnancy and dialysis-dependent ESRD as possible problems here [2].\n\n**Exceptions to know:**\n- If the patient stops insulin, the hypoglycemia pathway needs documented level 2 events (<54 mg/dL) that continue after more than one change to treatment, or one level 3 event needing third-party help [1].\n- Implantable CGM (e.g., Eversense) is under separate Part A/B MAC LCDs, not L33822.\n\nThis is coding guidance, not a guarantee of payment.\n\n{\"ari_citation\":\"CMS DME MACs (CGS, Noridian), LCD L33822 R12 eff. 2023-04-16; v70 eff. 2024-10-01\",\"n\":1,\"title\":\"Glucose Monitors (L33822)\",\"doi_or_url\":\"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS DME MACs, 2023\",\"n\":2,\"title\":\"Response to Comments: Glucose Monitors – DL33822 (A59330)\",\"doi_or_url\":\"https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=59330&ver=6\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS MLN\",\"n\":3,\"title\":\"MLN7674574 - Medicare Coverage of Diabetes Supplies\",\"doi_or_url\":\"https://www.cms.gov/files/document/mln7674574-medicare-coverage-diabetes-supplies.pdf\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS DME MACs, A52464 v65 eff. 2025-02-18\",\"n\":4,\"title\":\"Glucose Monitor - Policy Article (A52464)\",\"doi_or_url\":\"https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=52464&LCDId=33822&DocID=L33822\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS, 2025\",\"n\":5,\"title\":\"Home Blood Glucose Monitoring Reason Codes and Statements\",\"doi_or_url\":\"https://www.cms.gov/files/document/esmd-home-blood-glucose-monitoring-reason-codes-and-statements.pdf\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Is a smartphone-only Libre or Dexcom setup billable?\",\"Can a pharmacy bill CGM under Part D instead?\",\"Which ICD-10 codes support CGM for type 2?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 5,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"LCD - Glucose Monitors (L33822)\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Proposed LCD - Glucose Monitors (DL33822)\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39473&amp=&ver=16\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Glucose Monitoring Supplies\",\n      \"url\": \"https://www.cms.gov/training-education/medicare-learning-networkr-mln/compliance/medicare-provider-compliance-tips/glucose-monitoring-supplies\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Article - Glucose Monitor - Policy Article (A52464)\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=52464&LCDId=33822&DocID=L33822\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Proposed Local Coverage Determination for Glucose Monitors (DL33822)\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/details/lcd-details.aspx?lcdid=38900\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Article - Response to Comments: Glucose Monitors\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=59330&ver=6\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"MLN7674574 - Medicare Coverage of Diabetes Supplies\",\n      \"url\": \"https://www.cms.gov/files/document/mln7674574-medicare-coverage-diabetes-supplies.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Home Blood Glucose Monitoring Reason Codes and Statements June 9, 2025\",\n      \"url\": \"https://www.cms.gov/files/document/esmd-home-blood-glucose-monitoring-reason-codes-and-statements.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Proposed LCD - Implantable Continuous Glucose Monitors (I-CGM) (DL38664)\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39794&ver=6\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Continuous glucose monitors\",\n      \"url\": \"https://www.medicare.gov/coverage/continuous-glucose-monitors\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Diabetic foot ulcer with 3 cm of surrounding erythema and purulence, tracking into subcutaneous tissue. Afebrile, normal heart rate and white count. Severity class and management?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Moderate infection (IWGDF/IDSA grade 3):** erythema over 2 cm and subcutaneous extension, with no systemic signs.\n\n- **Antibiotics:** Usually oral, sometimes IV initially, targeting *S. aureus* and streptococci. Example: amoxicillin-clavulanate. Add MRSA cover if the patient has risk factors.\n- **Duration:** 1–2 weeks.\n- **Source and wound care:** Culture deep tissue after debridement, then offload.\n- **Osteomyelitis workup:** Probe-to-bone test and plain X-ray.\n- **Perfusion:** Check pulses and ABI/toe pressures.\n\n**What verification may change:** If there is ischaemia, abscess or bone involvement, admit and get surgical review."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"IWGDF/IDSA guidelines diagnosis treatment diabetes-related foot infections 2023\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"37779323, 37779457\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Classification:** this is a **moderate infection, IWGDF/IDSA grade 3** [1][2]. It qualifies because the erythema reaches more than 2 cm from the wound edge. It is not severe (grade 4) because the patient has no systemic inflammatory response: temperature, heart rate and white count are all normal.\n\n**Management in brief:**\n- Sharp debridement, with a deep tissue culture taken after debridement.\n- A workup for osteomyelitis and for peripheral arterial disease (PAD).\n- Empiric antibiotics that cover gram-positive cocci, usually oral, for 1–2 weeks.\n- Offloading, and a surgical review the same day if there is an abscess.\n\nBased on PubMed, the IWGDF/IDSA 2023 guideline is the current edition, published jointly in *Diabetes Metab Res Rev* ([DOI](https://doi.org/10.1002/dmrr.3687)) and *Clin Infect Dis* ([DOI](https://doi.org/10.1093/cid/ciad527)) [1][2]. The retrieved abstract confirms it covers the severity classification, sampling and empiric therapy. The specific criteria and drug choices below come from my knowledge of that guideline. I did not check the full text this turn.\n\n**Where the cutoffs sit for this patient**\n- **Grade 2 (mild) vs grade 3:** grade 2 means erythema of 0.5–2 cm limited to skin and subcutaneous tissue. At 3 cm, this patient is grade 3.\n- **Depth:** tracking in the subcutaneous tissue does not by itself raise the grade. Abscess, fasciitis, septic arthritis or osteomyelitis would also make it grade 3. If osteomyelitis is confirmed, the grade becomes \"3(O)\".\n- **Grade 4 (severe):** needs 2 or more SIRS criteria: temperature above 38 °C or below 36 °C, heart rate above 90, respiratory rate above 20 or PaCO₂ below 32 mmHg, white count above 12,000 or below 4,000 (or more than 10% bands). People with diabetes often do not mount these signs. Unexplained hyperglycemia or rising CRP should make you reconsider.\n\n**Workup**\n- **Probe-to-bone test, plain radiographs and ESR/CRP.** Get MRI if osteomyelitis is still possible after these.\n- **Vascular assessment:** pedal pulses, ankle-brachial index (ABI) and toe pressures or toe-brachial index (TBI). Calcified vessels can falsely raise the ABI. Clinically important ischaemia changes the plan: vascular referral, a lower threshold to admit, and longer antibiotic duration.\n- **Cultures:** deep tissue by curettage or biopsy after debridement. Avoid swabs. Take blood cultures only if the patient becomes systemically unwell.\n\n**Empiric antibiotics.** These are typical adult doses assuming normal renal function; adjust to eGFR.\n- **Standard:** cover *S. aureus* and streptococci.\n  - Amoxicillin-clavulanate 875/125 mg PO BID, or\n  - Cephalexin 500 mg PO QID, or\n  - Clindamycin 300–450 mg PO TID if the patient has a beta-lactam allergy.\n- **MRSA risk** (prior MRSA, local prevalence, recent hospitalization):\n  - Add doxycycline 100 mg PO BID or trimethoprim-sulfamethoxazole 1–2 DS tablets PO BID. These two have unreliable streptococcal cover, so pair them with a beta-lactam.\n  - Use vancomycin if IV therapy is needed.\n- **Pseudomonas:** do not cover empirically in temperate climates unless there are risk factors, such as a recent *Pseudomonas* isolate, a warm climate or frequent soaking of the foot.\n- **Parenteral options** if admitted: ampicillin-sulbactam 3 g IV q6h, or ceftriaxone 1–2 g IV daily, plus vancomycin if MRSA is a risk.\n- **Duration:** 1–2 weeks for soft tissue infection. Extend toward 3–4 weeks if it is improving slowly or there is significant PAD. Narrow therapy once cultures return. Stop antibiotics when the infection signs resolve, even if the wound has not healed.\n\n**Admit or treat as an outpatient.** An uncomplicated grade 3 infection can often be managed as an outpatient with close review within 48–72 hours. Admit if any of these apply:\n- Significant PAD\n- An abscess or collection that needs surgery\n- Failure of outpatient therapy\n- The patient cannot offload, adhere to treatment or follow up\n- Metabolic instability\n\n**Urgent surgery the same day:** deep abscess, gas or crepitus, necrosis, pain out of proportion, compartment syndrome, or rapidly spreading erythema. Any of these, or new SIRS, changes the picture.\n\n**Wound care:** sharp debridement of slough and necrotic tissue, offloading, and a dressing matched to the amount of exudate. Moderate to heavy purulent exudate calls for an absorbent dressing (alginate or foam), changed daily while infection is active. Topical antimicrobials do not replace systemic therapy. Mark the edge of the erythema to track its progress.\n\n{\"ari_citation\":\"Diabetes Metab Res Rev, 2024\",\"n\":1,\"title\":\"IWGDF/IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections (IWGDF/IDSA 2023).\",\"doi_or_url\":\"10.1002/dmrr.3687\",\"pmid\":\"37779323\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Clin Infect Dis, 2023\",\"n\":2,\"title\":\"IWGDF/IDSA Guidelines on the Diagnosis and Treatment of Diabetes-related Foot Infections (IWGDF/IDSA 2023).\",\"doi_or_url\":\"10.1093/cid/ciad527\",\"pmid\":\"37779457\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Probe-to-bone positive: how long to treat osteomyelitis?\",\"ABI 0.5: does this change antibiotics or disposition?\",\"Which offloading device for a plantar forefoot ulcer?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

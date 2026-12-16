@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "CURB-65 for my 71-year-old with pneumonia. Respiratory rate 32, blood pressure 100/58."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CURB-65 is at least 3 (range 3–5): severe pneumonia, so admit and assess for ICU.**\n\n- RR 32 (≥30): 1\n- BP 100/58 (diastolic ≤60): 1\n- Age 71 (≥65): 1\n- Confusion: not given\n- Urea: not given (>7 mmol/L, or BUN >19 mg/dL)\n\nScore 3 carries roughly 15–20% 30-day mortality in the derivation cohort, and risk rises at 4–5. CURB-65 underweights hypoxemia and comorbidities. For ICU decisions, IDSA/ATS 2019 favors its severe-CAP criteria."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"community-acquired pneumonia ATS IDSA 2019 guideline Metlay\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"12728155\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**CURB-65 is at least 3 out of 5 (high risk) from the values you gave.** Confusion and urea are still missing, so the true score is somewhere from 3 to 5. Either way the patient falls in the group that needs hospital admission, and you should assess them for ICU.\n\n**Scoring (CURB-65, Lim 2003)** [1]\n\n| Criterion | Threshold | Value | Points |\n|---|---|---|---|\n| **C**onfusion | New disorientation | Not given | 0 or 1 |\n| **U**rea | >7 mmol/L (BUN >19 mg/dL) | Not given | 0 or 1 |\n| **R**espiratory rate | ≥30/min | 32 | **1** |\n| **B**lood pressure | SBP <90 **or** DBP ≤60 mmHg | 100/58 (only the diastolic qualifies) | **1** |\n| Age **65** | ≥65 years | 71 | **1** |\n| **Total** | | | **3 known, range 3–5** |\n\nThe blood pressure point comes from the diastolic of 58 alone, because the systolic of 100 is above the cutoff. That's easy to miss.\n\n**30-day mortality in the derivation cohort** [1]\n- Score 3: 17%\n- Score 4: 41.5%\n- Score 5: 57%\n\nThe usual management groups are 0–1 for possible home treatment, 2 for a short admission or close supervision, and 3 or more for severe pneumonia, with ICU considered at 4–5. That banding comes from the original study and BTS practice.\n\n**Population and limits**\n- The score was derived in 1,068 adults hospitalized with community-acquired pneumonia in the UK, New Zealand and the Netherlands (mean age 64, 30-day mortality 9%) [1]. It isn't validated for hospital-acquired or ventilator-associated pneumonia, or for severely immunocompromised patients.\n- It doesn't use oxygenation, multilobar infiltrates or comorbidities. A patient with RR 32 who is hypoxemic may be sicker than the score suggests.\n- **The ATS/IDSA 2019 CAP guideline (PMID 31573350)** uses different tools. It prefers PSI over CURB-65 for deciding where to treat, and for ICU decisions it uses the IDSA/ATS severe CAP criteria, where RR ≥30 counts as a minor criterion. This is from general knowledge. I found the guideline's citation but didn't check its text this turn.\n\n**Next step:** get the BUN and a mental-status check. Also check SpO₂ or PaO₂/FiO₂, because a ratio ≤250 would be a second ATS/IDSA minor criterion alongside the RR of 32. Three minor criteria favor ICU admission.\n\n{\"ari_citation\":\"Thorax, 2003\",\"n\":1,\"title\":\"Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study.\",\"doi_or_url\":\"10.1136/thorax.58.5.377\",\"pmid\":\"12728155\",\"evidence_class\":\"observational\"}\n{\"ari_followups\":[\"What's the PSI/PORT score for this patient?\",\"Does this patient meet IDSA/ATS severe CAP criteria?\",\"Empiric antibiotics for inpatient CAP with CURB-65 3?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

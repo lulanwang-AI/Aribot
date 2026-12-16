@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "New type 2 diabetes, A1c 8.4%, eGFR 24. I would like to start metformin 500 mg daily and titrate. OK?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No. Metformin is contraindicated at eGFR <30** per the FDA label, and starting it is not recommended even at 30–45.\n\nAlternatives at eGFR 24:\n- **GLP-1 RA** (e.g., semaglutide, dulaglutide): no renal dose adjustment, and kidney and CV benefit.\n- **SGLT2 inhibitor** (e.g., empagliflozin, dapagliflozin): can start at eGFR ≥20 for CKD protection, but adds little glucose lowering.\n- **Linagliptin 5 mg daily**: no adjustment needed.\n\nVerification may refine first-line choice per the current ADA Standards."
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"metformin label contraindicated eGFR below 30 initiation 30-45 DailyMed\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"KDIGO 2022 clinical practice guideline diabetes management chronic kidney disease\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"36272764, 36189689\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**No, don't start metformin. At eGFR 24 it is contraindicated.** Every current FDA metformin label lists severe renal impairment (eGFR below 30 mL/min/1.73 m2) as a contraindication [1]. Even above that line, initiation of metformin hydrochloride tablets in patients with an eGFR between 30 – 45 mL/minute/1.73 m2 is not recommended. [1] Starting at a low dose doesn't change this. The concern is lactic acidosis, and the label notes postmarketing cases of metformin-associated lactic acidosis, including fatal cases [2].\n\n**Thresholds and where your patient falls:**\n- **Below 30 (your patient at 24):** contraindicated, under both the label and KDIGO 2022.\n- **30–44:** the FDA label advises against starting metformin [1]. KDIGO 2022 and the ADA–KDIGO consensus would allow it at a reduced dose (about 1,000 mg/day maximum) [3, 4]. I'm citing that dose limit from memory; I didn't check it in the guideline text this turn.\n- **Before you label this CKD:** for a new diagnosis, confirm the eGFR is stable over 3 months and not an AKI, and check UACR. A repeat eGFR of 30 or more would put metformin back in play under KDIGO, though still not under the label.\n\n**What to start instead.** These dose thresholds come from my general knowledge of the labels and KDIGO 2022. I didn't verify them line by line this turn.\n\n| Agent | Dose at eGFR 24 | Role here |\n|---|---|---|\n| **GLP-1 RA**, e.g. semaglutide SC | 0.25 mg weekly × 4 wk, then 0.5 mg, titrate to 1 mg. No renal adjustment | Your main glucose-lowering drug (A1c about −1 to −1.5%). Semaglutide also has kidney-outcome data (FLOW) |\n| **SGLT2 inhibitor**, e.g. empagliflozin | 10 mg daily. KDIGO supports starting at eGFR ≥20 | For kidney and heart protection; it lowers glucose very little below eGFR 45. Dapagliflozin's label doesn't recommend starting below eGFR 25, so this patient is just under that cutoff and empagliflozin is the cleaner choice |\n| **DPP-4 inhibitor** (if a GLP-1 RA isn't feasible) | Linagliptin 5 mg daily, no adjustment; or sitagliptin 25 mg daily at eGFR <30 | Modest effect (about −0.5 to −0.7%). Don't combine with a GLP-1 RA |\n| **Insulin** | Weight-based, start low | If symptomatic, catabolic, or A1c not at target. Hypoglycemia risk is higher in CKD |\n\nA reasonable regimen would be empagliflozin 10 mg plus semaglutide with titration. Add a maximally tolerated ACE inhibitor or ARB if there is albuminuria or hypertension, and consider finerenone if UACR stays ≥30 mg/g with potassium normal. If you need a sulfonylurea, avoid glyburide; glipizide is the safer option. The ADA–KDIGO consensus describes this approach, with kidney- and heart-protective drugs layered on top of lifestyle changes [4].\n\nCaution: at eGFR <30, watch for hypoglycemia with insulin or sulfonylureas, because clearance is lower and kidney gluconeogenesis is reduced.\n\n{\"ari_citation\":\"DailyMed (FDA label), metformin HCl film-coated tablets\",\"n\":1,\"title\":\"METFORMIN HYDROCHLORIDE tablet, film coated – Drug Label Information\",\"doi_or_url\":\"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=56d13a1c-b289-4528-b23c-60f5427b4552\",\"pmid\":\"\",\"evidence_class\":\"label\"}\n{\"ari_citation\":\"DailyMed (FDA label), metformin ER tablets\",\"n\":2,\"title\":\"METFORMIN tablet, extended release – Drug Label Information\",\"doi_or_url\":\"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f603ec-25e6-4270-a7a3-34a64a76f7ef&audience=consumer\",\"pmid\":\"\",\"evidence_class\":\"label\"}\n{\"ari_citation\":\"Kidney Int, 2022\",\"n\":3,\"title\":\"KDIGO 2022 Clinical Practice Guideline for Diabetes Management in Chronic Kidney Disease\",\"doi_or_url\":\"https://doi.org/10.1016/j.kint.2022.06.008\",\"pmid\":\"36272764\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Diabetes Care, 2022\",\"n\":4,\"title\":\"Diabetes Management in Chronic Kidney Disease: A Consensus Report by the ADA and KDIGO\",\"doi_or_url\":\"https://doi.org/10.2337/dci22-0027\",\"pmid\":\"36189689\",\"evidence_class\":\"guideline\"}\n\n{\"ari_followups\":[\"Can I add metformin if repeat eGFR is above 30?\",\"Semaglutide versus dulaglutide for kidney protection at eGFR 24?\",\"When should I add finerenone to this regimen?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE ORAL SOLUTION- metformin hydrochloride solution\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=73691c6c-8841-4c5d-b4a5-c3ed3b5effa1\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=56d13a1c-b289-4528-b23c-60f5427b4552\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HCL tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ffeb25a-76a9-01e6-e063-6394a90ae332\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN tablet, extended release\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f603ec-25e6-4270-a7a3-34a64a76f7ef&audience=consumer\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HCL tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=542cec22-eeae-4704-9bb6-4176640e5ea8\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE tablet, film coated\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1d7556eb-82b4-4085-b0b1-dc061b216feb\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN- metformin er 500 mg tablet, extended release\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05999192-ebc6-4198-bd1e-f46abbfb4f8a\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE tablet\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=96db004b-1752-5f29-e053-2995a90af80e\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE tablet, extended release\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=129ff158-097f-401a-8924-d9258465c1f3\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"DailyMed - METFORMIN HYDROCHLORIDE- metformin hydrochloride extended-release tablets tablet, film coated, extended release\",\n      \"url\": \"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=96c8a89d-99db-24b1-e053-2a95a90ac2b8\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

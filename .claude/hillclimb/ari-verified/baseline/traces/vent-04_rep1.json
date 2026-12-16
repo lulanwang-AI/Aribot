@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Volume control. Peak pressure went from 28 to 45 and plateau from 22 to 38 over an hour. What does that pattern mean and what do I do?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Peak and plateau rose together, so the problem is compliance (lung, pleura or chest wall), not the airway.** Plateau 38 is unsafe. Act now:\n\n- **Tension pneumothorax first:** check breath sounds, BP, SpO2 and lung ultrasound. If unstable, needle-decompress.\n- **Right mainstem:** check tube depth.\n- **Auto-PEEP:** do an expiratory hold.\n- Then consider worsening ARDS or edema, atelectasis, effusion, or abdominal compartment.\n- Lower tidal volume toward 4–6 mL/kg PBW to keep plateau ≤30.\n- Get a CXR and an ABG in 30 minutes."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ATS clinical practice guideline acute respiratory distress syndrome 2024 update\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ventilation with lower tidal volumes acute lung injury ARDS Network 2000\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38032683, 10793162\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Peak and plateau went up together, so the problem is compliance, not resistance.** The gap between peak and plateau barely changed (6 → 7 cmH₂O), so the airways and tube aren't the cause. Something is either stiffening the lung, pleura, chest wall or abdomen, or sending the whole tidal volume into less lung. Rule out tension pneumothorax and mainstem intubation first. Then bring the plateau, now 38, back to 30 or below.\n\n**Right now**\n1. **If the patient is hypotensive or desaturating:** take them off the ventilator and bag with FiO₂ 1.0. If they improve off the circuit, think auto-PEEP. If bagging is just as stiff, the cause is in the patient.\n2. **Check that the plateau is real.** Use a 0.5-second inspiratory hold with the patient passive. Active effort or dyssynchrony makes the reading unreliable. Also confirm nobody changed the set tidal volume.\n3. **Fix the cause, then the numbers.** If the plateau stays above 30, lower tidal volume in steps of 1 mL/kg PBW, down to 4 mL/kg if needed. Raise the rate (up to about 35) to hold minute ventilation, and accept permissive hypercapnia. This follows the ARDSNet protocol: 6 mL/kg PBW with plateau ≤30 lowered mortality from 39.8% to 31.0% [1]. Get an ABG about 30 minutes after each change.\n\n**Differential, most dangerous first**\n\n| Cause | Bedside check | Action |\n|---|---|---|\n| Tension pneumothorax | Hypotension, breath sounds on one side only, ultrasound shows no lung sliding | Decompress, then chest tube |\n| Mainstem intubation or tube migration | Tube depth at teeth vs. charted, breath sounds on one side only, CXR | Withdraw to the correct depth |\n| Auto-PEEP (dynamic hyperinflation) | Expiratory flow doesn't return to zero, end-expiratory hold, gets better off the vent | Lower rate, shorten I:E, treat bronchospasm |\n| Lobar collapse or mucus plug | Breath sounds lost over one area, CXR | Suction; bronchoscopy if it doesn't clear |\n| Worsening ARDS, edema, aspiration or pneumonia | CXR, ultrasound B-lines, fluid balance | Treat the cause; diurese if overloaded |\n| Large effusion or hemothorax | Ultrasound | Drain |\n| Abdominal compartment syndrome | Bladder pressure >20 mmHg with new organ dysfunction | Decompress |\n| Chest wall: dyssynchrony, fentanyl rigidity, shivering | Watch the patient and the waveforms | Sedation, and paralysis if needed |\n\n**Worked example of the tidal volume change**\n\n- PBW: 50 + 0.91 × (height in cm − 152.4) for males; use 45.5 instead of 50 for females.\n- A 170 cm male has a PBW of 66 kg, so 6 mL/kg is about 400 mL and 4 mL/kg is about 265 mL.\n- Aim for a driving pressure (plateau − PEEP) under about 15 cmH₂O.\n- I'm assuming your current tidal volume and PEEP. Calculating compliance (Vt ÷ [plateau − PEEP]) before and after will show how big the change is. If PEEP hasn't changed, a 16 cmH₂O rise in plateau means compliance has roughly halved or worse.\n\n**When to escalate**, if the cause is lung parenchyma (ARDS):\n- **Proning:** P/F <150 on FiO₂ ≥0.6 and PEEP ≥5, for ≥16 h per day. This is the PROSEVA threshold, from general knowledge; I didn't retrieve it this turn.\n- **Neuromuscular blockade:** a conditional ATS 2024 recommendation for early severe ARDS (low certainty) [2].\n- **Higher PEEP:** ATS 2024 suggests higher PEEP for moderate–severe ARDS, without lung recruitment maneuvers. It recommends against prolonged recruitment maneuvers (strong) [2].\n- **VV-ECMO referral:** a conditional ATS 2024 recommendation for selected severe ARDS [2]. The usual triggers are the EOLIA criteria, which come from general knowledge and weren't verified this turn:\n  - P/F <50 for >3 h, or\n  - P/F <80 for >6 h, or\n  - pH <7.25 with PaCO₂ ≥60 for >6 h despite optimized settings.\n\nSources were retrieved from PubMed: [NEJM 2000](https://doi.org/10.1056/NEJM200005043421801) and [ATS 2024](https://doi.org/10.1164/rccm.202311-2011ST).\n\n{\"ari_citation\":\"N Engl J Med, 2000\",\"n\":1,\"title\":\"Ventilation with lower tidal volumes as compared with traditional tidal volumes for acute lung injury and the acute respiratory distress syndrome\",\"doi_or_url\":\"10.1056/NEJM200005043421801\",\"pmid\":\"10793162\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2024\",\"n\":2,\"title\":\"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline\",\"doi_or_url\":\"10.1164/rccm.202311-2011ST\",\"pmid\":\"38032683\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"How do I check for auto-PEEP on this ventilator?\",\"What PEEP should I use with FiO2 0.8?\",\"How do I set up permissive hypercapnia safely?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

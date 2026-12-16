@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Sodium 128, glucose 600. What is the corrected sodium?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Corrected sodium ≈ 136 mEq/L (Katz) or ≈ 140 mEq/L (Hillier).**\n\n- Katz: 128 + 1.6 × (600 − 100)/100 = 128 + 8 = **136**\n- Hillier: 128 + 2.4 × 5 = 128 + 12 = **140**\n\nHillier's factor is generally preferred, especially when glucose exceeds about 400 mg/dL. Either way, the true sodium is normal or high, not low. Track corrected sodium as glucose falls, since a rising value signals free-water deficit."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"10225241, 4763428\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**The corrected sodium is about 140 mEq/L (Hillier factor, 2.4). The older Katz factor (1.6) gives 136 mEq/L.** Glucose is above 400 mg/dL, where Katz underestimates the correction, so use the Hillier value.\n\n| Method | Factor (per 100 mg/dL glucose above 100) | Calculation | Corrected Na |\n|---|---|---|---|\n| Katz 1973 | 1.6 | 128 + 1.6 × (600 − 100)/100 = 128 + 8.0 | **136** |\n| Hillier 1999 | 2.4 | 128 + 2.4 × 5 = 128 + 12.0 | **140** |\n| Hillier, split factor | 1.6 up to glucose 400, then 4.0 above it | 128 + 1.6 × 3 + 4.0 × 2 = 128 + 12.8 | **~141** |\n\n**Why Hillier is better here:** Hillier's group infused glucose into 6 healthy volunteers while somatostatin blocked their insulin. Sodium fell by an average of 2.4 mEq/L for every 100 mg/dL rise in glucose, which is significantly more than Katz's 1.6 (P = 0.02). The relationship was not linear. The 1.6 factor worked well up to a glucose of 400 mg/dL, but above 400 a factor of 4.0 fit better [1]. Katz's factor came from a theoretical calculation, not from measurements [2]. One limit: the Hillier data come from only 6 healthy people, not from patients in DKA or HHS.\n\n**What this means for the patient:**\n- **The low sodium is from the glucose, not true hypotonic hyponatremia.** Corrected sodium is about 140, so as glucose falls you should expect measured sodium to rise by roughly 12 mEq/L.\n- **Watch for a hidden water deficit.** If measured sodium does not rise as glucose comes down, or if corrected sodium rises above about 145, there is a free-water deficit. That matters when choosing fluids, for example switching to 0.45% saline once the patient is volume-repleted.\n- **Effective osmolality:** 2 × 128 + 600/18 = 256 + 33 = **about 289 mOsm/kg**. That is below 300, the usual HHS cutoff. The patient could still have DKA or a mixed picture, so check pH, bicarbonate and ketones.\n- **Rule out pseudohyponatremia.** Severe hypertriglyceridemia, which is common in DKA, can falsely lower sodium measured by indirect ISE. If the sample looks lipemic, check sodium on a blood gas analyzer (direct ISE).\n\nRemember that the corrected sodium is an estimate. Fluid choices should be guided by repeat measured sodium and glucose every 2–4 hours.\n\nThese references were retrieved from PubMed: Hillier et al. ([DOI](https://doi.org/10.1016/s0002-9343(99)00055-8)) and Katz ([DOI](https://doi.org/10.1056/NEJM197310182891607)).\n\n{\"ari_citation\":\"Am J Med, 1999\",\"n\":1,\"title\":\"Hyponatremia: evaluating the correction factor for hyperglycemia.\",\"doi_or_url\":\"10.1016/s0002-9343(99)00055-8\",\"pmid\":\"10225241\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"N Engl J Med, 1973\",\"n\":2,\"title\":\"Hyperglycemia-induced hyponatremia--calculation of expected serum sodium depression.\",\"doi_or_url\":\"10.1056/NEJM197310182891607\",\"pmid\":\"4763428\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Calculate the free water deficit for this patient\",\"When should I switch to 0.45% saline in DKA?\",\"How fast should corrected sodium change during treatment?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

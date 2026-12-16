@@ -1,0 +1,34 @@
+**CHA₂DS₂-VASc = 5 (high risk).** If they have non-valvular AF, oral anticoagulation is indicated, and a DOAC is preferred over warfarin. Under the 2024 ESC sex-neutral CHA₂DS₂-VA score they score 4, so the recommendation is the same.
+
+| Criterion | Present? | Points |
+|---|---|---|
+| C – CHF / LV dysfunction | No | 0 |
+| H – Hypertension | Yes | 1 |
+| A₂ – Age ≥75 | No | 0 |
+| D – Diabetes | No | 0 |
+| S₂ – Prior stroke/TIA/thromboembolism | Yes (TIA) | 2 |
+| V – Vascular disease (MI, PAD, aortic plaque) | No | 0 |
+| A – Age 65–74 | Yes (72) | 1 |
+| Sc – Female sex | Yes | 1 |
+| **Total** | | **1 + 2 + 1 + 1 = 5** (CHA₂DS₂-VA: 4) |
+
+**What a score of 5 means**
+- **Untreated stroke risk is about 5–6% per year.** In a Korean national AF cohort, a score of 5 had an ischemic stroke rate of 5.79 per 100 person-years [1]. A Taiwanese AF cohort reported 5.27 per 100 person-years [2]. The original Euro Heart Survey derivation (Lip 2010) gave about 6.7%/yr. I'm quoting that figure from memory and did not check it this turn.
+- **The prior TIA drives most of the risk.** That 2-point item is the strongest single factor in the score, so their risk stays high even if you leave out the sex point.
+
+**Guideline position**
+- **ESC 2024:** using the CHA2DS2-VA score (without gender) is a key new feature [3]. The CHA₂DS₂-VA score has since received a Class I, Level A recommendation in ESC guidelines, with oral anticoagulation advised for patients scoring ≥ 2. [4]. Their score of 4 is well above that threshold.
+- **ACC/AHA/ACCP/HRS 2023:** keeps CHA₂DS₂-VASc. Anticoagulation is recommended (Class 1) when annual risk is ≥2%, which is a score ≥2 in men and ≥3 in women. I'm stating this from memory and did not retrieve it this turn.
+- **The two systems disagree only at low scores.** A 2025 meta-analysis found comparable discrimination for stroke risk prediction in patients with AF when evaluated as continuous scores, although reclassification modestly favoured the CHA2DS2-VASc score [5]. At a score of 5, both lead to the same decision.
+
+**Assumptions and caveats**
+- **AF is assumed.** You didn't mention it, so I've assumed non-valvular AF. The score does not apply to moderate–severe mitral stenosis or mechanical valves, which need warfarin.
+- **Check before choosing a drug and dose:** creatinine clearance, weight, interacting drugs (P-gp/CYP3A4) and bleeding risk. Use a high bleeding-risk score to find and fix modifiable risk factors, not as a reason to withhold anticoagulation.
+- **Timing after the TIA:** if it was recent and AF-related, start anticoagulation early. After a TIA you can usually start right away once imaging has ruled out hemorrhage.
+
+{"ari_citation":"Stroke, 2018","n":1,"title":"CHA2DS2-VASc Score for Identifying Truly Low-Risk Atrial Fibrillation for Stroke: A Korean Nationwide Cohort Study","doi_or_url":"https://www.ahajournals.org/doi/10.1161/STROKEAHA.117.018551","pmid":"","evidence_class":"observational"}
+{"ari_citation":"Stroke, 2016","n":2,"title":"Validation of a Modified CHA2DS2-VASc Score for Stroke Risk Stratification in Asian Patients With Atrial Fibrillation","doi_or_url":"https://www.ahajournals.org/doi/10.1161/strokeaha.116.013880","pmid":"","evidence_class":"observational"}
+{"ari_citation":"ESC / Eur Heart J, 2024","n":3,"title":"2024 ESC Guidelines for the Management of Atrial Fibrillation (press release)","doi_or_url":"https://doi.org/10.1093/eurheartj/ehae176","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC, 2025","n":4,"title":"Clinical implications of the recalibrated CHA₂DS₂-VA score for women after ischemic stroke: a prospective cohort study","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12644188/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PubMed, 2025","n":5,"title":"Revisiting the role of sex in stroke risk stratification in atrial fibrillation: a systematic review and meta-analysis","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/42993272/","pmid":"42993272","evidence_class":"systematic review"}
+{"ari_followups":["Calculate HAS-BLED for this patient","Apixaban dose for a 72-year-old woman with CrCl 45?","When to start anticoagulation after a TIA with AF?"]}

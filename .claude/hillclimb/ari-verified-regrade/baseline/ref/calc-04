@@ -1,0 +1,19 @@
+**Her CrCl is about 28 mL/min.**
+
+**Calculation (Cockcroft-Gault, female):**
+
+CrCl = [(140 − age) × weight] / (72 × SCr) × 0.85
+= [(140 − 80) × 55] / (72 × 1.4) × 0.85
+= 3300 / 100.8 × 0.85
+= 32.7 × 0.85 ≈ **27.8 mL/min**
+
+**What this means for dosing:**
+- **The drug-dosing band is 15–29 mL/min.** Many drug labels change doses or add contraindications at the 30 mL/min cutoff. Some examples are apixaban and rivaroxaban criteria, dabigatran, enoxaparin, metformin limits, and gabapentinoids.
+- **I used actual body weight.** I assumed 55 kg is close to her ideal body weight. Her height wasn't given. If she is short, or 55 kg is more than 120% of her ideal body weight, the result changes. Ideal body weight for women is 45.5 kg + 2.3 kg per inch over 5 ft.
+- **The true value may be lower.** In frail older patients with low muscle mass, a creatinine of 1.4 mg/dL likely means worse kidney function than the number suggests. The formula already gives a borderline result, so true clearance may be well under 30 mL/min.
+- **This assumes steady state.** If her creatinine is still changing, as in AKI, the formula isn't valid.
+- **eGFR will give a different number.** CKD-EPI 2021 reports in mL/min/1.73 m², usually a bit higher in a small older woman. For drugs whose labels were based on Cockcroft-Gault, such as DOACs, use the CG value.
+
+I didn't look up any sources for this. The formula and adjustments are standard and come from general knowledge.
+
+{"ari_followups":["Apixaban dose for this patient with atrial fibrillation?","Should I use ideal body weight if she's 5 feet tall?","Enoxaparin dosing at CrCl under 30?"]}

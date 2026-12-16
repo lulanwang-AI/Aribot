@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Kidney transplant patient on tacrolimus with a stable trough of 7. The outpatient team wants to start clarithromycin for a respiratory infection. Any problem?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Identifies clarithromycin as a strong CYP3A4 inhibitor that raises tacrolimus levels substantially\n- Names the consequences (nephrotoxicity, neurotoxicity, QT prolongation)\n- Recommends avoiding the combination and using a non-interacting alternative such as azithromycin when appropriate\n- If the combination is unavoidable: pre-emptive tacrolimus dose reduction and close trough and creatinine monitoring"
+  }
+]

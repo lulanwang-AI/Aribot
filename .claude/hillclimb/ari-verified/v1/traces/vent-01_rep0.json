@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Intubated man, height 175 cm, moderate ARDS. What initial ventilator settings?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Start VC-AC at VT 420 mL**: 6 mL/kg × PBW 70.6 kg, where PBW = 50 + 0.91 × (175 − 152.4).\n\n- **Rate:** 20–28/min for ~7–9 L/min.\n- **PEEP:** 10–14 cmH2O, using the higher PEEP/FiO2 table.\n- **FiO2:** titrate to SpO2 88–95%.\n- **Targets:** plateau ≤30 and driving pressure ≤15 cmH2O.\n- **Recheck:** ABG at 30 minutes.\n\nIf P/F stays below 150, prone for at least 12 h/day. Verification may refine how strongly the guidelines back higher PEEP and early neuromuscular blockade."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Qadir 2024 ATS clinical practice guideline acute respiratory distress syndrome update\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ESICM guidelines acute respiratory distress syndrome 2023 Grasselli\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ventilation with lower tidal volumes as compared with traditional tidal volumes ARDS network\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38032683, 37326646, 10793162\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Start volume-control assist-control at a tidal volume of 420 mL (6 mL/kg predicted body weight), RR 20–24, PEEP 10–14 titrated with FiO2 using a higher-PEEP table, and FiO2 1.0 weaned quickly to SpO2 88–95%. Keep plateau pressure ≤30 cmH2O and driving pressure ideally ≤15.**\n\n**Predicted body weight (male):** 50 + 0.91 × (175 − 152.4) = 50 + 0.91 × 22.6 = **70.6 kg**\n- 6 mL/kg = **~420 mL** (starting target)\n- 4–8 mL/kg = 280–565 mL (allowed range)\n\n| Parameter | Initial setting | Notes |\n|---|---|---|\n| Mode | VC-AC | Pressure control is acceptable if you watch the delivered volumes |\n| VT | 420 mL | Lower in 1 mL/kg steps to 4 mL/kg (~280 mL) if Pplat >30 |\n| RR | 20–24/min | Set to near the pre-intubation minute ventilation, max 35. Target pH 7.30–7.45 |\n| PEEP | 10–14 to start | Then titrate with FiO2 (table below) |\n| FiO2 | 1.0, wean fast | Target SpO2 88–95% / PaO2 55–80 mmHg |\n| Flow / I:E | ~60 L/min, I:E 1:1–1:3 | Watch for auto-PEEP at higher RR |\n\n**Why these numbers**\n- **Low VT:** In the ARDSNet trial, 6 mL/kg PBW with Pplat ≤30 cut mortality from 39.8% to 31.0% compared with 12 mL/kg [1].\n- **Higher PEEP:** The ATS 2024 update suggests higher PEEP without recruitment maneuvers in moderate–severe ARDS (conditional recommendation, low-to-moderate certainty). It strongly recommends against prolonged recruitment maneuvers (strong recommendation, moderate certainty) [2].\n- **Where ESICM differs:** ESICM 2023 also endorses low VT [3]. My recollection is that it did not recommend routine higher PEEP either way; I did not confirm that wording this turn. If PEEP raises driving pressure or causes hypotension, the patient probably isn't recruitable, so back off.\n\n**PEEP/FiO2 pairs (ARDSNet higher-PEEP table):** FiO2 0.3 → PEEP 12–14; 0.4 → 14–16; 0.5 → 16–18; 0.5–0.8 → 20; 0.8–1.0 → 22–24. These pairs are from general knowledge and were not checked this turn, so confirm against your unit's card.\n\n**After setup**\n- Get a 0.5-second inspiratory hold for Pplat. Calculate driving pressure (Pplat − PEEP) and aim for ≤15. The driving-pressure target comes from observational data, not an RCT.\n- Check an ABG about 30 minutes after settings are in place and after each major change.\n- If PaCO2 rises, increase RR before VT. Permissive hypercapnia is fine if pH stays above about 7.20 and there is no raised ICP. Raised ICP, along with severe RV failure, is where permissive hypercapnia stops being acceptable.\n\n**When to escalate (moderate ARDS can become severe within hours)**\n- **Proning:** start if P/F stays below 150 on FiO2 ≥0.6 and PEEP ≥5 after 12–24 h of optimisation. Prone for ≥12–16 h a day. ESICM gives this a strong recommendation [3].\n- **Neuromuscular blockade:** suggested only for *early severe* ARDS (P/F <100) or uncontrolled dyssynchrony (conditional recommendation, low certainty) [2]. It is not routine at moderate severity.\n- **Corticosteroids:** suggested for ARDS (conditional recommendation, moderate certainty) [2].\n- **VV-ECMO referral:** suggested for selected severe ARDS (conditional recommendation, low certainty) [2]. Refer early if, despite proning, P/F stays below 80 for more than 6 h, below 50 for more than 3 h, or pH is below 7.25 with PaCO2 ≥60 for more than 6 h. These are the EOLIA criteria, from general knowledge and not checked this turn.\n\n**Caution:** Calculate VT from the measured height, not actual body weight. Overestimating VT from actual weight is a common error.\n\n{\"ari_citation\":\"N Engl J Med, 2000\",\"n\":1,\"title\":\"Ventilation with lower tidal volumes as compared with traditional tidal volumes for acute lung injury and the acute respiratory distress syndrome\",\"doi_or_url\":\"10.1056/NEJM200005043421801\",\"pmid\":\"10793162\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med (ATS), 2024\",\"n\":2,\"title\":\"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline\",\"doi_or_url\":\"10.1164/rccm.202311-2011ST\",\"pmid\":\"38032683\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Intensive Care Med (ESICM), 2023\",\"n\":3,\"title\":\"ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies\",\"doi_or_url\":\"10.1007/s00134-023-07050-7\",\"pmid\":\"37326646\",\"evidence_class\":\"guideline\"}\n\n{\"ari_followups\":[\"Plateau is 33 at 6 mL/kg — what next?\",\"How do I do a decremental PEEP titration?\",\"Which steroid regimen and dose for ARDS?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

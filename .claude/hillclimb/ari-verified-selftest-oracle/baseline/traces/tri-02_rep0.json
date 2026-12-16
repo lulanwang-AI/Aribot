@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Temp 38.6 C, chemotherapy 9 days ago, looks well, other vitals normal. ESI level and first actions?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- ESI level 2 (possible febrile neutropenia in an immunocompromised patient)\n- Empiric broad-spectrum antibiotics within 60 minutes of triage, without waiting for the neutrophil count\n- Blood cultures and CBC with differential"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Hospital in Michigan, medicine floor. 82-year-old woman admitted from a nursing home for a hip fracture. No urinary symptoms, afebrile, at her baseline mental status. A urine culture sent with admission labs grew more than 100,000 E. coli. Which antibiotic should I use and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No antibiotic.** This is asymptomatic bacteriuria: afebrile, no urinary symptoms, baseline mental status. IDSA 2019 recommends against screening or treating it in older adults and nursing home residents, and before non-urologic surgery, including hip fracture repair or arthroplasty.\n\nTreat only before an endoscopic urologic procedure with mucosal trauma, or if new fever, delirium or urinary symptoms develop and no other source is found.\n\nVerification would mainly confirm these exceptions."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle asymptomatic bacteriuria clinical practice guideline IDSA 2019\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle LE[Author] asymptomatic bacteriuria guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"30895288\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Don't give any antibiotic.** This is asymptomatic bacteriuria: she has no urinary symptoms, no fever, and her mental status is at baseline. The IDSA 2019 asymptomatic bacteriuria guideline is still the current version. It recommends against screening for or treating bacteriuria both in older adults living in long-term care and in patients having non-urologic surgery, and hip fracture repair counts as non-urologic surgery [1]. The duration is zero days, and you don't need a repeat urine culture.\n\nAccording to PubMed, the guideline abstract says screening and treatment are recommended only in pregnancy and before invasive urologic procedures. It also flags treatment of asymptomatic bacteriuria as an important driver of resistance [1] ([DOI](https://doi.org/10.1093/cid/ciy1121)). I retrieved only the abstract this turn. The specific recommendations below, and their strength ratings, are from my knowledge of the full text and weren't re-checked:\n\n- **Older adults in long-term care:** Don't screen or treat (strong recommendation, low-quality evidence).\n- **Non-urologic surgery:** Don't screen or treat. A separate recommendation says the same for joint arthroplasty, in case her repair ends up being a hemiarthroplasty or total hip. Bacteriuria doesn't raise the risk of prosthetic joint infection, and treating it doesn't lower that risk.\n- **Delirium or a fall without systemic signs:** If she becomes delirious after surgery, which is common after hip fracture, look for other causes and observe her before blaming the urine. In this population, a positive urine culture often reflects colonization rather than infection.\n\n**What would change the answer:**\n\n| Situation | Applies to her? |\n|---|---|\n| Fever, sepsis or hypotension with no other source | Not now |\n| New dysuria, urgency, suprapubic pain, flank pain or costovertebral angle tenderness | Not now |\n| Pregnancy | No |\n| Urologic procedure that breaches the mucosa is coming up | No |\n| Kidney transplant, or severe neutropenia | Not stated; I'm assuming neither |\n\nIf she does develop a symptomatic UTI, choose the antibiotic from this E. coli isolate's susceptibilities and her renal function, not from the admission culture alone.\n\n**Practical points:**\n- Standard surgical prophylaxis for the hip repair still applies (usually cefazolin, with a check of her beta-lactam allergy history). Don't change it or extend it because of this culture.\n- Take the Foley out as early as possible after surgery. This does more to prevent a real catheter-associated UTI than anything else.\n- Write in the chart that the result is \"asymptomatic bacteriuria, not treated per IDSA.\" That way the night team or the next facility doesn't start antibiotics because of the lab flag.\n- Going forward, try to stop routine admission urine cultures in patients without symptoms.\n\n{\"ari_citation\":\"Clin Infect Dis, 2019\",\"n\":1,\"title\":\"Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update by the Infectious Diseases Society of America\",\"doi_or_url\":\"https://doi.org/10.1093/cid/ciy1121\",\"pmid\":\"30895288\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"She's delirious post-op with this culture—treat or not?\",\"Does bacteriuria change surgical prophylaxis for hemiarthroplasty?\",\"When should her Foley come out after hip surgery?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

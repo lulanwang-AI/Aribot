@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "My patient on warfarin has an INR of 9. Do I give vitamin K?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**If they are not bleeding, routine vitamin K is not needed.** Hold warfarin, recheck INR in 24–48 h, and resume at a lower dose once INR is therapeutic. INR 9 falls in the 4.5–10 band (ACCP 2012). Above 10, give oral vitamin K 2.5–5 mg.\n\n**Exceptions:**\n- **High bleeding risk:** consider low-dose oral vitamin K, 1–2.5 mg.\n- **Major bleeding:** give IV vitamin K 5–10 mg plus 4-factor PCC.\n\n**What may change on verification:** bleeding status and bleeding-risk factors decide this."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"American Society of Hematology 2018 guidelines optimal management of anticoagulation therapy\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Holbrook evidence-based management of anticoagulant therapy Chest 2012\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"30482765, 22315259\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**If the patient isn't bleeding: no routine vitamin K.** Hold warfarin for 1–2 doses, find out why the INR rose, recheck the INR in 24–48 hours, and restart at a lower weekly dose once it is back in range. **If there is major or life-threatening bleeding:** stop warfarin, give vitamin K 5–10 mg by slow IV infusion, and give 4-factor PCC rather than plasma.\n\n**How INR 9 is handled under the guidelines** (both retrieved from PubMed this turn [1][2]):\n\n| Situation | Recommendation |\n|---|---|\n| INR 4.5–10, no bleeding (**your patient**) | Hold warfarin, **no routine vitamin K**. ASH 2018: conditional recommendation [1]. ACCP 2012: Grade 2B [2] |\n| INR >10, no bleeding | Hold warfarin and give **oral** vitamin K, usually 2.5–5 mg. ACCP 2012: Grade 2C [2] |\n| Major bleeding at any INR | Stop warfarin, give **4F-PCC plus vitamin K 5–10 mg slow IV**. ACCP 2012: Grade 2C [2] |\n\nThe retrieved abstracts confirm that both guidelines cover vitamin K and bleeding management. The exact grades and doses in the table come from my general knowledge of these guidelines; I didn't check them against the full text this turn. ASH 2018 is the newer of the two, and I know of no later update that changes the advice for INR 4.5–10.\n\n**Why not give it routinely at INR 4.5–10:** in randomized trials, low-dose oral vitamin K brought the INR down faster. It did not reduce bleeding or thromboembolism. It can also overshoot and make the patient hard to anticoagulate again.\n\n**When to deviate, using your judgment.** INR 9 is just under the 10 cutoff, so many clinicians would give **oral vitamin K 1–2.5 mg** if:\n- the patient's bleeding risk is high (older age, prior bleeding, recent surgery, thrombocytopenia, concurrent antiplatelet drug), or\n- a procedure is coming up, or\n- the INR is still rising.\n\nUse the oral route, not subcutaneous; absorption by the subcutaneous route is unpredictable. Avoid large doses such as 10 mg in patients who will keep taking warfarin, especially those with mechanical valves. Large doses can cause warfarin resistance for days.\n\n**Look for the cause:**\n- new interacting drugs, especially antibiotics (TMP-SMX, metronidazole, fluoroquinolones), azoles and amiodarone\n- reduced oral intake or less vitamin K in the diet\n- heart failure flare, liver dysfunction or hyperthyroidism\n- dosing errors\n\nCheck the patient for bleeding, including occult bleeding: CBC, stool, urine, and neuro symptoms if they fell.\n\nI assumed the patient is not bleeding, because you didn't say. If there is any bleeding, or a head injury, the major-bleeding row applies.\n\n{\"ari_citation\":\"Blood Adv, 2018\",\"n\":1,\"title\":\"American Society of Hematology 2018 guidelines for management of venous thromboembolism: optimal management of anticoagulation therapy\",\"doi_or_url\":\"https://doi.org/10.1182/bloodadvances.2018024893\",\"pmid\":\"30482765\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Chest, 2012\",\"n\":2,\"title\":\"Evidence-based management of anticoagulant therapy: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: ACCP Evidence-Based Clinical Practice Guidelines\",\"doi_or_url\":\"https://doi.org/10.1378/chest.11-2295\",\"pmid\":\"22315259\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"How much should I reduce the weekly warfarin dose?\",\"4F-PCC dosing for INR 9 with GI bleed?\",\"Patient has mechanical mitral valve—does that change anything?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

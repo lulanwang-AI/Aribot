@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Sodium 128, glucose 600. What is the corrected sodium?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Corrected sodium ≈ 136 mEq/L (Katz) or 140 mEq/L (Hillier).** So once hyperglycemia is accounted for, the patient is roughly normonatremic, not truly hyponatremic.\n\n- **Katz:** 128 + 1.6 × (600 − 100)/100 = 128 + 8 = **136**\n- **Hillier:** 128 + 2.4 × 5 = 128 + 12 = **140** (often preferred when glucose is above 400)\n\nTrack the corrected value during insulin therapy. If it rises as glucose falls, free water is being lost."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Hillier 1999 hyperglycemia sodium correction factor\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"10225241\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Corrected sodium is about 140 mEq/L using the Hillier factor (2.4), or 136 mEq/L using the older Katz factor (1.6).** Either way, the corrected value is normal. The low measured sodium is translocational: glucose is pulling water out of cells and diluting the sodium. It is not true hypotonic hyponatremia.\n\n**Calculation** (glucose excess above 100 = (600 − 100)/100 = 5)\n\n| Method | Factor | Calculation | Corrected Na |\n|---|---|---|---|\n| Katz (classic) | 1.6 per 100 mg/dL | 128 + (1.6 × 5) | **136** |\n| Hillier, overall | 2.4 per 100 mg/dL | 128 + (2.4 × 5) | **140** |\n| Hillier, two-step | 1.6 up to 400, 4.0 above | 128 + (1.6 × 3) + (4.0 × 2) | **~141** |\n\n**Which factor to use**\n- According to PubMed, Hillier et al. raised glucose above 600 mg/dL in healthy volunteers. Sodium fell by an average of 2.4 mEq/L for every 100 mg/dL rise in glucose, which is significantly more than the 1.6 factor (P = 0.02) [1].\n- The relationship was not linear. Factor 1.6 worked up to 400 mg/dL, but above 400 a factor of 4.0 fit better [1]. This patient's glucose is above 400, so the 2.4 estimate (140) is the better one.\n- Limitations: the study had only 6 healthy volunteers and an acute glucose load [1]. It was not done in DKA or HHS patients, who are volume-depleted. Treat the result as an estimate.\n\n**Clinical points**\n- Effective osmolality = 2(128) + 600/18 ≈ **289 mOsm/kg**. That is below the >320 threshold for HHS. This is general knowledge and was not checked this turn.\n- Measured sodium should rise as glucose falls with insulin. If it doesn't, or if the corrected sodium is falling, effective osmolality is dropping faster than intended, which carries a cerebral edema risk, especially in children. Consider switching to less hypotonic fluid.\n- If sodium was run on an indirect ISE analyzer and there is severe hypertriglyceridemia (common in DKA) or a paraproteinemia, consider pseudohyponatremia as well. A blood gas (direct ISE) sodium settles this.\n\n**Reference (DOI):** [Hillier TA et al., Am J Med 1999](https://doi.org/10.1016/s0002-9343(99)00055-8)\n\n{\"ari_citation\":\"Am J Med, 1999\",\"n\":1,\"title\":\"Hyponatremia: evaluating the correction factor for hyperglycemia.\",\"doi_or_url\":\"10.1016/s0002-9343(99)00055-8\",\"pmid\":\"10225241\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"Calculate anion gap and effective osmolality for this patient\",\"Which IV fluid once corrected sodium is normal?\",\"How fast should glucose fall in DKA/HHS?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

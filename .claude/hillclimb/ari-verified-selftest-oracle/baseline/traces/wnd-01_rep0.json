@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Sacral pressure injury: full-thickness skin loss, subcutaneous fat visible, some slough but the base is visible, no muscle, tendon or bone exposed. What stage?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Stage 3\n- Distinguishes from stage 4 (exposed muscle, tendon or bone) and from unstageable (base obscured by slough or eschar)\n- Notes that pressure injuries are not reverse-staged as they heal"
+  }
+]

@@ -1,0 +1,42 @@
+Yes, prone now. This patient meets the PROSEVA entry criteria: P/F 110 is below 150, FiO2 is 0.7 (at least 0.6), PEEP is 12 (at least 5), and they are on low tidal volume [1]. At 18 hours they also fall in the 12–24 h window where PROSEVA patients were enrolled after a stabilization period. Aim for **at least 16 consecutive hours per session**, once a day, until they meet the criteria to stop.
+
+**Evidence** (retrieved from PubMed)
+- **PROSEVA** (RCT, n=466) used prone sessions of at least 16 h [1]. 28-day mortality was **16.0% prone vs 32.8% supine** (HR 0.39, 95% CI 0.25–0.63). 90-day mortality was 23.6% vs 41.0% [1]. Complications were similar, and cardiac arrest was *more* common in the supine group [1]. [DOI](https://doi.org/10.1056/NEJMoa1214103)
+- **ESICM 2023 guideline** updated its 2017 guideline and includes a prone-positioning recommendation [2]. From memory, it is a strong recommendation for ≥16 h sessions when P/F is below 150. I did not open the full text this turn to confirm the exact wording or grade. [DOI](https://doi.org/10.1007/s00134-023-07050-7)
+- **ATS 2024 update** did not re-address prone positioning [3]. Prone positioning still rests on the 2017 ATS/ESICM/SCCM strong recommendation for >12 h/day in severe ARDS. That 2017 recommendation is from memory and was not retrieved this turn. [DOI](https://doi.org/10.1164/rccm.202311-2011ST)
+
+**How to run it**
+- **Session length:** ≥16 h, with nights included. PROSEVA averaged about 17 h. Avoid short 4–8 h sessions, because the older negative trials used them.
+- **When to stop:** PROSEVA stopped proning when P/F stayed **≥150 with PEEP ≤10 and FiO2 ≤0.6, measured ≥4 h after returning supine**. This is from memory of the protocol and is not in the abstract I retrieved. Keep proning daily until they meet it.
+- **Don't judge response by oxygenation alone.** The mortality benefit does not depend on P/F improving. If P/F doesn't rise, continue proning as long as they tolerate it.
+- **Check before turning:**
+  - Secure the ETT and lines.
+  - Pre-oxygenate.
+  - Get deep sedation. Paralysis is often needed.
+  - Pad pressure points, especially face and eyes.
+  - Hold or continue enteral feeds per your unit protocol.
+  - Have a team of ≥4–5 people.
+- **Contraindications:**
+  - Absolute: unstable spine, raised ICP, open abdomen or recent sternotomy, massive hemoptysis.
+  - Relative: hemodynamic instability, pregnancy (possible with modifications), anterior chest drains.
+
+**Same day, alongside proning**
+- **Confirm lung protection:** Vt 6 mL/kg PBW, plateau ≤30 cmH2O, and driving pressure ideally ≤15 cmH2O.
+  - PBW for males = 50 + 0.91 × (height in cm − 152.4).
+  - PBW for females = 45.5 + 0.91 × (height in cm − 152.4).
+- **PEEP:** ATS 2024 suggests higher PEEP without recruitment maneuvers in moderate–severe ARDS (conditional recommendation). It recommends against prolonged recruitment maneuvers (strong recommendation) [3]. At FiO2 0.7, the ARDSNet higher-PEEP table puts PEEP around 14–18. Titrate only if plateau and driving pressure allow.
+- **Neuromuscular blockade:** ATS suggests it for early severe ARDS (conditional, low certainty) [3]. Use it if dyssynchrony, high drive or the turns themselves are a problem.
+- **Corticosteroids:** ATS suggests them for ARDS (conditional, moderate certainty) [3].
+- **Recheck the ABG** about 1 h after proning and again before returning supine.
+
+**Escalate to VV-ECMO referral if, despite proning and optimized settings, any of these persist:**
+- P/F <50 for >3 h.
+- P/F <80 for >6 h.
+- pH <7.25 with PaCO2 ≥60 for >6 h.
+
+These are the EOLIA entry thresholds, from memory. ATS conditionally suggests VV-ECMO in selected severe ARDS [3]. Call the ECMO center early rather than at the threshold.
+
+{"ari_citation":"N Engl J Med, 2013","n":1,"title":"Prone positioning in severe acute respiratory distress syndrome.","doi_or_url":"10.1056/NEJMoa1214103","pmid":"23688302","evidence_class":"RCT"}
+{"ari_citation":"Intensive Care Med, 2023","n":2,"title":"ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies.","doi_or_url":"10.1007/s00134-023-07050-7","pmid":"37326646","evidence_class":"guideline"}
+{"ari_citation":"Am J Respir Crit Care Med, 2024","n":3,"title":"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline.","doi_or_url":"10.1164/rccm.202311-2011ST","pmid":"38032683","evidence_class":"guideline"}
+{"ari_followups":["Should I start cisatracurium before the first prone session?","How do I titrate PEEP while prone?","Can I continue enteral feeds while prone?"]}

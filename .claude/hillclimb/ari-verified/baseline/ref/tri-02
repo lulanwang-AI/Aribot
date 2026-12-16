@@ -1,0 +1,37 @@
+**ESI 2.** Fever in someone 9 days after chemotherapy is a high-risk situation, so they should be treated as having neutropenic fever. Vital signs looking normal doesn't change that. Day 9 is around the typical neutrophil low point. ESI level 2 is meant for patients who should not wait for care based on assessment of risk, patient mental status, and severe pain/distress, and that includes a high-risk complaint [1][2]. A temperature of 38.6 °C meets the usual definition of neutropenic fever (one reading ≥38.3 °C). I'm basing that on general knowledge; I didn't check it this turn.
+
+**First actions (clock starts at triage):**
+
+1. **Room them now and use neutropenic precautions.** No rectal temperature or rectal exam.
+2. **Start antibiotics within 60 minutes of triage. Don't wait for the neutrophil count.** The ASCO/IDSA 2018 update still recommends that patients with febrile neutropenia receive initial doses of empirical antibacterial therapy within 1 hour of triage and be monitored for ≥ 4 hours before discharge [3]. This is a consensus recommendation, not one based on trials.
+3. **Labs and cultures, drawn without delaying antibiotics:**
+   - Two sets of blood cultures. If they have a port or central line, take one set from the line and one from a peripheral vein.
+   - CBC with differential, CMP, and lactate.
+   - Urinalysis and urine culture.
+   - Chest X-ray if they have any respiratory symptoms.
+   - Cultures from any other site that points to a source.
+4. **Empiric IV antibiotic, one drug, antipseudomonal beta-lactam.** IDSA recommends monotherapy with antipseudomonal beta-lactam agents such as cefepime, carbapenems, or piperacillin/tazobactam [4]. Usual doses with normal kidney function (adjust for creatinine clearance):
+   - Cefepime 2 g IV every 8 hours, **or**
+   - Piperacillin-tazobactam 4.5 g IV every 6 hours, **or**
+   - Meropenem 1 g IV every 8 hours, if they've had ESBL organisms before.
+   
+   Don't add vancomycin routinely. Add it only for a suspected line infection, skin or soft-tissue infection, pneumonia, unstable blood pressure, or known MRSA.
+5. **Focused exam for a source:** mouth (mucositis), skin, line sites, perianal area by looking only, lungs, and abdomen. If they have abdominal pain, think of neutropenic enterocolitis (typhlitis) [5].
+6. **Risk-stratify once the neutrophil count is back.** Use clinical judgment or the MASCC score [3]. If they're low risk and things like home support allow it, outpatient treatment is reasonable: an oral fluoroquinolone plus amoxicillin/clavulanate (or clindamycin, if penicillin allergic), as long as they weren't already taking fluoroquinolone prophylaxis [3]. They'd get this only after the first IV dose and at least 4 hours of observation.
+
+**What I assumed and what would change the plan:**
+- **Penicillin allergy:** a mild, non-severe reaction usually still allows cefepime. A severe reaction calls for a different regimen.
+- **Earlier resistant organisms (ESBL, CRE, MRSA):** these change which drug you pick.
+- **Fluoroquinolone prophylaxis:** if they're on it, they can't use the oral fluoroquinolone regimen for outpatient care.
+- **Kidney function:** antibiotic doses depend on it.
+- **Type of cancer:** acute leukemia or a stem-cell transplant puts them in the high-risk group, which means admission.
+
+**Practical points:** "Looks well" is how people get under-triaged here. Late recognition of a chemotherapy patient at triage is a known reason antibiotics get delayed [6]. If the neutrophil count turns out to be ≥500 and they aren't expected to drop lower, you can stop treating this as neutropenic fever and reassess.
+
+{"ari_citation":"PMC, 2020","n":1,"title":"Validation of the Emergency Severity Index (Version 4) for the Triage of Adult Emergency Department Patients with Active Cancer","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7478143/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PMC, 2013","n":2,"title":"The Emergency Severity Index, version 4, for pediatric triage: a reliability study in Tabriz Children's Hospital","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC3850684/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"J Clin Oncol, 2018","n":3,"title":"Outpatient Management of Fever and Neutropenia in Adults Treated for Malignancy: ASCO/IDSA Clinical Practice Guideline Update","doi_or_url":"https://doi.org/10.1200/JCO.2017.77.6211","pmid":"29461916","evidence_class":"guideline"}
+{"ari_citation":"StatPearls, NCBI Bookshelf","n":4,"title":"Febrile Neutropenia","doi_or_url":"https://www.ncbi.nlm.nih.gov/books/NBK541102/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC, 2018","n":5,"title":"Infectious Disease Emergencies in the Cancer Patient: Rapid Fire","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6060634/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC, 2026","n":6,"title":"Improving Timely Antibiotic Administration in Febrile Neutropenia: A Quality Improvement Initiative in a Tertiary Oncology Hospital","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13744633","pmid":"","evidence_class":"observational"}
+{"ari_followups":["How do I calculate the MASCC score here?","Cefepime dose if CrCl is 30?","When to add vancomycin or antifungal coverage?"]}
