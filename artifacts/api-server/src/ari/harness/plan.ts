@@ -31,15 +31,49 @@ const MAX_DEEP_SOURCES = 5;
 const MAX_DOMAINS = 30;
 
 /** Pick the capability whose keywords best match an unlabelled question. */
-export function inferCapability(query: string, product: AriProduct): AriCapabilityId | null {
+// A dose written with units ("81 mg", "1.5 g", "5000 units") is a strong sign of a drug question.
+const DOSE_WITH_UNITS = /\b\d+(?:\.\d+)?\s?(?:mg|mcg|g|units?|meq|mmol)\b/;
+// Generic drug names mostly end in a standard stem (USAN): atorvastatin, apixaban,
+// gentamicin, metoprolol, lisinopril. A word with one of these endings points to pharmacy.
+const DRUG_STEM =
+  /\b[a-z]{3,}(?:statin|pril|sartan|olol|dipine|xaban|gatran|parin|floxacin|mycin|micin|cillin|penem|azole|conazole|vir|mab|nib|tide|gliflozin|gliptin|glutide|semide|thiazide|prazole|tidine|triptan|setron|oxetine|aline|azepam|zolam|done|codone|morphone|phylline|olone|sone|lukast|parib|ciclib|afil|terol|tropium)\b/;
+// CPT (five digits, e.g. 99215) and ICD-10 (e.g. E11.22) codes point to billing.
+// Cephalosporins share a prefix instead: cefazolin, ceftriaxone, cefepime.
+const CEPH = /\bcef[a-z]{3,}\b/;
+const BILLING_CODE = /\b(?:9\d{4}|[a-z]\d{2}\.\d{1,4})\b|\bicd-?10\b/;
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Whether a routing term appears in the question. Short terms (four characters
+ * or fewer, mostly acronyms such as ESI, DKA or RSI) must stand as a whole word,
+ * so "esi" does not fire inside "resistance" or "desire".
+ */
+function hasTerm(text: string, term: string): boolean {
+  if (term.length > 4) return text.includes(term);
+  return new RegExp(`(^|[^a-z0-9])${escapeRegExp(term)}(?=$|[^a-z0-9])`).test(text);
+}
+
+/** How strongly a question points at one capability. */
+export function routeScore(query: string, id: AriCapabilityId): number {
   const text = ` ${query.toLowerCase()} `;
+  const h = CAPABILITY_HARNESS[id];
+  let score = 0;
+  for (const kw of h.keywords) if (hasTerm(text, kw)) score += kw.length > 6 ? 2 : 1;
+  for (const a of h.anchors || []) if (hasTerm(text, a)) score += 3;
+  if (id === "pharmacy" && DOSE_WITH_UNITS.test(text)) score += 2;
+  if (id === "pharmacy" && (DRUG_STEM.test(text) || CEPH.test(text))) score += 2;
+  if (id === "cms_billing" && BILLING_CODE.test(text)) score += 3;
+  return score;
+}
+
+export function inferCapability(query: string, product: AriProduct): AriCapabilityId | null {
   let best: AriCapabilityId | null = null;
   let bestScore = 0;
   for (const id of capabilityIdsFor(product)) {
-    let score = 0;
-    for (const kw of CAPABILITY_HARNESS[id].keywords) {
-      if (text.includes(kw)) score += kw.length > 6 ? 2 : 1;
-    }
+    const score = routeScore(query, id);
     if (score > bestScore) {
       best = id;
       bestScore = score;

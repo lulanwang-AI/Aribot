@@ -504,6 +504,11 @@ export interface AriCapabilityHarness {
   reviews: AriReviewKind[];
   /** Words that route an unlabelled question to this capability. */
   keywords: string[];
+  /**
+   * Terms specific enough to route a question on their own, such as a named
+   * score or a triage system. Optional; scored above ordinary keywords.
+   */
+  anchors?: string[];
 }
 
 const PUBMED_DOMAINS = ["pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov"];
@@ -533,7 +538,10 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
       "antibiotic", "antimicrobial", "empiric", "bacteremia", "bacteraemia", "sepsis", "pneumonia",
       "cellulitis", "uti", "pyelonephritis", "mrsa", "mssa", "esbl", "de-escalat", "culture",
       "susceptib", "antibiogram", "c. diff", "osteomyelitis", "endocarditis", "meningitis",
+      "cystitis", "urinary tract infection", "bacteriuria", "urine culture", "clostridioides",
+      "resistance", "resistant",
     ],
+    anchors: ["antibiotic", "antimicrobial", "bacteremia", "bacteraemia", "bacteriuria", "cystitis", "c. difficile"],
   },
   wound_skin: {
     sources: ["pubmed", "guidelines"],
@@ -546,8 +554,9 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
     reviews: ["evidence_review", "guideline_crosscheck"],
     keywords: [
       "wound", "ulcer", "pressure injury", "dressing", "debrid", "exudate", "skin tear", "dfu",
-      "diabetic foot", "stasis", "burn", "rash", "eschar", "granulation",
+      "diabetic foot", "stasis", "burn", "rash", "eschar", "granulation", "slough",
     ],
+    anchors: ["pressure injury", "pressure ulcer", "diabetic foot", "wound"],
   },
   pharmacy: {
     sources: ["pubmed", "guidelines", "chembl"],
@@ -562,7 +571,11 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
       "dose", "dosing", "interaction", "renal adjust", "hepatic adjust", "crcl", "egfr", "mg/kg",
       "loading dose", "taper", "contraindicat", "pharmacokinetic", "half-life", "anticoag",
       "apixaban", "warfarin", "tacrolimus", "titrat",
+      "renal dose", "dose adjust", "dosage", "label", "drug", "medication", "inr", "statin",
+      "anticoagul", "twice daily", "nightly", "once daily", "vitamin k", "side effect",
+      "dialysis", "drug level", "level came back", "combine", "together with", "safe to give",
     ],
+    anchors: ["renal dose", "dose adjust", "interaction", "contraindicat", "dosage", "label"],
   },
   ventilator: {
     sources: ["pubmed", "guidelines"],
@@ -577,6 +590,7 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
       "ventilat", "peep", "plateau", "tidal volume", "ards", "intubat", "extubat", "wean",
       "fio2", "driving pressure", "prone", "niv", "bipap", "hfnc", "abg",
     ],
+    anchors: ["ventilator", "peep", "ards", "tidal volume", "plateau", "extubat", "wean", "weaning", "breathing trial"],
   },
   calculators: {
     sources: ["guidelines", "pubmed"],
@@ -589,7 +603,12 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
     keywords: [
       "score", "calculat", "cha2ds2", "wells", "meld", "curb-65", "sofa", "qsofa", "apache",
       "has-bled", "heart score", "timi", "grace", "perc", "child-pugh", "gcs", "nihss", "bmi",
-      "anion gap", "corrected", "fena",
+      "anion gap", "corrected", "fena", "cockcroft", "creatinine clearance", "meld-na", "points",
+    ],
+    anchors: [
+      "cha2ds2", "wells", "meld", "curb-65", "curb65", "sofa", "qsofa", "has-bled", "heart score",
+      "timi", "child-pugh", "nihss", "anion gap", "fena", "cockcroft", "corrected sodium",
+      "corrected calcium", "abcd2", "psi", "perc", "score",
     ],
   },
   clinical_protocols: {
@@ -606,7 +625,12 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
     keywords: [
       "protocol", "pathway", "dka", "management of", "workup", "guideline", "algorithm",
       "transfusion", "rsi", "stroke", "stemi", "acs", "heart failure", "copd", "asthma",
-      "hyperkal", "hyponat", "screening",
+      "hyperkal", "hyponat", "screening", "septic shock", "sepsis", "anaphyla", "epinephrine",
+      "resuscitat", "cardiac arrest", "first hour", "insulin drip", "status epilepticus",
+    ],
+    anchors: [
+      "protocol", "dka", "rsi", "septic shock", "surviving sepsis", "anaphyla", "massive transfusion",
+      "cardiac arrest", "status epilepticus", "induction agent",
     ],
   },
   er_triage: {
@@ -618,6 +642,7 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
     usesConnectedSystems: true,
     reviews: ["guideline_crosscheck"],
     keywords: ["triage", "esi", "acuity", "chief complaint", "disposition", "red flag"],
+    anchors: ["triage", "esi", "acuity"],
   },
   cms_billing: {
     sources: ["cms-coverage", "guidelines", "npi-registry"],
@@ -629,6 +654,7 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
       "billing", "cpt", "icd-10", "icd10", "modifier", "lcd", "ncd", "coverage", "medicare",
       "medicaid", "reimburs", "prior auth", "e/m", "hcpcs", "npi", "claim", "denial",
     ],
+    anchors: ["billing", "cpt", "modifier", "medicare", "medicaid", "lcd", "ncd", "coverage", "e/m", "prior auth", "denied claim", "appeal"],
   },
   rad_onc_imaging: {
     sources: ["pubmed", "guidelines", "clinical-trials"],
@@ -642,8 +668,9 @@ export const CAPABILITY_HARNESS: Record<AriCapabilityId, AriCapabilityHarness> =
     keywords: [
       "imaging", "mri", "ct ", "pet", "ultrasound", "modality", "contrast", "staging",
       "surveillance", "lesion", "nodule", "tumor", "tumour", "oncolog", "radiation", "radiother",
-      "metasta", "biopsy",
+      "metasta", "biopsy", "gadolinium", "li-rads", "fleischner", "radiology",
     ],
+    anchors: ["imaging", "gadolinium", "li-rads", "fleischner", "mri", "pet", "staging", "nodule"],
   },
   empiric_selection: {
     sources: ["pubmed", "guidelines"],

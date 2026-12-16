@@ -29,7 +29,7 @@ import {
   parseProtocolPrompt,
   renderConsolePrompt,
 } from "../prompt";
-import { buildTools, inferCapability, planTurn, REVIEW_TOOL_NAME } from "../harness/plan";
+import { buildTools, inferCapability, planTurn, REVIEW_TOOL_NAME, routeScore } from "../harness/plan";
 import { checkCitations, Evidence, normaliseUrl } from "../harness/evidence";
 import { normaliseHistory } from "../harness/history";
 import { laneAttempts, shouldStepDown } from "../harness/settings";
@@ -78,11 +78,25 @@ const routed: Array<[string, string | null]> = [
   ["Empiric antibiotic for hospital-acquired pneumonia with prior MRSA culture", "antibiotic_stewardship"],
   ["Stage this sacral pressure injury and pick a dressing for heavy exudate", "wound_skin"],
   ["hello", null],
+  // Named scores, triage systems and protocols route on their own.
+  ["ESI level for chest pressure and diaphoresis?", "er_triage"],
+  ["Adult DKA with potassium 3.2, start insulin now?", "clinical_protocols"],
+  ["CURB-65 for a 71-year-old with pneumonia", "calculators"],
+  ["Gadolinium with eGFR 22?", "rad_onc_imaging"],
+  // A dose with units, or a generic drug-name stem, points to pharmacy.
+  ["Gabapentin 300 mg three times a day, eGFR 28, what should I change?", "pharmacy"],
+  ["Nirmatrelvir with atorvastatin, what to do?", "pharmacy"],
+  // Billing codes point to billing.
+  ["Which ICD-10 code for type 2 diabetes with CKD stage 3?", "cms_billing"],
+  // Short terms only count as whole words.
+  ["Patient desires discharge today", null],
 ];
 for (const [q, want] of routed) {
   const got = inferCapability(q, "aribots");
   check(`routes "${q.slice(0, 44)}..."`, got === want, `got ${got}`);
 }
+check("an acronym inside a longer word does not route", routeScore("this needs resistance testing", "er_triage") === 0);
+check("an anchor term outscores a generic keyword", routeScore("CURB-65 for pneumonia", "calculators") > routeScore("CURB-65 for pneumonia", "antibiotic_stewardship"));
 check("stewardship product routes within its own set", inferCapability("Childhood penicillin rash, is cefazolin safe, cross-reactivity?", "amr") === "allergy_assessment");
 
 // 4. Turn planning.
@@ -246,6 +260,13 @@ for (const [q, pattern] of [
   const both = addUsage(u, t);
   check("usage: rounds add together", both.inputTokens === 5520 && both.outputTokens === 2900 && both.iterations === 4 && both.webSearches === 2, JSON.stringify(both));
 }
+
+// Prompt rules that came out of the evaluation.
+check("core prompt forbids dosing an unverified drug", BUNDLED_SECTIONS.core.includes("Never dose what you cannot verify"));
+check("quick take refuses to dose an unknown drug", BUNDLED_SECTIONS.lanes.quick!.includes("do not recognise a drug name"));
+check("core prompt asks for exceptions and cutoffs", BUNDLED_SECTIONS.core.includes("Name the exceptions"));
+for (const id of ARIBOTS_CAPABILITY_IDS) check(`skill lists recent changes: ${id}`, BUNDLED_SECTIONS.skills[id].includes("Recent changes to check for"));
+check("console prompt round-trips with the new sections", parseProtocolPrompt(renderConsolePrompt())?.skills.pharmacy === BUNDLED_SECTIONS.skills.pharmacy);
 
 console.log(fails === 0 ? "\nAll Ari harness checks passed." : `\n${fails} check(s) failed.`);
 process.exit(fails === 0 ? 0 : 1);

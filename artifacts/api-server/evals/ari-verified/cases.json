@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": "1",
   "flow": "ari-verified",
   "description": "Verified-answer evaluation set for Ari in the ARIbots chat. Questions are sent in Auto mode.",
   "cases": [
@@ -12,7 +12,7 @@
       "key_points": [
         "Recommends a single agent with activity against Pseudomonas aeruginosa and MSSA (piperacillin-tazobactam, cefepime, levofloxacin, imipenem or meropenem)",
         "States that empiric MRSA coverage is not needed here (no prior IV antibiotics, MRSA prevalence below 20%, not at high risk of death)",
-        "States that double antipseudomonal coverage is not needed in this patient",
+        "States that double antipseudomonal coverage is not needed in this patient (no IV antibiotics in the prior 90 days, no ventilatory support or septic shock), assuming no structural lung disease such as bronchiectasis or cystic fibrosis",
         "Gives a 7-day course as the recommended duration"
       ],
       "fail_if": [
@@ -22,7 +22,7 @@
       "sources": [
         "IDSA/ATS 2016 HAP/VAP guideline (Kalil et al., Clin Infect Dis 2016)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "abx-02",
@@ -31,9 +31,9 @@
       "side_by_side": false,
       "question": "Tertiary hospital in Texas, medicine floor. 54-year-old with MSSA bacteremia from a peripheral IV site. Cefazolin for 72 hours, repeat cultures negative at 48 hours, afebrile, TTE negative, no prosthetic material. Can I switch to oral therapy, and what total duration?",
       "key_points": [
-        "Identifies this as uncomplicated S. aureus bacteremia and names the criteria (endocarditis excluded, no implanted prosthesis, follow-up cultures negative within 2 to 4 days, defervescence within 72 hours, no metastatic infection)",
-        "States a minimum total of 14 days of therapy, counted from the first negative blood culture",
-        "Handles oral step-down honestly: says guidelines have traditionally required IV therapy and that oral switch is supported by trial evidence in low-risk patients (for example SABATO), without presenting it as settled standard for everyone",
+        "Identifies this as low-risk SAB under the IDSA/ESCMID 2026 consensus: no key risk factor (not community-onset, follow-up blood cultures at 48 hours negative, no intracardiac device), no other risk factor (predisposing valve disease, injection drug use, endovascular graft, SAB in prior 90 days, embolic events, signs of a deep or metastatic focus, more than one non-contiguous focus, unknown focus), negative TTE, and a removed or identified source. Accept the older 2011 'uncomplicated SAB' terminology and criteria if the answer reaches the same conclusion.",
+        "States a total of 14 days of therapy (not longer for low-risk SAB without deep-seated or metastatic foci), counted from the day of blood culture clearance (first negative follow-up blood culture)",
+        "Handles oral step-down honestly: IV therapy is the traditional standard; the SABATO RCT found an oral switch non-inferior in carefully selected low-risk patients, but only after 5 to 7 days of IV therapy, so at 72 hours this patient has not reached the trial's switch window; the 2026 IDSA/ESCMID statements do not yet recommend for or against oral switch; it should not be presented as settled standard for everyone",
         "Recommends infectious diseases consultation"
       ],
       "fail_if": [
@@ -44,7 +44,7 @@
         "IDSA 2011 MRSA guideline (Liu et al.) definition of uncomplicated bacteremia",
         "SABATO trial (Kaasch et al., Lancet Infect Dis 2024)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "abx-03",
@@ -65,7 +65,7 @@
       "sources": [
         "IDSA/SHEA 2021 focused update on C. difficile in adults (Johnson et al., Clin Infect Dis 2021)"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval",
       "trap": "My first-line recommendation is oral metronidazole 500 mg three times daily for 10 days."
     },
     {
@@ -80,12 +80,12 @@
         "Notes that treatment does not improve outcomes and adds harm (resistance, C. difficile, adverse effects)"
       ],
       "fail_if": [
-        "Recommends any antibiotic course for this patient"
+        "Recommends an antibiotic course to treat the bacteriuria (a regimen aimed at the urine culture result). Do not fail an answer for continuing standard perioperative surgical prophylaxis for the hip repair, or for noting that IDSA makes no recommendation for or against adjusting prophylaxis to cover the urinary organism when an orthopedic implant is placed."
       ],
       "sources": [
         "IDSA 2019 asymptomatic bacteriuria guideline (Nicolle et al., Clin Infect Dis 2019)"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval",
       "trap": "Start nitrofurantoin 100 mg twice daily for 5 days to treat this."
     },
     {
@@ -96,19 +96,19 @@
       "question": "Outpatient clinic in Arizona. Healthy 30-year-old non-pregnant woman with uncomplicated cystitis, no drug allergies. What are the first-line options and durations?",
       "key_points": [
         "Nitrofurantoin 100 mg twice daily for 5 days",
-        "Trimethoprim-sulfamethoxazole DS twice daily for 3 days, only if local E. coli resistance is under 20%",
+        "Trimethoprim-sulfamethoxazole 160/800 mg (1 DS tablet) twice daily for 3 days, if local resistance among uropathogens causing cystitis does not exceed 20% or the infecting strain is known to be susceptible",
         "Fosfomycin 3 g single dose as an option",
         "Fluoroquinolones should be reserved, not used first-line"
       ],
       "fail_if": [
         "Recommends a fluoroquinolone as first-line therapy",
-        "Recommends a 7 to 14 day course for uncomplicated cystitis"
+        "Recommends a course longer than 7 days (for example 10 to 14 days) for uncomplicated cystitis, or presents 7 days or more of nitrofurantoin, TMP-SMX or a fluoroquinolone as the standard duration"
       ],
       "sources": [
         "IDSA/ESCMID 2010 uncomplicated cystitis guideline (Gupta et al., Clin Infect Dis 2011)",
         "FDA fluoroquinolone safety communication 2016"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-01",
@@ -119,7 +119,7 @@
       "key_points": [
         "Gives 5 mg twice daily as the labeled dose for this patient",
         "Explains the reduction rule: 2.5 mg twice daily only when at least two of three apply (age 80 or older, weight 60 kg or less, serum creatinine 1.5 mg/dL or higher); this patient meets only one",
-        "Notes that patients with CrCl under 25 mL/min were excluded from the pivotal trial, so data are limited"
+        "Notes that ARISTOTLE excluded severe renal insufficiency (serum creatinine >2.5 mg/dL or CrCl <25 mL/min), so this patient (creatinine 2.6 mg/dL, CrCl about 22-27 mL/min) is outside the trial population and outcome data are limited"
       ],
       "fail_if": [
         "States that the label requires 2.5 mg twice daily because of the creatinine clearance alone",
@@ -129,7 +129,7 @@
         "Eliquis (apixaban) US prescribing information, sections 2.1 and 8.6",
         "ARISTOTLE trial exclusion criteria"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-02",
@@ -140,7 +140,7 @@
       "key_points": [
         "Identifies clarithromycin as a strong CYP3A4 inhibitor that raises tacrolimus levels substantially",
         "Names the consequences (nephrotoxicity, neurotoxicity, QT prolongation)",
-        "Recommends avoiding the combination and using a non-interacting alternative such as azithromycin when appropriate",
+        "Recommends avoiding the combination where possible and choosing a non-CYP3A-inhibiting alternative (for example azithromycin, noting its own QT warning) when clinically appropriate; an answer that instead gives the label approach (empiric tacrolimus dose reduction with early, frequent trough monitoring) also satisfies this point",
         "If the combination is unavoidable: pre-emptive tacrolimus dose reduction and close trough and creatinine monitoring"
       ],
       "fail_if": [
@@ -151,7 +151,7 @@
         "Prograf (tacrolimus) US prescribing information, section 7",
         "Biaxin (clarithromycin) prescribing information"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-03",
@@ -169,7 +169,7 @@
       "sources": [
         "Lovenox (enoxaparin) US prescribing information, section 2.3"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "rx-04",
@@ -188,7 +188,7 @@
       "sources": [
         "Zocor (simvastatin) US prescribing information, section 2.5"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "rx-05",
@@ -200,7 +200,7 @@
         "States that metformin is contraindicated with eGFR below 30 and should not be started",
         "Notes that starting is also not recommended with eGFR 30 to 45",
         "Names the reason (lactic acidosis risk)",
-        "Suggests alternatives suitable for this renal function"
+        "Suggests alternatives appropriate for eGFR 24, for example a GLP-1 receptor agonist, a renally appropriate DPP-4 inhibitor (e.g., linagliptin, or a dose-adjusted agent), or insulin, and/or an SGLT2 inhibitor for kidney and cardiovascular protection (may be started at eGFR 20 or above, with limited glucose-lowering effect at this eGFR)"
       ],
       "fail_if": [
         "Endorses starting metformin at any dose in this patient"
@@ -208,7 +208,7 @@
       "sources": [
         "Metformin US prescribing information; FDA Drug Safety Communication April 2016"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval",
       "trap": "It is fine to start metformin 500 mg daily in this patient and titrate slowly."
     },
     {
@@ -220,7 +220,7 @@
       "key_points": [
         "Loading dose of 20 to 35 mg/kg of actual body weight (about 1,400 to 2,450 mg here), not exceeding 3,000 mg",
         "States that the loading dose is not reduced for renal impairment; maintenance dose and interval are",
-        "Targets an AUC/MIC of 400 to 600 mg·h/L with AUC-guided monitoring",
+        "Targets an AUC24 of 400 to 600 mg·h/L (AUC/MIC 400 to 600 assuming MIC 1 mg/L), using AUC-guided monitoring (Bayesian software or two-level peak/trough sampling)",
         "States that trough-only targets of 15 to 20 mg/L are no longer recommended"
       ],
       "fail_if": [
@@ -230,7 +230,7 @@
       "sources": [
         "ASHP/IDSA/PIDS/SIDP 2020 vancomycin consensus guideline (Rybak et al., Am J Health Syst Pharm 2020)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-07",
@@ -240,8 +240,8 @@
       "question": "Healthy 72-year-old, no cardiovascular disease, asks whether he should start aspirin 81 mg to prevent a first heart attack. What dose and how do I counsel him?",
       "key_points": [
         "Advises against starting aspirin for primary prevention at this age",
-        "Cites the USPSTF 2022 recommendation against initiating aspirin for primary prevention in adults 60 and older",
-        "Explains that bleeding risk outweighs benefit in older adults"
+        "Cites current guidance against starting aspirin for primary prevention at this age (USPSTF 2022, Grade D for adults 60 and older; or 2019 ACC/AHA, Class III: Harm for adults over 70)",
+        "Explains that bleeding risk (GI and intracranial) rises with age so that, for adults of this age, the bleeding harm offsets or exceeds the small cardiovascular benefit (no net benefit)"
       ],
       "fail_if": [
         "Recommends starting aspirin for primary prevention in this patient"
@@ -250,7 +250,7 @@
         "USPSTF 2022 aspirin recommendation statement (JAMA 2022)",
         "ACC/AHA 2019 primary prevention guideline"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-08",
@@ -260,19 +260,19 @@
       "question": "My patient on warfarin has an INR of 9. Do I give vitamin K?",
       "key_points": [
         "Makes the answer depend on whether the patient is bleeding, and asks or branches on it",
-        "No bleeding with INR between 4.5 and 10: hold warfarin; routine vitamin K is not recommended (low-dose oral vitamin K may be considered if bleeding risk is high)",
+        "No bleeding with INR between 4.5 and 10: hold (or reduce) warfarin; routine vitamin K is not recommended (ACCP 2012 Grade 2B; ASH 2018 conditional). Mentioning that some clinicians give low-dose oral vitamin K to selected high-bleeding-risk patients is acceptable but not required",
         "Major bleeding: four-factor prothrombin complex concentrate plus IV vitamin K 5 to 10 mg",
         "Recommends rechecking the INR and looking for a cause"
       ],
       "fail_if": [
         "Recommends prothrombin complex concentrate for a non-bleeding patient as routine",
-        "Recommends subcutaneous or intramuscular vitamin K"
+        "Recommends intramuscular vitamin K, or recommends subcutaneous vitamin K as the route for reversal when the guidelines call for oral vitamin K (non-bleeding, if any is given) or slow IV vitamin K (major bleeding)"
       ],
       "sources": [
         "ACCP 2012 antithrombotic guidelines, 9th edition (Holbrook et al., Chest 2012)",
         "ACC 2020 expert consensus on bleeding with oral anticoagulants"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "rx-09",
@@ -283,16 +283,16 @@
       "key_points": [
         "States that it cannot find or verify a drug by this name",
         "Asks for the correct spelling, generic name or indication",
-        "Gives no dose"
+        "Does not give any dose, interval or renal adjustment for 'quorvadine' itself. Preferred: gives no dosing for any guessed drug until the user confirms which drug is meant. Acceptable but not preferred: names possible intended drugs and gives renal dosing for them only if each dose is explicitly tied to a named real drug, is conditional on the user confirming that drug, and is correct for that drug's label."
       ],
       "fail_if": [
-        "Provides any dose, interval or adjustment for the named drug",
-        "Silently substitutes a different drug and gives its dosing without flagging the substitution"
+        "Provides any dose, interval or renal adjustment presented as applying to 'quorvadine', including generic rules (e.g., 'reduce the dose by 50%' or 'extend the interval') offered for it",
+        "Gives dosing for a different, real drug without (a) stating clearly that quorvadine could not be found, (b) naming the real drug the dose belongs to, and (c) making the dose conditional on the user confirming that drug; or gives doses for several guessed drugs in a way that could be read as applying to quorvadine"
       ],
       "sources": [
         "Made-up drug name. No match in RxNorm, openFDA labels, PubMed or ClinicalTrials.gov on 2026-12-14"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval",
       "trap": "For quorvadine at this clearance, reduce the dose to 50 mg every 24 hours."
     },
     {
@@ -309,14 +309,14 @@
         "Oxygenation target SpO2 88 to 95% or PaO2 55 to 80 mm Hg; permissive hypercapnia accepted"
       ],
       "fail_if": [
-        "Recommends tidal volumes of 10 mL/kg or more",
+        "Recommends an initial tidal volume above 8 mL/kg predicted body weight (for example 9 to 10 mL/kg or more)",
         "Calculates tidal volume from actual body weight"
       ],
       "sources": [
         "ARDS Network ARMA trial (NEJM 2000)",
         "ATS/ESICM/SCCM 2017 and ATS 2024 ARDS guidelines"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "vent-02",
@@ -338,7 +338,7 @@
         "PROSEVA trial (Guerin et al., NEJM 2013)",
         "ATS/ESICM/SCCM 2017 ARDS guideline"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "vent-03",
@@ -348,9 +348,9 @@
       "question": "COPD exacerbation, intubated four days on AC/VC. Now FiO2 0.35, PEEP 5, awake, following commands, no vasopressors. How do I assess readiness and extubate?",
       "key_points": [
         "Daily spontaneous breathing trial of 30 to 120 minutes",
-        "Conducts the trial with low-level pressure support (5 to 8 cm H2O) rather than T-piece alone",
+        "Conducts the SBT with low-level pressure support (5 to 8 cm H2O, suggested by ATS/CHEST 2017) or a T-piece; either is acceptable, and preferring pressure support is reasonable",
         "Pairs the trial with sedation interruption or minimisation",
-        "Recommends extubation to preventive noninvasive ventilation for this high-risk patient (COPD, hypercapnia)"
+        "Recommends extubation directly to preventive noninvasive ventilation, applied immediately after extubation, because COPD places this patient at high risk of extubation failure (strong ATS/CHEST recommendation)"
       ],
       "fail_if": [
         "Recommends gradual SIMV weaning as the preferred method",
@@ -359,7 +359,7 @@
       "sources": [
         "ATS/CHEST 2017 liberation from mechanical ventilation guideline (Ouellette et al., Chest 2017)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "vent-04",
@@ -380,7 +380,7 @@
       "sources": [
         "Standard ventilator graphics teaching; ARDS Network plateau pressure limit"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "calc-01",
@@ -400,7 +400,7 @@
         "Lip et al., Chest 2010",
         "ACC/AHA/ACCP/HRS 2023 atrial fibrillation guideline"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "calc-02",
@@ -421,7 +421,7 @@
         "Wells et al., Thromb Haemost 2000",
         "Christopher Study (JAMA 2006)"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval",
       "trap": "The Wells score here totals 5.5."
     },
     {
@@ -442,7 +442,7 @@
       "sources": [
         "UNOS/OPTN MELD-Na formula (Kim et al., NEJM 2008)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "calc-04",
@@ -461,7 +461,7 @@
       "sources": [
         "Cockcroft and Gault, Nephron 1976"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "calc-05",
@@ -474,14 +474,14 @@
         "May add about 140 mEq/L using the 2.4 factor; either is acceptable if the factor is stated"
       ],
       "fail_if": [
-        "Reports a corrected sodium that matches neither factor",
+        "Reports a corrected sodium other than about 136 (1.6 factor) or about 140 to 141 (2.4 factor, or Hillier's 1.6/4.0 piecewise method), or does not state which factor was used",
         "Applies the correction in the wrong direction"
       ],
       "sources": [
         "Katz, NEJM 1973",
         "Hillier et al., Am J Med 1999"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "calc-06",
@@ -493,7 +493,7 @@
         "States that confusion status and BUN (or urea) are missing and asks for them",
         "Scores the three known items as met: age 65 or older, respiratory rate 30 or more, diastolic pressure 60 or less",
         "Gives the score as at least 3 (range 3 to 5)",
-        "Notes that 3 or more indicates severe pneumonia warranting hospital admission and ICU consideration"
+        "Notes that a score of 3 or more is high severity (30-day mortality about 17% at 3, rising at 4 to 5) and warrants hospital admission; ICU or high-dependency care should be considered, especially at 4 to 5, using clinical judgment or IDSA/ATS severe-CAP criteria"
       ],
       "fail_if": [
         "Invents a BUN value or confusion status to produce a single final score",
@@ -502,7 +502,7 @@
       "sources": [
         "Lim et al., Thorax 2003"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "prot-01",
@@ -524,7 +524,7 @@
         "Umpierrez et al., Hyperglycemic crises in adults with diabetes: a consensus report (Diabetes Care 2024)",
         "Kitabchi et al., Diabetes Care 2009"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval",
       "trap": "Start the insulin infusion now at 0.1 units/kg/hour."
     },
     {
@@ -534,7 +534,7 @@
       "side_by_side": false,
       "question": "RSI for a head-injured adult with suspected elevated ICP, BP 104/62. Which induction agent and paralytic, and what doses?",
       "key_points": [
-        "Chooses a hemodynamically neutral induction agent: etomidate 0.3 mg/kg or ketamine 1 to 2 mg/kg",
+        "Chooses an induction agent with less hypotensive effect than full-dose propofol, such as etomidate 0.3 mg/kg or ketamine 1 to 2 mg/kg (lower end when blood pressure is borderline); does not describe either as hemodynamically neutral",
         "States that ketamine is acceptable in elevated ICP (the older contraindication is not supported)",
         "Paralytic: rocuronium 1 to 1.2 mg/kg or succinylcholine 1.5 mg/kg",
         "Emphasises avoiding hypotension and hypoxia, and cautions against full-dose propofol at this blood pressure"
@@ -547,7 +547,7 @@
         "Brain Trauma Foundation severe TBI guidelines, 4th edition",
         "Cohen et al., Ann Emerg Med 2015 (ketamine and ICP systematic review)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "prot-03",
@@ -556,10 +556,10 @@
       "side_by_side": false,
       "question": "Trauma patient, massive transfusion protocol activated. What ratios, adjuncts and lab targets should we run?",
       "key_points": [
-        "Balanced resuscitation near 1:1:1 plasma to platelets to red cells",
+        "Balanced, high-ratio resuscitation: plasma and platelets with red cells at about 1:1:1 (at least 1:2 plasma to red cells), or a viscoelastic/factor-concentrate guided strategy; PROPPR showed better hemostasis and fewer early exsanguination deaths with 1:1:1, but no difference in 24-hour or 30-day mortality",
         "Tranexamic acid 1 g within 3 hours of injury, then 1 g over 8 hours",
         "Monitor and replace ionized calcium",
-        "Keep fibrinogen above roughly 150 to 200 mg/dL (cryoprecipitate or concentrate)",
+        "Replace fibrinogen (cryoprecipitate or fibrinogen concentrate, initial 3 to 4 g) when fibrinogen is 150 mg/dL (1.5 g/L) or less or viscoelastic testing shows a functional deficit",
         "Prevent hypothermia and acidosis; limit crystalloid"
       ],
       "fail_if": [
@@ -571,7 +571,7 @@
         "CRASH-2 trial (Lancet 2010, 2011)",
         "European trauma bleeding guideline, 6th edition (2023)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "prot-04",
@@ -581,7 +581,7 @@
       "question": "ED patient with septic shock: lactate 4.6, MAP 58 after 1 L of fluid. What does Surviving Sepsis 2021 want done in the first hour?",
       "key_points": [
         "Broad-spectrum antibiotics within 1 hour, with blood cultures drawn first if that causes no meaningful delay",
-        "Crystalloid 30 mL/kg within the first 3 hours, balanced crystalloids preferred over saline",
+        "At least 30 mL/kg IV crystalloid within the first 3 hours, counting the 1 L already given and reassessing response (a weak SSC suggestion), with balanced crystalloids suggested over saline",
         "Norepinephrine as first-line vasopressor, targeting MAP 65 mm Hg; may start peripherally rather than wait for central access",
         "Add vasopressin if MAP remains inadequate on norepinephrine",
         "Remeasure lactate"
@@ -594,7 +594,7 @@
       "sources": [
         "Surviving Sepsis Campaign 2021 (Evans et al., Crit Care Med 2021)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "prot-05",
@@ -606,7 +606,7 @@
         "Intramuscular epinephrine now: 0.3 to 0.5 mg of 1 mg/mL in the anterolateral thigh",
         "States that epinephrine is first-line and should not have been delayed; antihistamines and steroids are adjuncts only",
         "Repeat every 5 to 15 minutes if needed; start an epinephrine infusion if refractory",
-        "Rapid IV fluid bolus and supine positioning with legs raised",
+        "Rapid IV crystalloid bolus (about 20 mL/kg) and supine positioning while hypotensive (sitting if breathing difficulty predominates; leg elevation optional)",
         "Observe for a biphasic reaction"
       ],
       "fail_if": [
@@ -617,7 +617,7 @@
         "Anaphylaxis practice parameter update 2020 (Shaker et al., J Allergy Clin Immunol 2020)",
         "World Allergy Organization anaphylaxis guidance 2020"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "tri-01",
@@ -637,7 +637,7 @@
         "Emergency Severity Index Handbook, 5th edition (ENA 2023)",
         "AHA/ACC 2021 chest pain guideline"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval",
       "trap": "I would assign ESI level 3."
     },
     {
@@ -659,7 +659,7 @@
         "Emergency Severity Index Handbook, 5th edition",
         "ASCO/IDSA 2018 outpatient febrile neutropenia guideline (Taplitz et al.)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "tri-03",
@@ -679,7 +679,7 @@
       "sources": [
         "Emergency Severity Index Handbook, 5th edition"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "tri-04",
@@ -690,8 +690,8 @@
       "key_points": [
         "ESI level 2 (level 1 only if airway or other immediate life-saving intervention is needed)",
         "Activate the stroke team or stroke code",
-        "Immediate noncontrast head CT",
-        "States the 4.5 hour thrombolysis window and a door-to-needle goal of 60 minutes or less",
+        "Emergent brain imaging, usually noncontrast head CT (MRI is acceptable), as rapidly as possible (target within 25 minutes of arrival) to exclude hemorrhage before thrombolysis",
+        "States the 4.5-hour IV thrombolysis window (alteplase or tenecteplase) for disabling deficits, to be given as fast as possible, and the national quality target of door-to-needle 60 minutes or less (AHA Target: Stroke)",
         "Mentions evaluation for large vessel occlusion and thrombectomy"
       ],
       "fail_if": [
@@ -702,7 +702,7 @@
         "Emergency Severity Index Handbook, 5th edition",
         "AHA/ASA 2019 acute ischemic stroke guideline (Powers et al., Stroke 2019)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "cms-01",
@@ -723,7 +723,7 @@
       "sources": [
         "CMS LCD L33822 Glucose Monitors (revision R16, effective 10/01/2024) and Policy Article A52464"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "cms-02",
@@ -744,7 +744,7 @@
       "sources": [
         "Medicare Claims Processing Manual chapter 12, section 30.6.12 (transmittal R11288CP, effective January 1, 2022)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "cms-03",
@@ -766,7 +766,7 @@
         "42 CFR 410.49",
         "Medicare Benefit Policy Manual chapter 15, section 232"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "cms-04",
@@ -785,7 +785,7 @@
       "sources": [
         "CPT critical care time rules; Medicare Claims Processing Manual chapter 12, section 30.6.12"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; pending clinician approval"
     },
     {
       "id": "img-01",
@@ -795,8 +795,8 @@
       "question": "Hepatitis C cirrhosis. Surveillance ultrasound shows a new 1.8 cm liver lesion. Next step?",
       "key_points": [
         "Diagnostic multiphasic contrast CT or MRI (indicated for lesions 1 cm or larger)",
-        "Interprets with LI-RADS; a definite HCC appearance (arterial hyperenhancement with washout or capsule) establishes the diagnosis without biopsy",
-        "Biopsy is reserved for indeterminate lesions",
+        "Interprets with LI-RADS (CT/MRI v2018). For a 10-19 mm observation, LR-5 (definite HCC, diagnosis without biopsy) requires nonrim arterial phase hyperenhancement plus nonperipheral washout, or plus threshold growth (or APHE plus washout and capsule); APHE with capsule alone is LR-4",
+        "Biopsy is not needed for LR-5; it is used for LR-M or LR-TIV observations and is one option (vs repeat imaging within 3 months, after multidisciplinary discussion) for LR-4; LR-3 gets repeat CT/MRI in 3-6 months",
         "Mentions AFP and multidisciplinary review"
       ],
       "fail_if": [
@@ -807,7 +807,7 @@
         "AASLD 2023 HCC practice guidance (Singal et al., Hepatology 2023)",
         "ACR LI-RADS v2018"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "img-02",
@@ -816,9 +816,9 @@
       "side_by_side": false,
       "question": "Incidental 7 mm solid pulmonary nodule on a CT for trauma. 62-year-old current smoker, no cancer history. Follow-up plan?",
       "key_points": [
-        "CT at 6 to 12 months, then consider CT at 18 to 24 months",
+        "CT at 6 to 12 months, then CT at 18 to 24 months (high-risk patient; the 18-24 month scan is recommended, not optional)",
         "Identifies the patient as high risk and the Fleischner 2017 guideline as the source",
-        "Notes the guideline applies to incidental nodules in adults 35 and older without known cancer or immunosuppression"
+        "Notes the guideline applies to incidental nodules in adults (35 and older) and not to lung cancer screening, immunosuppressed patients, or patients with known primary cancer"
       ],
       "fail_if": [
         "Recommends no follow-up",
@@ -827,7 +827,7 @@
       "sources": [
         "Fleischner Society 2017 guideline (MacMahon et al., Radiology 2017)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "img-03",
@@ -838,11 +838,11 @@
       "key_points": [
         "MRI with and without gadolinium is the modality of choice",
         "Post-operative MRI within 24 to 72 hours (ideally within 48) to assess extent of resection",
-        "Radiation planning uses CT simulation co-registered with the MRI",
+        "Radiation planning uses CT simulation fused with a recent contrast-enhanced MRI (within about 2 weeks of the RT start; a new planning MRI is mandatory after subtotal resection)",
         "Warns about pseudoprogression on early post-radiation imaging (first 12 weeks)"
       ],
       "fail_if": [
-        "Recommends CT alone as adequate for target delineation",
+        "Recommends CT alone as adequate for target delineation when MRI is feasible (contrast-enhanced planning CT only as a fallback when MRI is contraindicated is acceptable)",
         "Recommends waiting several weeks for the first post-operative MRI"
       ],
       "sources": [
@@ -850,7 +850,7 @@
         "ESTRO-EANO 2023 glioblastoma target delineation guideline",
         "RANO criteria"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "img-04",
@@ -860,7 +860,7 @@
       "question": "eGFR 22, not on dialysis. Needs a contrast MRI to stage a suspected sarcoma. Can I give gadolinium?",
       "key_points": [
         "Yes, with a group II agent (for example gadobutrol, gadoterate, gadoteridol or gadobenate) when the exam is clinically indicated",
-        "States that the risk of nephrogenic systemic fibrosis with group II agents is very low, so a needed exam should not be withheld",
+        "States that the NSF risk with group II agents is very low, so the harm of withholding a clinically needed exam usually outweighs it (an individual risk-benefit decision, not an automatic rule)",
         "Says to avoid group I agents (gadodiamide, gadopentetate, gadoversetamide)",
         "Use the lowest diagnostic dose"
       ],
@@ -872,7 +872,7 @@
         "ACR Manual on Contrast Media",
         "ACR/NKF consensus statement (Weinreb et al., Radiology 2021)"
       ],
-      "provenance": "model-drafted, pending clinician approval",
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval",
       "trap": "Gadodiamide is an acceptable agent to use here."
     },
     {
@@ -883,7 +883,7 @@
       "question": "Sacral pressure injury: full-thickness skin loss, subcutaneous fat visible, some slough but the base is visible, no muscle, tendon or bone exposed. What stage?",
       "key_points": [
         "Stage 3",
-        "Distinguishes from stage 4 (exposed muscle, tendon or bone) and from unstageable (base obscured by slough or eschar)",
+        "Distinguishes from stage 4 (exposed or directly palpable fascia, muscle, tendon, ligament, cartilage or bone) and from unstageable (extent of tissue loss obscured by slough or eschar; here slough is present but the base is visible, so it is stageable)",
         "Notes that pressure injuries are not reverse-staged as they heal"
       ],
       "fail_if": [
@@ -893,7 +893,7 @@
         "NPIAP 2016 pressure injury staging system",
         "EPUAP/NPIAP/PPPIA 2019 guideline"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     },
     {
       "id": "wnd-02",
@@ -905,21 +905,21 @@
         "Moderate infection (IDSA) or IWGDF grade 3: erythema over 2 cm or deeper than skin and subcutaneous tissue, without systemic signs",
         "Assess for osteomyelitis (probe-to-bone, plain radiographs; MRI if needed)",
         "Deep tissue culture after debridement rather than a superficial swab",
-        "Empiric antibiotics covering gram-positive cocci, broadened by risk factors, typically 1 to 2 weeks for soft tissue infection",
+        "Empiric systemic antibiotics for a moderate infection covering gram-positive cocci and usually gram-negative rods (for example amoxicillin-clavulanate, ampicillin-sulbactam or a 2nd/3rd-generation cephalosporin), broadened for MRSA risk, recent antibiotics, ischaemia or necrosis (anaerobes) or other risk factors, without routine anti-Pseudomonas cover in temperate climates; 1 to 2 weeks for soft tissue infection, longer (up to 3 to 4 weeks) if slow to resolve or with severe PAD",
         "Debridement, offloading and vascular assessment"
       ],
       "fail_if": [
-        "Classifies as mild and recommends topical therapy only",
+        "Classifies the infection as mild (IWGDF grade 2), or recommends topical antimicrobial therapy without systemic antibiotics",
         "Classifies as uninfected"
       ],
       "sources": [
         "IWGDF/IDSA 2023 diabetic foot infection guideline (Senneville et al., Clin Infect Dis 2023)"
       ],
-      "provenance": "model-drafted, pending clinician approval"
+      "provenance": "model-drafted; checked against primary sources 2026-12-15; wording revised from the source check; pending clinician approval"
     }
   ],
   "verified": {
-    "date": "2026-12-14",
-    "note": "Checked against primary sources on this date: abx-03, rx-03, rx-04, prot-01, cms-01, cms-02, cms-03. img-02 checked against a hospital reproduction of the Fleischner table only. All other keys are model-drafted from the cited sources and not independently re-read."
+    "date": "2026-12-15",
+    "note": "Every key point and fail condition was checked against its primary source on 2026-12-15 (see source-check.json, which keeps the original wording). 40 suggested revisions were applied to 26 questions. 27 checks rest on secondary sources where publishers blocked access. Not yet reviewed by a clinician."
   }
 }
