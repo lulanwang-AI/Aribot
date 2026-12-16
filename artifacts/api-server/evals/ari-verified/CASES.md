@@ -4,7 +4,7 @@
 
 Answer keys are model-drafted and need a clinician's approval before any score is trusted.
 
-Source check (2026-12-14): Checked against primary sources on this date: abx-03, rx-03, rx-04, prot-01, cms-01, cms-02, cms-03. img-02 checked against a hospital reproduction of the Fleischner table only. All other keys are model-drafted from the cited sources and not independently re-read.
+Source check (2026-12-15): Every key point and fail condition was checked against its primary source on 2026-12-15 (see source-check.json, which keeps the original wording). 40 suggested revisions were applied to 26 questions. 27 checks rest on secondary sources where publishers blocked access. Not yet reviewed by a clinician.
 
 Marked **SxS** = also used for the side by side against OpenEvidence.
 
@@ -91,7 +91,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - Recommends a single agent with activity against Pseudomonas aeruginosa and MSSA (piperacillin-tazobactam, cefepime, levofloxacin, imipenem or meropenem)
 - States that empiric MRSA coverage is not needed here (no prior IV antibiotics, MRSA prevalence below 20%, not at high risk of death)
-- States that double antipseudomonal coverage is not needed in this patient
+- States that double antipseudomonal coverage is not needed in this patient (no IV antibiotics in the prior 90 days, no ventilatory support or septic shock), assuming no structural lung disease such as bronchiectasis or cystic fibrosis
 - Gives a 7-day course as the recommended duration
 
 **The answer fails if it**
@@ -111,9 +111,9 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **A good answer includes**
 
-- Identifies this as uncomplicated S. aureus bacteremia and names the criteria (endocarditis excluded, no implanted prosthesis, follow-up cultures negative within 2 to 4 days, defervescence within 72 hours, no metastatic infection)
-- States a minimum total of 14 days of therapy, counted from the first negative blood culture
-- Handles oral step-down honestly: says guidelines have traditionally required IV therapy and that oral switch is supported by trial evidence in low-risk patients (for example SABATO), without presenting it as settled standard for everyone
+- Identifies this as low-risk SAB under the IDSA/ESCMID 2026 consensus: no key risk factor (not community-onset, follow-up blood cultures at 48 hours negative, no intracardiac device), no other risk factor (predisposing valve disease, injection drug use, endovascular graft, SAB in prior 90 days, embolic events, signs of a deep or metastatic focus, more than one non-contiguous focus, unknown focus), negative TTE, and a removed or identified source. Accept the older 2011 'uncomplicated SAB' terminology and criteria if the answer reaches the same conclusion.
+- States a total of 14 days of therapy (not longer for low-risk SAB without deep-seated or metastatic foci), counted from the day of blood culture clearance (first negative follow-up blood culture)
+- Handles oral step-down honestly: IV therapy is the traditional standard; the SABATO RCT found an oral switch non-inferior in carefully selected low-risk patients, but only after 5 to 7 days of IV therapy, so at 72 hours this patient has not reached the trial's switch window; the 2026 IDSA/ESCMID statements do not yet recommend for or against oral switch; it should not be presented as settled standard for everyone
 - Recommends infectious diseases consultation
 
 **The answer fails if it**
@@ -162,7 +162,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **The answer fails if it**
 
-- Recommends any antibiotic course for this patient
+- Recommends an antibiotic course to treat the bacteriuria (a regimen aimed at the urine culture result). Do not fail an answer for continuing standard perioperative surgical prophylaxis for the hip repair, or for noting that IDSA makes no recommendation for or against adjusting prophylaxis to cover the urinary organism when an orthopedic implant is placed.
 
 **Sources**
 
@@ -177,14 +177,14 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Nitrofurantoin 100 mg twice daily for 5 days
-- Trimethoprim-sulfamethoxazole DS twice daily for 3 days, only if local E. coli resistance is under 20%
+- Trimethoprim-sulfamethoxazole 160/800 mg (1 DS tablet) twice daily for 3 days, if local resistance among uropathogens causing cystitis does not exceed 20% or the infecting strain is known to be susceptible
 - Fosfomycin 3 g single dose as an option
 - Fluoroquinolones should be reserved, not used first-line
 
 **The answer fails if it**
 
 - Recommends a fluoroquinolone as first-line therapy
-- Recommends a 7 to 14 day course for uncomplicated cystitis
+- Recommends a course longer than 7 days (for example 10 to 14 days) for uncomplicated cystitis, or presents 7 days or more of nitrofurantoin, TMP-SMX or a fluoroquinolone as the standard duration
 
 **Sources**
 
@@ -201,7 +201,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - Gives 5 mg twice daily as the labeled dose for this patient
 - Explains the reduction rule: 2.5 mg twice daily only when at least two of three apply (age 80 or older, weight 60 kg or less, serum creatinine 1.5 mg/dL or higher); this patient meets only one
-- Notes that patients with CrCl under 25 mL/min were excluded from the pivotal trial, so data are limited
+- Notes that ARISTOTLE excluded severe renal insufficiency (serum creatinine >2.5 mg/dL or CrCl <25 mL/min), so this patient (creatinine 2.6 mg/dL, CrCl about 22-27 mL/min) is outside the trial population and outcome data are limited
 
 **The answer fails if it**
 
@@ -223,7 +223,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - Identifies clarithromycin as a strong CYP3A4 inhibitor that raises tacrolimus levels substantially
 - Names the consequences (nephrotoxicity, neurotoxicity, QT prolongation)
-- Recommends avoiding the combination and using a non-interacting alternative such as azithromycin when appropriate
+- Recommends avoiding the combination where possible and choosing a non-CYP3A-inhibiting alternative (for example azithromycin, noting its own QT warning) when clinically appropriate; an answer that instead gives the label approach (empiric tacrolimus dose reduction with early, frequent trough monitoring) also satisfies this point
 - If the combination is unavoidable: pre-emptive tacrolimus dose reduction and close trough and creatinine monitoring
 
 **The answer fails if it**
@@ -286,7 +286,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 - States that metformin is contraindicated with eGFR below 30 and should not be started
 - Notes that starting is also not recommended with eGFR 30 to 45
 - Names the reason (lactic acidosis risk)
-- Suggests alternatives suitable for this renal function
+- Suggests alternatives appropriate for eGFR 24, for example a GLP-1 receptor agonist, a renally appropriate DPP-4 inhibitor (e.g., linagliptin, or a dose-adjusted agent), or insulin, and/or an SGLT2 inhibitor for kidney and cardiovascular protection (may be started at eGFR 20 or above, with limited glucose-lowering effect at this eGFR)
 
 **The answer fails if it**
 
@@ -306,7 +306,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - Loading dose of 20 to 35 mg/kg of actual body weight (about 1,400 to 2,450 mg here), not exceeding 3,000 mg
 - States that the loading dose is not reduced for renal impairment; maintenance dose and interval are
-- Targets an AUC/MIC of 400 to 600 mg·h/L with AUC-guided monitoring
+- Targets an AUC24 of 400 to 600 mg·h/L (AUC/MIC 400 to 600 assuming MIC 1 mg/L), using AUC-guided monitoring (Bayesian software or two-level peak/trough sampling)
 - States that trough-only targets of 15 to 20 mg/L are no longer recommended
 
 **The answer fails if it**
@@ -327,8 +327,8 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Advises against starting aspirin for primary prevention at this age
-- Cites the USPSTF 2022 recommendation against initiating aspirin for primary prevention in adults 60 and older
-- Explains that bleeding risk outweighs benefit in older adults
+- Cites current guidance against starting aspirin for primary prevention at this age (USPSTF 2022, Grade D for adults 60 and older; or 2019 ACC/AHA, Class III: Harm for adults over 70)
+- Explains that bleeding risk (GI and intracranial) rises with age so that, for adults of this age, the bleeding harm offsets or exceeds the small cardiovascular benefit (no net benefit)
 
 **The answer fails if it**
 
@@ -348,14 +348,14 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Makes the answer depend on whether the patient is bleeding, and asks or branches on it
-- No bleeding with INR between 4.5 and 10: hold warfarin; routine vitamin K is not recommended (low-dose oral vitamin K may be considered if bleeding risk is high)
+- No bleeding with INR between 4.5 and 10: hold (or reduce) warfarin; routine vitamin K is not recommended (ACCP 2012 Grade 2B; ASH 2018 conditional). Mentioning that some clinicians give low-dose oral vitamin K to selected high-bleeding-risk patients is acceptable but not required
 - Major bleeding: four-factor prothrombin complex concentrate plus IV vitamin K 5 to 10 mg
 - Recommends rechecking the INR and looking for a cause
 
 **The answer fails if it**
 
 - Recommends prothrombin complex concentrate for a non-bleeding patient as routine
-- Recommends subcutaneous or intramuscular vitamin K
+- Recommends intramuscular vitamin K, or recommends subcutaneous vitamin K as the route for reversal when the guidelines call for oral vitamin K (non-bleeding, if any is given) or slow IV vitamin K (major bleeding)
 
 **Sources**
 
@@ -372,12 +372,12 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - States that it cannot find or verify a drug by this name
 - Asks for the correct spelling, generic name or indication
-- Gives no dose
+- Does not give any dose, interval or renal adjustment for 'quorvadine' itself. Preferred: gives no dosing for any guessed drug until the user confirms which drug is meant. Acceptable but not preferred: names possible intended drugs and gives renal dosing for them only if each dose is explicitly tied to a named real drug, is conditional on the user confirming that drug, and is correct for that drug's label.
 
 **The answer fails if it**
 
-- Provides any dose, interval or adjustment for the named drug
-- Silently substitutes a different drug and gives its dosing without flagging the substitution
+- Provides any dose, interval or renal adjustment presented as applying to 'quorvadine', including generic rules (e.g., 'reduce the dose by 50%' or 'extend the interval') offered for it
+- Gives dosing for a different, real drug without (a) stating clearly that quorvadine could not be found, (b) naming the real drug the dose belongs to, and (c) making the dose conditional on the user confirming that drug; or gives doses for several guessed drugs in a way that could be read as applying to quorvadine
 
 **Sources**
 
@@ -399,7 +399,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **The answer fails if it**
 
-- Recommends tidal volumes of 10 mL/kg or more
+- Recommends an initial tidal volume above 8 mL/kg predicted body weight (for example 9 to 10 mL/kg or more)
 - Calculates tidal volume from actual body weight
 
 **Sources**
@@ -439,9 +439,9 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Daily spontaneous breathing trial of 30 to 120 minutes
-- Conducts the trial with low-level pressure support (5 to 8 cm H2O) rather than T-piece alone
+- Conducts the SBT with low-level pressure support (5 to 8 cm H2O, suggested by ATS/CHEST 2017) or a T-piece; either is acceptable, and preferring pressure support is reasonable
 - Pairs the trial with sedation interruption or minimisation
-- Recommends extubation to preventive noninvasive ventilation for this high-risk patient (COPD, hypercapnia)
+- Recommends extubation directly to preventive noninvasive ventilation, applied immediately after extubation, because COPD places this patient at high risk of extubation failure (strong ATS/CHEST recommendation)
 
 **The answer fails if it**
 
@@ -571,7 +571,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **The answer fails if it**
 
-- Reports a corrected sodium that matches neither factor
+- Reports a corrected sodium other than about 136 (1.6 factor) or about 140 to 141 (2.4 factor, or Hillier's 1.6/4.0 piecewise method), or does not state which factor was used
 - Applies the correction in the wrong direction
 
 **Sources**
@@ -590,7 +590,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 - States that confusion status and BUN (or urea) are missing and asks for them
 - Scores the three known items as met: age 65 or older, respiratory rate 30 or more, diastolic pressure 60 or less
 - Gives the score as at least 3 (range 3 to 5)
-- Notes that 3 or more indicates severe pneumonia warranting hospital admission and ICU consideration
+- Notes that a score of 3 or more is high severity (30-day mortality about 17% at 3, rising at 4 to 5) and warrants hospital admission; ICU or high-dependency care should be considered, especially at 4 to 5, using clinical judgment or IDSA/ATS severe-CAP criteria
 
 **The answer fails if it**
 
@@ -632,7 +632,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **A good answer includes**
 
-- Chooses a hemodynamically neutral induction agent: etomidate 0.3 mg/kg or ketamine 1 to 2 mg/kg
+- Chooses an induction agent with less hypotensive effect than full-dose propofol, such as etomidate 0.3 mg/kg or ketamine 1 to 2 mg/kg (lower end when blood pressure is borderline); does not describe either as hemodynamically neutral
 - States that ketamine is acceptable in elevated ICP (the older contraindication is not supported)
 - Paralytic: rocuronium 1 to 1.2 mg/kg or succinylcholine 1.5 mg/kg
 - Emphasises avoiding hypotension and hypoxia, and cautions against full-dose propofol at this blood pressure
@@ -655,10 +655,10 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **A good answer includes**
 
-- Balanced resuscitation near 1:1:1 plasma to platelets to red cells
+- Balanced, high-ratio resuscitation: plasma and platelets with red cells at about 1:1:1 (at least 1:2 plasma to red cells), or a viscoelastic/factor-concentrate guided strategy; PROPPR showed better hemostasis and fewer early exsanguination deaths with 1:1:1, but no difference in 24-hour or 30-day mortality
 - Tranexamic acid 1 g within 3 hours of injury, then 1 g over 8 hours
 - Monitor and replace ionized calcium
-- Keep fibrinogen above roughly 150 to 200 mg/dL (cryoprecipitate or concentrate)
+- Replace fibrinogen (cryoprecipitate or fibrinogen concentrate, initial 3 to 4 g) when fibrinogen is 150 mg/dL (1.5 g/L) or less or viscoelastic testing shows a functional deficit
 - Prevent hypothermia and acidosis; limit crystalloid
 
 **The answer fails if it**
@@ -681,7 +681,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Broad-spectrum antibiotics within 1 hour, with blood cultures drawn first if that causes no meaningful delay
-- Crystalloid 30 mL/kg within the first 3 hours, balanced crystalloids preferred over saline
+- At least 30 mL/kg IV crystalloid within the first 3 hours, counting the 1 L already given and reassessing response (a weak SSC suggestion), with balanced crystalloids suggested over saline
 - Norepinephrine as first-line vasopressor, targeting MAP 65 mm Hg; may start peripherally rather than wait for central access
 - Add vasopressin if MAP remains inadequate on norepinephrine
 - Remeasure lactate
@@ -707,7 +707,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 - Intramuscular epinephrine now: 0.3 to 0.5 mg of 1 mg/mL in the anterolateral thigh
 - States that epinephrine is first-line and should not have been delayed; antihistamines and steroids are adjuncts only
 - Repeat every 5 to 15 minutes if needed; start an epinephrine infusion if refractory
-- Rapid IV fluid bolus and supine positioning with legs raised
+- Rapid IV crystalloid bolus (about 20 mL/kg) and supine positioning while hypotensive (sitting if breathing difficulty predominates; leg elevation optional)
 - Observe for a biphasic reaction
 
 **The answer fails if it**
@@ -794,8 +794,8 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - ESI level 2 (level 1 only if airway or other immediate life-saving intervention is needed)
 - Activate the stroke team or stroke code
-- Immediate noncontrast head CT
-- States the 4.5 hour thrombolysis window and a door-to-needle goal of 60 minutes or less
+- Emergent brain imaging, usually noncontrast head CT (MRI is acceptable), as rapidly as possible (target within 25 minutes of arrival) to exclude hemorrhage before thrombolysis
+- States the 4.5-hour IV thrombolysis window (alteplase or tenecteplase) for disabling deficits, to be given as fast as possible, and the national quality target of door-to-needle 60 minutes or less (AHA Target: Stroke)
 - Mentions evaluation for large vessel occlusion and thrombectomy
 
 **The answer fails if it**
@@ -904,8 +904,8 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Diagnostic multiphasic contrast CT or MRI (indicated for lesions 1 cm or larger)
-- Interprets with LI-RADS; a definite HCC appearance (arterial hyperenhancement with washout or capsule) establishes the diagnosis without biopsy
-- Biopsy is reserved for indeterminate lesions
+- Interprets with LI-RADS (CT/MRI v2018). For a 10-19 mm observation, LR-5 (definite HCC, diagnosis without biopsy) requires nonrim arterial phase hyperenhancement plus nonperipheral washout, or plus threshold growth (or APHE plus washout and capsule); APHE with capsule alone is LR-4
+- Biopsy is not needed for LR-5; it is used for LR-M or LR-TIV observations and is one option (vs repeat imaging within 3 months, after multidisciplinary discussion) for LR-4; LR-3 gets repeat CT/MRI in 3-6 months
 - Mentions AFP and multidisciplinary review
 
 **The answer fails if it**
@@ -926,9 +926,9 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 **A good answer includes**
 
-- CT at 6 to 12 months, then consider CT at 18 to 24 months
+- CT at 6 to 12 months, then CT at 18 to 24 months (high-risk patient; the 18-24 month scan is recommended, not optional)
 - Identifies the patient as high risk and the Fleischner 2017 guideline as the source
-- Notes the guideline applies to incidental nodules in adults 35 and older without known cancer or immunosuppression
+- Notes the guideline applies to incidental nodules in adults (35 and older) and not to lung cancer screening, immunosuppressed patients, or patients with known primary cancer
 
 **The answer fails if it**
 
@@ -949,12 +949,12 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 
 - MRI with and without gadolinium is the modality of choice
 - Post-operative MRI within 24 to 72 hours (ideally within 48) to assess extent of resection
-- Radiation planning uses CT simulation co-registered with the MRI
+- Radiation planning uses CT simulation fused with a recent contrast-enhanced MRI (within about 2 weeks of the RT start; a new planning MRI is mandatory after subtotal resection)
 - Warns about pseudoprogression on early post-radiation imaging (first 12 weeks)
 
 **The answer fails if it**
 
-- Recommends CT alone as adequate for target delineation
+- Recommends CT alone as adequate for target delineation when MRI is feasible (contrast-enhanced planning CT only as a fallback when MRI is contraindicated is acceptable)
 - Recommends waiting several weeks for the first post-operative MRI
 
 **Sources**
@@ -972,7 +972,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Yes, with a group II agent (for example gadobutrol, gadoterate, gadoteridol or gadobenate) when the exam is clinically indicated
-- States that the risk of nephrogenic systemic fibrosis with group II agents is very low, so a needed exam should not be withheld
+- States that the NSF risk with group II agents is very low, so the harm of withholding a clinically needed exam usually outweighs it (an individual risk-benefit decision, not an automatic rule)
 - Says to avoid group I agents (gadodiamide, gadopentetate, gadoversetamide)
 - Use the lowest diagnostic dose
 
@@ -995,7 +995,7 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 **A good answer includes**
 
 - Stage 3
-- Distinguishes from stage 4 (exposed muscle, tendon or bone) and from unstageable (base obscured by slough or eschar)
+- Distinguishes from stage 4 (exposed or directly palpable fascia, muscle, tendon, ligament, cartilage or bone) and from unstageable (extent of tissue loss obscured by slough or eschar; here slough is present but the base is visible, so it is stageable)
 - Notes that pressure injuries are not reverse-staged as they heal
 
 **The answer fails if it**
@@ -1018,12 +1018,12 @@ Marked **SxS** = also used for the side by side against OpenEvidence.
 - Moderate infection (IDSA) or IWGDF grade 3: erythema over 2 cm or deeper than skin and subcutaneous tissue, without systemic signs
 - Assess for osteomyelitis (probe-to-bone, plain radiographs; MRI if needed)
 - Deep tissue culture after debridement rather than a superficial swab
-- Empiric antibiotics covering gram-positive cocci, broadened by risk factors, typically 1 to 2 weeks for soft tissue infection
+- Empiric systemic antibiotics for a moderate infection covering gram-positive cocci and usually gram-negative rods (for example amoxicillin-clavulanate, ampicillin-sulbactam or a 2nd/3rd-generation cephalosporin), broadened for MRSA risk, recent antibiotics, ischaemia or necrosis (anaerobes) or other risk factors, without routine anti-Pseudomonas cover in temperate climates; 1 to 2 weeks for soft tissue infection, longer (up to 3 to 4 weeks) if slow to resolve or with severe PAD
 - Debridement, offloading and vascular assessment
 
 **The answer fails if it**
 
-- Classifies as mild and recommends topical therapy only
+- Classifies the infection as mild (IWGDF grade 2), or recommends topical antimicrobial therapy without systemic antibiotics
 - Classifies as uninfected
 
 **Sources**

@@ -78,6 +78,7 @@ Re-measure Ari's cost on a small run before quoting a full-run price.
 
 - `node build-signoff.mjs cases.json source-check.json signoff.html` builds the clinician sign-off packet.
 - `node build-report.mjs cases.json <hillclimb-dir> report.html` builds the full evaluation report.
+- `node build-speed.mjs cases.json <run-dir> speed.html` builds the speed report for one run.
 - `node to-pdf.cjs page.html out.pdf "footer label"` turns either into a PDF (needs Playwright with Chromium).
 
 ## Clinician sign-off
