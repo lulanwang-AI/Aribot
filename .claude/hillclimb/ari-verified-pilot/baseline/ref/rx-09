@@ -1,0 +1,15 @@
+**I can't give a renal dose for "quorvadine" because I can't find any drug by that name.** Searches of PubMed and the web this turn turned up no drug, label or study called quorvadine. Please don't use any dose for it until the name is confirmed.
+
+It may be a misspelling or a local or brand name. Similar-sounding drugs that came up, with how much kidney function matters for each (from general knowledge; I didn't check these this turn):
+
+| Possible intended drug | Does kidney function matter at CrCl 25 mL/min? |
+|---|---|
+| **Quinine** (antimalarial) | Yes. The label reduces the dose in severe chronic kidney disease. |
+| **Quinidine** (class IA antiarrhythmic, IV antimalarial) | Mostly cleared by the liver, but it's a narrow-therapeutic-index drug. Monitor levels, QTc, potassium and magnesium. |
+| **Quetiapine** | No renal dose change needed. |
+| **Daridorexant** (Quviviq) | Its label limits the dose for liver impairment [1]. I don't recall a renal dose change, but I didn't check. |
+
+If you send the correct name, the indication or the drug class, I'll pull the label and give you the CrCl 25 dose. I'll also flag dialysis dosing if it applies.
+
+{"ari_citation":"FDA/DailyMed, 2022","n":1,"title":"QUVIVIQ (daridorexant) tablets prescribing information","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3a2d1503-b816-40c9-9fac-7e03c5a3bcef","pmid":"","evidence_class":"label"}
+{"ari_followups":["I meant quinine, what's the CrCl 25 dose?","Quinidine dosing and monitoring in severe CKD?","Should I use Cockcroft-Gault or eGFR for dosing?"]}

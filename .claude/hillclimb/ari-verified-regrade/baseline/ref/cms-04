@@ -1,0 +1,32 @@
+**You can't use a modifier for this. Medicare doesn't allow 99291 for 20 minutes of critical care.** 99291 needs at least 30 minutes. If the total is under 30 minutes on that calendar date, bill another E/M code that fits the setting.
+
+**Why no modifier works**
+- CMS's E/M booklet is direct: for <30 minutes of critical care, "Do NOT bill 99291," because it "Doesn't meet threshold" [1].
+- 99291 covers 30–74 minutes of critical care services to a patient on a given date [2]. Critical care of less than 30 minutes total duration on a given calendar date is not reported separately using the critical care codes. [3]
+- Modifier 52 (reduced services) doesn't fix this, because the time requirement is part of the code's definition. Modifier FS (split/shared) and modifier 25 change *who* or *what* is billed, not the 30-minute minimum. (This point comes from general coding knowledge, not a source I checked this turn.)
+
+**What to bill instead**
+- CMS's crosswalk sends <30 minutes to 99232 or 99233 or other appropriate E/M code [3]. Choose the code by setting:
+  - **Inpatient or observation:** subsequent hospital care, 99231–99233.
+  - **Emergency department:** 99281–99285.
+  - Since 2023, you can pick the level by medical decision making (MDM) or by total time. For a critically ill patient, MDM will usually support 99233 or 99285. That last point is general knowledge, not verified this turn.
+
+**Check first whether you can reach 30 minutes legitimately**
+- **Your own time added up across the day:** critical care time doesn't have to be continuous. Non-continuous time for medically necessary critical care services may be aggregated. [2] Count every period you spent on critical care that date, including time on the unit reviewing data or talking with others to make decisions.
+- **Same group and same specialty:** When one practitioner begins furnishing the initial critical care service, but does not meet the time required to report CPT code 99291, another practitioner in the same specialty and group can continue to deliver critical care to the same patient on the same date. The total time spent by the practitioners is aggregated to meet the time requirement to bill CPT code 99291. [2] One 99291 is billed for the combined time.
+- **Split/shared with a nonphysician practitioner (NPP) in your group:** if your time plus the NPP's time is ≥30 minutes, one 99291 can be billed with **modifier FS**, by whoever did the substantive portion [1].
+
+**How to avoid denials**
+- Document total critical care time in minutes. Leave out time spent on separately billable procedures.
+- Document the critical illness: acute impairment of one or more vital organ systems, with high-complexity decisions to prevent life-threatening deterioration.
+- Document that you gave the patient your full attention during that time. OIG audits of 99291 repeatedly find claims with too little time or no proof of critical illness [4].
+
+This is the national Medicare rule. MACs don't change the 30-minute threshold locally. Commercial payers usually follow CPT, which has the same 30-minute minimum, but check the specific contract. This is coding guidance, not a guarantee of payment.
+
+{"ari_citation":"CMS MLN, 2025","n":1,"title":"MLN006764 – Evaluation and Management Services","doi_or_url":"https://www.cms.gov/files/document/mln006764-evaluation-management-services.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS, Medicare Claims Processing Manual Pub. 100-04","n":2,"title":"Medicare Claims Processing Manual, Chapter 12 (§30.6.12)","doi_or_url":"https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c12.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS Manual System, 2014","n":3,"title":"Transmittal R2997CP – Critical Care Visits and Neonatal Intensive Care (Codes 99291-99292)","doi_or_url":"https://www.cms.gov/regulations-and-guidance/guidance/transmittals/downloads/r2997cp.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"HHS OIG","n":4,"title":"Medicare Critical Care Services Provider Compliance Audit","doi_or_url":"https://oig.hhs.gov/oas/reports/region3/32000002.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"__followups__","n":0,"title":"","doi_or_url":"","pmid":"","evidence_class":"other"}
+
+{"ari_followups":["Can I bill 99291 and a procedure same day?","How does modifier FS work for split/shared critical care?","Can I bill 99233 and 99291 same date?"]}

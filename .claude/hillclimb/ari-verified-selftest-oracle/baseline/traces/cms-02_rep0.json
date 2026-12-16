@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Medicare patient: I did an ED E/M at 9 am, then she crashed at 2 pm and I provided 45 minutes of critical care. Can I bill both, and with what modifier?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Yes, both can be billed when the E/M was earlier, medically necessary, and separate from the critical care, with no duplicated elements\n- Modifier 25 is appended to the E/M visit\n- Critical care is 99291 (first 30 to 74 minutes); 45 minutes supports 99291 only\n- Documentation must show the patient did not need critical care at the time of the earlier visit"
+  }
+]

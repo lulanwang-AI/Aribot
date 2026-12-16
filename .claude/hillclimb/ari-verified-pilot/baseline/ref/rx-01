@@ -1,0 +1,20 @@
+**The US label dose is apixaban 5 mg PO twice daily.** He meets only one of the three dose-reduction criteria. His creatinine of 2.6 counts, but he is 78 (under 80) and weighs 82 kg (over 60 kg). The recommended dose for most patients is 5 mg twice daily; 2.5 mg twice daily is recommended in patients with at least two of: age ≥80 years, body weight ≤60 kg, serum creatinine ≥1.5 mg/dL [1]. The label adds that no dose adjustment is recommended for nonvalvular atrial fibrillation patients unless at least 2 of the following patient characteristics are present [2]. The US label does not use a CrCl cutoff to lower the AF dose.
+
+**The European label says 2.5 mg twice daily for this patient.** The EMA product information says that for NVAF, patients with severe renal impairment (creatinine clearance 15-29 mL/min) should get the lower dose of 2.5 mg twice daily [3]. That is based on PK data showing apixaban plasma concentrations (AUC) were increased 16, 29, and 44% respectively in mild, moderate and severe renal impairment [3]. So the answer depends on which label you follow: 5 mg twice daily under the FDA label, 2.5 mg twice daily under the EMA label.
+
+**Renal estimate (Cockcroft-Gault, actual body weight 82 kg, male):**
+(140 − 78) × 82 ÷ (72 × 2.6) = 5,084 ÷ 187.2 ≈ **27 mL/min**. That is a bit higher than your ~22, which may reflect a different weight or rounding. Both values fall in the 15–29 range. If he is obese, an adjusted body weight would give a lower number. I wasn't given his height.
+
+**Points that should shape your decision:**
+- From general knowledge, not checked this turn: ARISTOTLE excluded patients with CrCl <25 mL/min. If his true CrCl is around 22, the FDA's 5 mg recommendation is being applied to a group the trial barely studied. In that range, some clinicians choose 2.5 mg twice daily on judgment, in line with the EMA position. Using a reduced dose off-label carries a real risk of underdosing and stroke, so write down your reasoning if you go below the label dose.
+- **Interacting drugs:** with strong dual CYP3A4 and P-gp inhibitors (e.g., ketoconazole, itraconazole, ritonavir, clarithromycin), the recommended dose is 2.5 mg twice daily [4]. Check his medication list.
+- **Recheck later:** the dose changes once he turns 80. At that point he will have two criteria (age plus SCr) and qualifies for 2.5 mg twice daily under the US label. Also recheck if his creatinine moves or his weight falls.
+
+Caution: an inappropriately low DOAC dose is a common error that causes harm. With this one-criterion profile, the US label calls for 5 mg twice daily.
+
+{"ari_citation":"DailyMed (Bristol-Myers Squibb), current","n":1,"title":"ELIQUIS (apixaban) tablet, film coated – Prescribing Information","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33752f5d-2ca7-45c0-8292-b54742219b97&audience=consumer","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed (Macleods), current","n":2,"title":"Apixaban tablet, film coated – Prescribing Information","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=396912c0-9f68-47ed-ba3f-8d9ace755a48&audience=consumer","pmid":"","evidence_class":"label"}
+{"ari_citation":"EMA","n":3,"title":"Eliquis (apixaban) EPAR – Product Information (SmPC)","doi_or_url":"https://www.ema.europa.eu/en/documents/product-information/eliquis-epar-product-information_en.pdf","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA, 2012","n":4,"title":"ELIQUIS (apixaban) label","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/202155s000lbl.pdf","pmid":"","evidence_class":"label"}
+
+{"ari_followups":["Apixaban 2.5 vs 5 mg outcomes at CrCl under 25?","Apixaban vs warfarin if CrCl drops below 15?","How does amiodarone or diltiazem affect his apixaban dose?"]}

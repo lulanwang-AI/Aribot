@@ -1,0 +1,61 @@
+**Short answer:** The patient probably meets the readiness screen. Run a spontaneous breathing trial (SBT) today on pressure support 5–8 cmH2O with PEEP 5 for 30–120 minutes, and get a blood gas at the end. If they pass and can protect their airway, extubate straight onto noninvasive ventilation (NIV), not plain oxygen. A COPD exacerbation that needed intubation puts them at high risk of needing reintubation [3][4].
+
+**1. Readiness screen (check daily)**
+- The cause has improved: bronchospasm controlled, and they're on systemic steroids and antibiotics if indicated.
+- FiO2 ≤0.4–0.5, PEEP ≤5–8, SpO2 ≥88–90%. They already meet this.
+- Stable blood pressure with no or minimal vasopressors, awake, following commands. Also met.
+- Check for COPD-specific traps before you trial:
+  - **Bicarbonate.** If the ventilator has been set to bring PaCO2 to 40 in someone who usually retains CO2, the kidneys will have dropped their bicarbonate. They'll then struggle when they have to carry their own baseline PaCO2. Ventilate to a normal pH, not a normal PaCO2. Treat any metabolic alkalosis (chloride, potassium; acetazolamide is sometimes used).
+  - **Auto-PEEP.** Do an end-expiratory hold.
+  - **Other causes of failure:** low phosphate, magnesium or potassium, and fluid overload.
+
+**2. The SBT**
+- Use a ventilator liberation protocol. ATS/CHEST conditionally recommends one for patients ventilated more than 24 hours [2]. Pair it with protocolized early mobilization [2].
+- On my recollection of the full ATS/CHEST guideline (I didn't check the text this turn), the first SBT should use inspiratory pressure augmentation of 5–8 cmH2O rather than a T-piece or CPAP. It should run 30–120 minutes.
+- **Stop the trial if any of these occur:**
+  - Respiratory rate above 35 for more than 5 minutes
+  - SpO2 below 88–90%
+  - Heart rate above 140 or a change of more than 20%
+  - Systolic BP above 180 or below 90
+  - New agitation, sweating, accessory muscle use or paradoxical breathing
+- **Blood gas at the end:** read it against the patient's own baseline PaCO2. A pH below about 7.32, or a PaCO2 rise of more than about 8–10 mmHg, counts as failure even if they look comfortable.
+- **RSBI:** under 105 supports extubation. Don't use it alone to decide.
+- **Before extubating, also check:**
+  - Cough strength (peak flow, or a cough strong enough to reach a white card)
+  - How much secretion and how often they need suctioning (more often than every 2 hours is a warning sign)
+  - Mental status
+
+**3. Cuff leak test**
+Do this only if they're at high risk of post-extubation stridor: traumatic or multiple intubation attempts, a large tube, or a longer intubation. At 4 days it isn't routinely needed. If you do it and it fails, ATS/CHEST suggests systemic steroids at least 4 hours before extubation [2]. Many COPD patients will already be on steroids.
+
+**4. Extubate to NIV**
+- After extubation, prophylactic NIV in high-risk patients improves outcomes compared with other strategies. It can be alternated with high-flow nasal cannula (HFNC) during breaks [3].
+- In patients with ≥4 risk factors for reintubation (moderate–severe COPD and hypercapnia at the end of the SBT both count), humidified NIV beat HFNC. Reintubation was 23.3% vs 38.8% [4].
+- If they can't tolerate NIV, HFNC is a reasonable fallback. In COPD patients intubated for hypercapnic failure, HFNC was non-inferior to NIV for treatment failure (22.7% vs 28.6%) and better tolerated [5]. That trial was small, so weigh it accordingly.
+- **Practical settings** (general practice, not from the sources above):
+  - IPAP 10–14 and EPAP 4–6 cmH2O. Titrate to a respiratory rate under 25 and a pH above 7.35.
+  - Run it for 24–48 hours.
+  - SpO2 target 88–92%.
+  - Blood gas 1–2 hours after extubation.
+
+**5. If they fail**
+- Put them back on full support on AC/VC and look for the reason:
+  - Fluid overload or weaning-induced pulmonary edema, which is common in COPD
+  - Retained secretions
+  - Bronchospasm
+  - Metabolic alkalosis
+  - Electrolytes
+  - Weakness
+- Repeat the SBT every 24 hours.
+- **After extubation, reintubate early** for persistent acidosis on NIV, worsening mental status, inability to clear secretions, or haemodynamic instability. A delayed reintubation is more harmful than a timely one.
+
+References are from PubMed:
+
+{"ari_citation":"Am J Respir Crit Care Med, 2017","n":1,"title":"Official Executive Summary of an American Thoracic Society/American College of Chest Physicians Clinical Practice Guideline: Liberation from Mechanical Ventilation in Critically Ill Adults","doi_or_url":"https://doi.org/10.1164/rccm.201610-2076ST","pmid":"27762608","evidence_class":"guideline"}
+{"ari_citation":"Am J Respir Crit Care Med, 2017","n":2,"title":"An Official ATS/ACCP Clinical Practice Guideline: Liberation from Mechanical Ventilation in Critically Ill Adults. Rehabilitation Protocols, Ventilator Liberation Protocols, and Cuff Leak Tests","doi_or_url":"https://doi.org/10.1164/rccm.201610-2075ST","pmid":"27762595","evidence_class":"guideline"}
+{"ari_citation":"Intensive Care Med, 2025","n":3,"title":"Noninvasive respiratory supports in ICU","doi_or_url":"https://doi.org/10.1007/s00134-025-08036-3","pmid":"40705073","evidence_class":"other"}
+{"ari_citation":"Intensive Care Med, 2022","n":4,"title":"Effect of postextubation noninvasive ventilation with active humidification vs high-flow nasal cannula on reintubation in patients at very high risk for extubation failure: a randomized trial","doi_or_url":"https://doi.org/10.1007/s00134-022-06919-3","pmid":"36400984","evidence_class":"RCT"}
+{"ari_citation":"Crit Care, 2020","n":5,"title":"High-flow nasal cannula oxygen therapy versus non-invasive ventilation for chronic obstructive pulmonary disease patients after extubation: a multicenter, randomized controlled trial","doi_or_url":"https://doi.org/10.1186/s13054-020-03214-9","pmid":"32762701","evidence_class":"RCT"}
+{"ari_citation":"Am J Respir Crit Care Med, 2025","n":6,"title":"Humidified Noninvasive Ventilation versus High-Flow Therapy to Prevent Reintubation in Patients with Obesity: A Randomized Clinical Trial","doi_or_url":"https://doi.org/10.1164/rccm.202403-0523OC","pmid":"39514845","evidence_class":"RCT"}
+
+{"ari_followups":["Passed SBT but PaCO2 rose 12 — still extubate?","Failed SBT twice — extubate directly to NIV anyway?","How do I treat contraction alkalosis before the next SBT?"]}

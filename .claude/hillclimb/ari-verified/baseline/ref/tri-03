@@ -1,0 +1,19 @@
+**ESI 4.** The patient isn't high-risk, their vitals are normal, and they need one resource: the X-ray.
+
+**How the algorithm gets there**
+- **Not ESI 1 or 2.** No life-saving intervention is needed, and an isolated ankle injury with 5/10 pain and normal vitals isn't a high-risk situation. Severe pain only becomes a reason to consider ESI 2 at 7/10 or above, and even then it's a judgment call rather than automatic.
+- **Counting resources.** ESI only asks you to estimate resources for patients who aren't ESI 1 or 2. Zero resources is ESI 5, one is ESI 4, and two or more is ESI 3. Imaging (X-ray, CT, MRI, ultrasound) counts as one resource category [1].
+- **The splint doesn't count.** Oral medications, crutches, splints and slings are not ESI resources [2]. So X-ray plus splint plus crutches is still one resource.
+- **Count types, not tests.** Each type of resource counts once, not each test or image [2]. A combined ankle and foot series is still one resource.
+
+**When it would move to ESI 3**
+- They need IV or IM pain medication (for example, IM ketorolac or IV opioids) [1]. That adds a second resource.
+- There's deformity or a suspected fracture-dislocation that needs procedural sedation and reduction. That's a complex procedure.
+- You expect labs or a CT on top of plain films.
+- There are neurovascular deficits, an open injury, or signs of compartment syndrome. These are red flags that could also justify ESI 2 on clinical judgment.
+
+This is based on ESI version 4 resource rules as cited in the two validation studies below. ESI moved to the ENA, which released ESI version 5 in 2023 [2]. I didn't check the v5 handbook text directly, but the resource-counting rules for a case like this are, to my knowledge, unchanged.
+
+{"ari_citation":"PMC (Validation of ESI v4 in adult ED patients with active cancer)","n":1,"title":"Validation of the Emergency Severity Index (Version 4) for the Triage of Adult Emergency Department Patients with Active Cancer","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7478143/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PMC (ESI v4 and pediatric ED triage)","n":2,"title":"Emergency Severity Index Version 4 and Triage of Pediatric Emergency Department Patients","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11320334/","pmid":"","evidence_class":"observational"}
+{"ari_followups":["Does IM ketorolac bump this to ESI 3?","Do Ottawa ankle rules require imaging here?","Posterior splint or stirrup for suspected severe sprain?"]}

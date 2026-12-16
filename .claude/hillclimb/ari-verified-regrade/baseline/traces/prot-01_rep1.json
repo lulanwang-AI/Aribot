@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Adult DKA: glucose 540, pH 7.12, bicarbonate 9, potassium 3.2. Fluids are running. Start the insulin drip now?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No. Hold the insulin.** With K 3.2 (<3.3 mmol/L), insulin will drive potassium lower and risks arrhythmia.\n\n- Give IV KCl 20–40 mEq/h now, on a cardiac monitor. Continue fluids.\n- Recheck K every 1–2 h. Start insulin (0.1 U/kg/h) once K ≥3.3.\n\n**What verification might change:** the 2024 ADA/EASD/JBDS/AACE/DTS consensus may set the insulin-start threshold at 3.5 rather than 3.3. The full answer will confirm this."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"hyperglycemic crises adults diabetes consensus report 2024 Umpierrez\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38907161\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_full_text_article",
+    "content": "{\n  \"tool\": \"get_full_text_article\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**No, hold the insulin.** Potassium is 3.2. The 2024 ADA/EASD/JBDS/AACE/DTS consensus says to give potassium first at 10 mmol/h and wait to start insulin until potassium is above 3.5 mmol/L. Starting insulin now pushes potassium into cells and risks arrhythmia and respiratory muscle weakness [1].\n\n**What to do now**\n- **Potassium:** Give IV potassium chloride at about 10 mmol/h, as the consensus suggests [1]. Many institutional protocols allow faster rates through a central line with continuous cardiac monitoring; follow your local limits. Put the patient on a monitor and get an ECG.\n- **Recheck potassium about every hour while you replace it.** Start the insulin as soon as potassium is above 3.5.\n- **Keep the fluids running.** In adults without heart or kidney problems, the consensus gives isotonic saline or a balanced crystalloid at 500–1000 mL/h for the first 2–4 hours [1]. Fluids alone usually lower glucose by about 50–70 mg/dL per hour, so the short delay in insulin still treats the patient [1].\n- **Check magnesium.** This comes from general knowledge, not the consensus: low magnesium makes low potassium hard to correct, so replace it if it's low.\n\n**Once potassium is above 3.5**\n- Start a fixed-rate insulin infusion at 0.1 U/kg/h. A bolus is only needed if IV access will be delayed [1].\n- Keep potassium at 4–5 mmol/L, usually with 20–30 mmol per litre of IV fluid. Check it 2 hours after insulin starts, then every 4 hours [1]. Hypokalaemia is common during DKA treatment, and a potassium of 2.5 or less was linked to about three times the death rate [1].\n- When glucose drops below 250 mg/dL, add 5–10% dextrose and lower the insulin to 0.05 U/kg/h. Continue until the DKA has resolved: ketones below 0.6 mmol/L and pH at least 7.3 or bicarbonate at least 18 [1].\n\n**Severity and other points**\n- A bicarbonate below 10 puts this patient in the severe group, even though the pH of 7.12 counts as moderate. That supports ICU-level care [1].\n- Don't give bicarbonate. It's considered only when pH is below 7.0, and it would also lower potassium further [1].\n- Look for the cause, such as infection or missed insulin. If the patient takes an SGLT2 inhibitor, stop it [1].\n\nThe older 2009 ADA statement used 3.3 as the cutoff (from general knowledge, not checked this turn). The 2024 consensus raised it to 3.5, so at 3.2 the patient is below both. This guidance is expert consensus based on observational data, not randomised trials [1].\n\n{\"ari_citation\":\"Diabetologia (PubMed), 2024\",\"n\":1,\"title\":\"Hyperglycaemic crises in adults with diabetes: a consensus report\",\"doi_or_url\":\"https://doi.org/10.1007/s00125-024-06183-8\",\"pmid\":\"38907161\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Max peripheral potassium infusion rate for this patient?\",\"Add basal glargine during the insulin drip?\",\"When to switch from saline to balanced crystalloid?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

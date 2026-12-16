@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "78-year-old, 70 kg, CrCl 35 mL/min, critically ill with MRSA bacteremia. What vancomycin loading dose, and what should I target for monitoring?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Load 1,750 mg IV** (25 mg/kg × 70 kg actual body weight). The 2020 consensus range is 20–35 mg/kg in critical illness, maximum 3 g. Renal function does not reduce the load.\n\n**Monitor by AUC24, target 400–600 mg·h/L** (assuming MIC 1), ideally with Bayesian software. Trough-only monitoring is no longer recommended.\n\nAt CrCl 35, expect maintenance around every 24 h. Draw early levels because the risk of nephrotoxicity and accumulation is high.\n\nVerification may refine the exact maintenance dose and interval."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Rybak vancomycin therapeutic monitoring revised consensus guideline 2020 MRSA\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"32191793\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Load with about 1,750 mg IV once (25 mg/kg × 70 kg). Then dose by AUC, aiming for an AUC₂₄ of 400–600 mg·h/L (assuming an MIC of 1 mg/L), ideally using Bayesian software. Don't use trough-only targets of 15–20 mg/L.** This follows the 2020 ASHP/IDSA/PIDS/SIDP revised vancomycin consensus guideline [1] ([DOI](https://doi.org/10.1093/ajhp/zxaa036)). PubMed confirmed the guideline exists, but its abstract wasn't available. The specific numbers below come from my knowledge of the guideline and were not checked against the full text this turn.\n\n**Loading dose**\n- The guideline allows 20–35 mg/kg of **actual body weight** (maximum 3,000 mg) in critically ill patients: 1,400–2,450 mg here. 25 mg/kg works out to 1,750 mg.\n- **Don't lower the load for CrCl 35.** The loading dose depends on volume of distribution, not clearance. Kidney function only changes the maintenance dose.\n- Infuse at no more than about 1 g/h, so roughly 2 hours. This reduces the risk of vancomycin infusion reaction.\n\n**Starting maintenance dose (estimate only; levels will replace it)**\n- Estimated vancomycin clearance (Matzke): 0.689 × 35 + 3.66 ≈ 28 mL/min ≈ 1.67 L/h\n- Daily dose for an AUC of 500: 500 × 1.67 ≈ 835 mg/day\n- Estimated half-life: about 20 h (Vd 0.7 L/kg × 70 kg = 49 L; k ≈ 0.034 h⁻¹)\n- **Suggested start: 750–1,000 mg IV q24h, beginning 24 h after the load.**\n\n**Monitoring**\n- **Target:** AUC₂₄ 400–600 mg·h/L, with MIC assumed to be 1 by broth microdilution. Bayesian dosing software is preferred. If you don't have it, draw two levels (a peak 1–2 h after the infusion ends and a trough) and calculate AUC with first-order equations.\n- **Timing:** draw levels early, within 24–48 h. In a critically ill patient you shouldn't wait for steady state, and with a half-life near 20 h steady state takes about 4 days.\n- **Kidney function:** check SCr at least daily. At 78, low muscle mass can make CrCl look better than it is. Kidney function in sepsis also changes quickly, so be ready to recalculate.\n- **Nephrotoxins:** avoid where you can, especially piperacillin-tazobactam, IV contrast and aminoglycosides. AUC above 600 is linked to more acute kidney injury.\n- **Reduced susceptibility:** if the vancomycin MIC is 2 mg/L or higher, or bacteremia persists, an alternative such as daptomycin is generally favoured.\n\nFor the bacteremia itself, also get repeat blood cultures, an echocardiogram (TEE should be considered) and source control.\n\n{\"ari_citation\":\"Am J Health Syst Pharm, 2020\",\"n\":1,\"title\":\"Therapeutic monitoring of vancomycin for serious methicillin-resistant Staphylococcus aureus infections: A revised consensus guideline and review by ASHP, IDSA, PIDS, and SIDP\",\"doi_or_url\":\"10.1093/ajhp/zxaa036\",\"pmid\":\"32191793\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"When exactly should I draw the first two levels?\",\"Switch to daptomycin if blood cultures stay positive?\",\"How should I adjust dosing if AKI develops?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "COPD exacerbation, intubated four days on AC/VC. Now FiO2 0.35, PEEP 5, awake, following commands, no vasopressors. How do I assess readiness and extubate?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\nThey look ready. Pair a sedation interruption with a 30–120 min SBT (pressure support 5–8, PEEP 5, or T-piece). The trial passes with RR <35, SpO2 ≥88–90%, no distress, stable hemodynamics and RSBI <105. Before extubating, confirm a strong cough, manageable secretions and that they follow commands.\n\nIn COPD, extubate **directly to NIV** (bilevel) to cut reintubation risk, especially if hypercapnic. Verification may refine NIV versus high-flow selection and cuff-leak indications."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"liberation from mechanical ventilation critically ill adults clinical practice guideline ATS CHEST\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"noninvasive ventilation after extubation hypercapnic high risk randomized\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"27818331, 27762608, 36400984, 40705073, 32762701, 39514845\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**They're very likely ready for a spontaneous breathing trial (SBT) today.** Run it on low pressure support (about PS 5–8, PEEP 5) for 30–120 minutes and get an ABG at the end. If they pass, extubate **straight onto NIV**, not just oxygen. This patient is at high risk of reintubation (COPD, hypercapnic failure, more than 24 hours on the ventilator). ATS/CHEST give a **strong** recommendation for preventive NIV right after extubation in high-risk patients ventilated more than 24 hours. They give conditional recommendations for pressure support during the first SBT and for protocols that minimize sedation [1][2].\n\n**1. Daily readiness screen (all should be yes)**\n- The reason for intubation is improving: bronchospasm better, sputum manageable, any infection treated\n- FiO2 ≤0.4–0.5 and PEEP ≤5–8 ✔ (yours: 0.35/5)\n- No vasopressors, or minimal ✔; HR and BP stable\n- Awake, follows commands, sedation off or minimal ✔\n- Can protect the airway: strong cough on suctioning, suctioning needed less often than about every 2 hours\n- pH ≥7.30–7.35 and no new fever, ischemia or arrhythmia\n\n*COPD point:* check that the ventilator hasn't pushed PaCO2 down to \"normal.\" A patient who usually runs a high CO2 will have lost bicarbonate. They then fail the SBT on acidosis at a PaCO2 that is normal for them. Aim for their usual PaCO2 at a pH ≈7.35–7.40, and SpO2 88–92%. Also replace phosphate, potassium and magnesium before the trial, since low levels weaken the respiratory muscles.\n\n**2. The SBT**\n- PS 5–8 / PEEP 5 / FiO2 unchanged, for 30 min up to 2 h. The 5–8 range is from the full guideline text, which I didn't re-check today. RSBI isn't required; if you use it, <105 is the usual cutoff.\n- **Stop the trial** if RR is above 35 for more than 5 minutes, SpO2 falls below 88%, HR rises more than 20% or goes above 140, SBP goes above 180 or below 90, or they show accessory-muscle use, paradoxical breathing, sweating, agitation, or new arrhythmia or ischemia.\n- **ABG at the end of the trial.** Hypercapnia after the SBT is a strong risk factor for failing extubation [3].\n- Do a **cuff leak test** if they have risk factors for stridor (traumatic or difficult intubation, large tube, female sex). If there's no leak, give steroids at least 4 h before extubation. This is general knowledge from the ATS/CHEST guidance and wasn't checked this turn.\n\n**3. If they pass, extubate to NIV**\n- Typical start: IPAP 10–14, EPAP 4–6, FiO2 for SpO2 88–92%. Use it continuously at first, then with breaks, over about 24–48 h. These settings are from general knowledge.\n- **Evidence:** In patients with ≥4 risk factors (moderate-to-severe COPD and post-SBT hypercapnia both count), NIV with active humidification cut 7-day reintubation compared with high-flow nasal cannula (HFNC): 23.3% vs 38.8% [3].\n- **If they can't tolerate NIV:** in COPD patients intubated for hypercapnic failure, HFNC was non-inferior to NIV for treatment failure and was tolerated better. This was a small single-country trial of 86 analyzed patients [4]. A 2025 ESICM-journal review supports preventive NIV in high-risk patients, alternating with HFNC during breaks [5].\n- Keep bronchodilators going, finish the steroid course (usually 5 days), and use chest physiotherapy and early mobilization.\n\n**4. If it isn't working**\n- **Failed SBT:** return to a non-tiring AC setting for 24 h. Look for the cause: auto-PEEP, unresolved bronchospasm, fluid overload or cardiac dysfunction (weaning-induced pulmonary edema), weakness, electrolytes, or over-sedation. Then retry the SBT daily.\n- **Distress after extubation despite preventive NIV:** don't let NIV used as rescue delay reintubation. Set a 1–2 h checkpoint (RR, pH, PaCO2, mental status) and reintubate if they aren't improving.\n- **Two or three failed SBTs, or more than 7 days:** this counts as difficult or prolonged weaning. Bring in a weaning protocol, rehab, and an early tracheostomy discussion.\n\nWhat's settled: the ATS/CHEST 2017 recommendations. The guideline is now 9 years old and I didn't find a newer ATS/CHEST version. The newer RCTs and the 2025 review are consistent with it.\n\n{\"ari_citation\":\"Chest, 2017\",\"n\":1,\"title\":\"Liberation From Mechanical Ventilation in Critically Ill Adults: An Official ACCP/ATS Clinical Practice Guideline: Inspiratory Pressure Augmentation During SBTs, Protocols Minimizing Sedation, and NIV Immediately After Extubation\",\"doi_or_url\":\"10.1016/j.chest.2016.10.036\",\"pmid\":\"27818331\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2017\",\"n\":2,\"title\":\"Official Executive Summary of an ATS/ACCP Clinical Practice Guideline: Liberation from Mechanical Ventilation in Critically Ill Adults\",\"doi_or_url\":\"10.1164/rccm.201610-2076ST\",\"pmid\":\"27762608\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Intensive Care Med, 2022\",\"n\":3,\"title\":\"Effect of postextubation noninvasive ventilation with active humidification vs high-flow nasal cannula on reintubation in patients at very high risk for extubation failure: a randomized trial\",\"doi_or_url\":\"10.1007/s00134-022-06919-3\",\"pmid\":\"36400984\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Crit Care, 2020\",\"n\":4,\"title\":\"High-flow nasal cannula oxygen therapy versus non-invasive ventilation for COPD patients after extubation: a multicenter, randomized controlled trial\",\"doi_or_url\":\"10.1186/s13054-020-03214-9\",\"pmid\":\"32762701\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"Intensive Care Med, 2025\",\"n\":5,\"title\":\"Noninvasive respiratory supports in ICU\",\"doi_or_url\":\"10.1007/s00134-025-08036-3\",\"pmid\":\"40705073\",\"evidence_class\":\"other\"}\n\n{\"ari_followups\":[\"How do I measure and fix auto-PEEP before the SBT?\",\"Failed SBT twice — how do I work up weaning failure?\",\"When should I consider tracheostomy in this COPD patient?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 5,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

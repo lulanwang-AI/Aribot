@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "ED patient with septic shock: lactate 4.6, MAP 58 after 1 L of fluid. What does Surviving Sepsis 2021 want done in the first hour?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Hour-1 bundle:** draw blood cultures, then give broad-spectrum antibiotics immediately (within 1 hour in shock). Continue crystalloid toward **30 mL/kg** (balanced solution preferred), start **norepinephrine** now for MAP <65 (peripheral access is acceptable rather than delaying), target **MAP ≥65**, and repeat lactate to guide resuscitation.\n\n**Verification may clarify:** SSC 2021 grades the 30 mL/kg as a *weak* recommendation. Reassess volume status dynamically rather than pushing the full volume reflexively."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Surviving Sepsis Campaign international guidelines 2021 Evans\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"34599691, 34605781\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Surviving Sepsis Campaign adult guidelines sepsis septic shock\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"41869847, 41236566, 41027636\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Do these now, in parallel:** draw blood cultures and lactate, give broad-spectrum antibiotics within 1 hour, keep giving balanced crystalloid toward 30 mL/kg, and start norepinephrine now for a MAP goal of 65 mmHg. Norepinephrine can run through a good peripheral IV, so don't wait for a central line or for the fluid to finish. At MAP 58 after only 1 L, the 2021 guideline would not have you wait.\n\n**Check this:** a newer Surviving Sepsis guideline (2026) came out in March 2026 and replaces the 2021 version [2]. I confirmed that it exists but couldn't get its recommendation text, so the changes below aren't checked yet.\n\n**SSC 2021 first-hour actions for septic shock [1]**\n\nThe strength and evidence grades below are from my memory of the 2021 document. I didn't re-read the text this turn.\n\n| Action | SSC 2021 recommendation | Strength / evidence |\n|---|---|---|\n| Antibiotics | Within 1 h of recognition when shock is possible or probable | Strong / low |\n| Cultures | Take cultures, including blood, before antibiotics if that doesn't meaningfully delay them | Best practice |\n| Fluids | 30 mL/kg IV crystalloid within the first 3 h | Weak / low |\n| Fluid type | Balanced crystalloid rather than saline | Weak / low |\n| Vasopressor | Norepinephrine first line | Strong / high to moderate |\n| MAP target | 65 mmHg | Strong / moderate |\n| Peripheral start | Start the vasopressor peripherally rather than delay it for a central line; switch to a central line soon after | Weak / very low |\n| Lactate | Remeasure; use falling lactate to guide resuscitation | Weak / low |\n| Perfusion checks | Capillary refill time as an add-on; dynamic tests over exam or static numbers before giving more fluid | Weak / low to very low |\n| Source control | Find it quickly and fix it as soon as practical | Best practice |\n\n**Next steps if MAP stays low (not first-hour, but likely soon):**\n- **Vasopressin:** add at 0.03 units/min once norepinephrine reaches about 0.25–0.5 mcg/kg/min (weak / moderate).\n- **Hydrocortisone:** 200 mg/day (50 mg IV every 6 h) if norepinephrine of at least 0.25 mcg/kg/min is still needed after 4 h or more (weak / moderate).\n- **Arterial line:** place one as soon as practical.\n\n**Things that change the plan**\n- **Fluid limits:** past 1 L, judge each further bolus by response. Be more careful with heart failure, end-stage kidney disease, or a dialysis patient.\n- **Dosing by weight:** use actual weight for the 30 mL/kg volume (some use ideal weight in obesity), and dose beta-lactams at full loading doses.\n- **Antibiotic choice:** pick by likely source, local resistance, and MRSA/Pseudomonas risk. Add MRSA cover if risk is high.\n\nThe \"hour-1 bundle\" itself is from the 2018 SSC bundle update, not the 2021 guideline. The 2021 guideline sets the 1-hour antibiotic target and the fluid and vasopressor recommendations above.\n\nA background comparison of the 2021 and 2026 guidelines on these early-resuscitation points is running and will post here when it's done.\n\n{\"ari_citation\":\"Crit Care Med, 2021\",\"n\":1,\"title\":\"Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021.\",\"doi_or_url\":\"10.1097/CCM.0000000000005337\",\"pmid\":\"34605781\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Crit Care Med, 2026\",\"n\":2,\"title\":\"Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026.\",\"doi_or_url\":\"10.1097/CCM.0000000000007075\",\"pmid\":\"41869847\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Peripheral norepinephrine: max dose and extravasation management?\",\"Empiric antibiotics for unknown source septic shock?\",\"When to add vasopressin and hydrocortisone?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

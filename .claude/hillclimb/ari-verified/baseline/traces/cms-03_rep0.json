@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Is outpatient cardiac rehab covered by Medicare after a coronary stent, and how many sessions?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes.** Medicare Part B covers outpatient cardiac rehab after PCI/coronary stenting (NCD 20.10; 42 CFR 410.49).\n\n- **Standard CR (CPT 93798 with ECG monitoring, 93797 without):** up to 2 one-hour sessions per day, up to 36 sessions over up to 36 weeks. The MAC may approve 36 more if medically necessary.\n- **Intensive CR (G0422/G0423):** up to 72 sessions, up to 6 per day, within 18 weeks.\n\n**Verify:** your MAC's documentation criteria for extending beyond 36 sessions."
+  },
+  {
+    "role": "tool_call",
+    "name": "cms-coverage / search_national_coverage",
+    "content": "{\n  \"tool\": \"search_national_coverage\",\n  \"source\": \"cms-coverage\",\n  \"label\": \"Searching CMS Coverage\",\n  \"detail\": \"cardiac rehabilitation\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "cms-coverage / batch_get_ncds",
+    "content": "{\n  \"tool\": \"batch_get_ncds\",\n  \"source\": \"cms-coverage\",\n  \"label\": \"Reading CMS Coverage\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"42 CFR 410.49 cardiac rehabilitation 36 sessions 72 percutaneous coronary intervention\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_fetch",
+    "content": "{\n  \"tool\": \"web_fetch\",\n  \"source\": \"guidelines\",\n  \"label\": \"Reading guideline\",\n  \"detail\": \"ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-410/subpart-B/section-410.49\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "failed"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes.** Medicare Part B covers outpatient cardiac rehab (CR) after coronary stenting. The base benefit is **36 sessions**, and the MAC can approve up to **36 more (72 total)**. Covered indications include \"Percutaneous transluminal coronary angioplasty (PTCA) or coronary stenting\" [1]. The rule is up to 2 one-hour sessions per day, for up to 36 sessions over up to 36 weeks. An additional 36 sessions over a longer period are possible if the Medicare contractor approves them. [2]\n\n**Where the rule lives:** CR is no longer covered under an NCD. NCD 20.10 was repealed on 2/22/2010 under MIPPA §144 and now points to the Claims Processing Manual, Pub. 100-04, Ch. 32, §140 [3]. Coverage comes from 42 CFR 410.49, and those coverage provisions took effect January 1, 2010 [4].\n\n**Key points for a post-stent patient**\n- **No time limit after the stent.** Only the MI indication has a 12-month window. Stenting has none in the regulation.\n- **Multiple qualifying diagnoses still give one program.** If the patient has a stent plus an MI or stable angina, they may participate in a single series of cardiac rehabilitation or ICR sessions [4]. After finishing a CR or ICR program, the patient needs a new qualifying indication before more CR or ICR is covered. [4]\n- **Setting:** CR must be provided in a physician's office or a hospital outpatient setting [1]. Since 1/1/2024, nonphysician practitioners can supervise CR [5].\n\n**What the documentation has to show**\n- The program needs all of these parts: physician-prescribed exercise on every day CR is given, cardiac risk factor modification, psychosocial assessment, outcomes assessment, and an individualized treatment plan [4].\n- A physician must establish, review and sign the individualized treatment plan every 30 days. [4] Missing or unsigned plans are a common reason for denial.\n- Record the qualifying diagnosis (stent or PCI) and the date of the procedure.\n\n**Sessions 37–72 and the KX modifier**\n- Add **KX** to each claim line after session 36. Contractors treat KX as the provider's attestation that documentation on file shows treatment beyond 36 sessions, up to 72, meets the medical policy [4].\n- The chart should support medical necessity, for example incomplete progress toward goals or an ongoing need for monitored exercise.\n- Your MAC sets the criteria for these extra sessions, so check its LCD or article for your state.\n\n**Intensive cardiac rehab (ICR) is a second option**\n- Stenting also qualifies for ICR. ICR allows 72 one-hour sessions, up to 6 per day, over up to 18 weeks. [4]\n- ICR is only available through programs approved under NCD 20.31 [6].\n- A patient cannot switch from CR to ICR. [4] A one-time switch from ICR to CR is allowed, and sessions already used count toward the limit.\n\n**Codes (from general knowledge, not checked this turn; confirm against current CPT/HCPCS and your MAC):**\n- **93798:** CR with continuous ECG monitoring, per session\n- **93797:** CR without ECG monitoring\n- **G0422 / G0423:** ICR with / without exercise\n\nMedicare Advantage plans and commercial payers may add prior authorization or set their own limits, and the Medicare rules above don't settle those. This is coding guidance, not a guarantee of payment.\n\n{\"ari_citation\":\"CMS, 2021\",\"n\":1,\"title\":\"NCA - Cardiac Rehabilitation (CR) Programs - Chronic Heart Failure (CAG-00437N) - Decision Memo\",\"doi_or_url\":\"https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&NCAId=270\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS Manual System\",\"n\":2,\"title\":\"CMS Manual System Transmittal R3058CP\",\"doi_or_url\":\"https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/Downloads/R3058CP.pdf\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS, 2023\",\"n\":3,\"title\":\"NCD 20.10 Cardiac Rehabilitation Programs - RETIRED\",\"doi_or_url\":\"/data/ncd?ncdid=36&ncdver=4\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS Manual System, 2017\",\"n\":4,\"title\":\"CMS Manual System Transmittal R3848CP\",\"doi_or_url\":\"https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/2017downloads/R3848CP.pdf\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS Manual System\",\"n\":5,\"title\":\"CMS Manual System Transmittal R12497CP\",\"doi_or_url\":\"https://www.cms.gov/files/document/r12497cp.pdf\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"CMS\",\"n\":6,\"title\":\"NCD 20.31 Intensive Cardiac Rehabilitation (ICR) Programs\",\"doi_or_url\":\"/data/ncd?ncdid=339&ncdver=1\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n\n{\"ari_followups\":[\"What documentation justifies sessions 37–72 with my MAC?\",\"Can cardiac rehab be delivered virtually under Medicare?\",\"Which ICR programs are Medicare-approved near me?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"unconfirmed\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 5,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 5,\n      \"n\": 6,\n      \"status\": \"unconfirmed\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/files/document/r10573bp.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/Downloads/R3058CP.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/regulations-and-guidance/guidance/transmittals/downloads/dwnlds/r126bppdf.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/2017downloads/R3848CP.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"NCA - Cardiac Rehabilitation (CR) Programs - Chronic Heart Failure (CAG-00437N) - Decision Memo\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&NCAId=270\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/regulations-and-guidance/guidance/transmittals/downloads/r1882cp.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"NCA - Cardiac Rehabilitation Programs (CAG-00089R) - Decision Memo\",\n      \"url\": \"https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&NCAId=164\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/Regulations-and-Guidance/Guidance/Transmittals/Downloads/R193BP.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Monday, July 13, 2009 Part II Department of Health and Human Services Centers\",\n      \"url\": \"https://www.cms.gov/medicare/quality-initiatives-patient-assessment-instruments/pqrs/downloads/CMS_1413_P.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"CMS Manual System Department of Health & Human Services (DHHS)\",\n      \"url\": \"https://www.cms.gov/files/document/r12497cp.pdf\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

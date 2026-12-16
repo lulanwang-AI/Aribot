@@ -1,0 +1,34 @@
+**Yes, this is a real problem. Avoid clarithromycin if you can.** It strongly inhibits CYP3A4, which clears tacrolimus, and in a kidney transplant patient a rapid, large rise from a trough of 7 can cause nephrotoxicity, neurotoxicity and QT prolongation. The simplest fix is a different antibiotic. **Azithromycin** is the usual macrolide swap. **Doxycycline** also works if it covers the likely organisms.
+
+**What the label says**
+- The tacrolimus label lists clarithromycin among the strong CYP3A4 inhibitors. If the two are given together, it calls for adjustments in the dosing regimen of PROGRAF and subsequent frequent monitoring of tacrolimus whole blood trough concentrations and tacrolimus-associated adverse reactions [1].
+- A pre-emptive dose cut may not be enough. A rapid, sharp rise in tacrolimus levels has been reported after co-administration with a strong CYP3A4 inhibitor, clarithromycin, despite an initial reduction of tacrolimus dose. [1]
+- Higher levels raise the greater risk of serious adverse reactions (e.g., neurotoxicity, QT prolongation) [2]. They also raise the risk of nephrotoxicity, because CYP3A inhibitors increase tacrolimus blood concentrations [3].
+
+**Real-world kidney transplant data**
+A retrospective cohort from Alberta (PubMed) compared 293 kidney recipients on a calcineurin inhibitor who were given a macrolide [4]:
+- Hospitalisation within 30 days was higher with clarithromycin or erythromycin than with azithromycin: 10% vs 3%.
+- eGFR fell more: −5.4 vs −1.9 mL/min/1.73 m².
+- The clarithromycin/erythromycin group was also *less* likely to have their creatinine checked afterwards: 56% vs 69%.
+- [DOI](https://doi.org/10.1177/2054358119830706)
+
+**If clarithromycin is truly needed** (for example, a specific organism with no good alternative), do this together with the transplant team:
+- **Cut the tacrolimus dose before the first clarithromycin dose.** Many centres reduce it by about 50%. That figure comes from general practice, not from the label, which gives no number for clarithromycin.
+- **Check troughs early and often.** The label says monitoring should start within 1-3 days and continue monitoring as necessary [2]. Check creatinine at the same time.
+- **Watch the QT.** Both drugs prolong it. Get a baseline ECG and keep potassium and magnesium replete. The label recommends a reduction in PROGRAF dose, frequent monitoring of tacrolimus whole blood concentrations, and monitoring for QT prolongation [2].
+- **Plan the step back up.** Clarithromycin inactivates CYP3A4 permanently (mechanism-based inhibition) [5], so the effect lasts for several days after it stops. Restore the tacrolimus dose gradually, guided by troughs, or the patient risks under-immunosuppression. This timing is general knowledge and was not checked this turn.
+- **Renal dosing.** Clarithromycin needs a 50% dose reduction if CrCl is below 30 mL/min (Cockcroft-Gault). That is from general knowledge and I did not check the label this turn. Calculate CrCl from the current creatinine.
+
+**Caveats on the alternatives**
+- Azithromycin is not a meaningful CYP3A4 inhibitor, which is why it was the comparator in the cohort above [4]. It still prolongs the QT, so a baseline ECG is reasonable if they have other QT risks.
+- Respiratory fluoroquinolones avoid the CYP interaction but carry their own QT risk.
+
+Also look at the rest of the medication list. Many transplant patients take other CYP3A substrates, such as a statin or a calcium channel blocker, which clarithromycin will also raise.
+
+{"ari_citation":"FDA / Astellas (PROGRAF label), 2020","n":1,"title":"PROGRAF (tacrolimus) prescribing information","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/050708s052,050709s044,210115s004lbl.pdf","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA (PROGRAF/ASTAGRAF XL label), 2022","n":2,"title":"PROGRAF and ASTAGRAF XL prescribing information","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/050708s054,050709s047,204096s010lbl.pdf","pmid":"","evidence_class":"label"}
+{"ari_citation":"DailyMed","n":3,"title":"Label: TACROLIMUS capsule","doi_or_url":"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6b89e8a4-9f11-42e3-8e79-fe617e7c461f","pmid":"","evidence_class":"label"}
+{"ari_citation":"Can J Kidney Health Dis, 2019","n":4,"title":"Outcomes Following Macrolide Use in Kidney Transplant Recipients","doi_or_url":"10.1177/2054358119830706","pmid":"30815270","evidence_class":"observational"}
+{"ari_citation":"Eur J Drug Metab Pharmacokinet, 2024","n":5,"title":"Pharmacokinetic Model of Drug Interaction of Tacrolimus with Combined Administration of CYP3A4 Inhibitors Voriconazole and Clarithromycin After Bone Marrow Transplantation","doi_or_url":"10.1007/s13318-024-00915-2","pmid":"39313741","evidence_class":"observational"}
+
+{"ari_followups":["Does azithromycin need any tacrolimus monitoring?","How fast does tacrolimus fall after stopping clarithromycin?","Is doxycycline safe with mycophenolate and tacrolimus?"]}

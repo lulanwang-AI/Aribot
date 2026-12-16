@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Intubated man, height 175 cm, moderate ARDS. What initial ventilator settings?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Volume A/C, VT 420 mL** (6 mL/kg PBW; PBW = 50 + 0.91 × (175 − 152.4) ≈ 70.6 kg). RR 20–30 to meet prior minute ventilation (max 35), FiO2 1.0 then titrate to SpO2 88–95%. PEEP 10–14 cmH2O (higher-PEEP table for moderate ARDS). Keep plateau ≤30 and driving pressure <15; recheck ABG in 30 minutes. If PaO2/FiO2 stays <150, prone for at least 16 h/day and consider early neuromuscular blockade."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"American Thoracic Society clinical practice guideline acute respiratory distress syndrome 2024 update\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Fan E mechanical ventilation adult ARDS guideline 2017 Am J Respir Crit Care Med\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38032683, 28459336\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Start volume-control (assist-control), VT 420 mL (6 mL/kg PBW), RR 20–24, FiO2 1.0 then wean fast, PEEP ~12–14 using the higher-PEEP/FiO2 table, and target SpO2 88–95% with plateau pressure ≤30 cmH2O.** Lower tidal volume and lower plateau pressure are a strong recommendation [1]. Higher PEEP without recruitment maneuvers is a conditional recommendation for moderate–severe ARDS [2].\n\n**Predicted body weight for a man:** 50 + 0.91 × (175 − 152.4) = **70.6 kg**\n- 6 mL/kg = **424 mL**, so set 420 mL\n- Allowed range of 4–8 mL/kg is 280–565 mL [1]\n\n| Setting | Initial value | Notes |\n|---|---|---|\n| Mode | VC-AC | Lets you measure plateau and driving pressure reliably |\n| VT | 420 mL | Lower to 5, then 4 mL/kg (350, then 280 mL) if Pplat >30 |\n| RR | 20–24, up to 35 | Aim for roughly the minute ventilation they had before intubation (~8–10 L/min) |\n| PEEP / FiO2 | Higher-PEEP table, e.g. FiO2 0.4 → PEEP 14–16; FiO2 0.5 → 16–18 | Conditional recommendation, low-to-moderate certainty [2] |\n| Flow / I:E | 60 L/min, ~1:2 | Check for auto-PEEP if RR is high |\n| Oxygenation goal | SpO2 88–95%, PaO2 55–80 mmHg | ARDSNet targets |\n\n**Next steps:**\n- **Check plateau pressure** with a 0.5-second inspiratory hold. Keep it ≤30 cmH2O [1].\n- **Calculate driving pressure** (Pplat − PEEP) and aim for ≤15 cmH2O. This target comes from observational data (general knowledge, not checked this turn).\n- **If driving pressure climbs when you raise PEEP,** the lung is overdistending rather than recruiting. Step PEEP back down.\n- **Do not use prolonged recruitment maneuvers.** This is a strong recommendation against, moderate certainty [2].\n- **Get an ABG 20–30 min after setup** and again after every change.\n- **If pH is low,** first raise RR to a maximum of 35. Accept permissive hypercapnia down to pH ~7.20.\n- **Consider corticosteroids.** They are suggested in ARDS (conditional recommendation, moderate certainty) [2].\n\n**When to escalate:**\n- **Prone positioning:** if P/F stays <150 on FiO2 ≥0.6 and PEEP ≥5 after 12–24 h of optimization. Prone for more than 12 h/day (strong recommendation for severe ARDS) [1]. The P/F <150 threshold comes from PROSEVA (general knowledge, not checked this turn).\n- **Neuromuscular blockade:** consider in early severe ARDS (conditional recommendation, low certainty) [2], especially with dyssynchrony or Pplat that stays high.\n- **VV-ECMO referral:** suggested for selected patients with severe ARDS (conditional recommendation, low certainty) [2]. The EOLIA-type triggers are general knowledge, not checked this turn:\n  - P/F <50 for >3 h, or\n  - P/F <80 for >6 h, or\n  - pH <7.25 with PaCO2 ≥60 for >6 h, despite optimized settings and prone positioning\n  \n  Call the ECMO center early rather than at the threshold.\n\nSources were retrieved from PubMed: the ATS/ESICM/SCCM 2017 guideline ([DOI](https://doi.org/10.1164/rccm.201703-0548ST)) and its 2024 ATS update ([DOI](https://doi.org/10.1164/rccm.202311-2011ST)). The 2024 update replaces the 2017 position on PEEP, recruitment and ECMO.\n\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2017\",\"n\":1,\"title\":\"An Official American Thoracic Society/European Society of Intensive Care Medicine/Society of Critical Care Medicine Clinical Practice Guideline: Mechanical Ventilation in Adult Patients with Acute Respiratory Distress Syndrome\",\"doi_or_url\":\"10.1164/rccm.201703-0548ST\",\"pmid\":\"28459336\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2024\",\"n\":2,\"title\":\"An Update on Management of Adult Patients with Acute Respiratory Distress Syndrome: An Official American Thoracic Society Clinical Practice Guideline\",\"doi_or_url\":\"10.1164/rccm.202311-2011ST\",\"pmid\":\"38032683\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Plateau is 33 on 420 mL, what now?\",\"Which corticosteroid regimen and dose for ARDS?\",\"How do I titrate PEEP using driving pressure?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

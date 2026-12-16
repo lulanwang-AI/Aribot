@@ -1,0 +1,22 @@
+**Use oral fidaxomicin 200 mg twice daily for 10 days.** For a first episode, the 2021 IDSA/SHEA focused update suggests fidaxomicin rather than a standard course of vancomycin (conditional recommendation, moderate certainty of evidence) [1][2]. Vancomycin remains an acceptable alternative: oral vancomycin 125 mg four times daily for 10 days [3]. This was the most recent IDSA/SHEA treatment update I could find; I didn't see a newer version.
+
+**Why fidaxomicin is preferred**
+- Pooled data from 4 RCTs: fidaxomicin increased sustained response of CDI 4 weeks after end of therapy as compared with standard vancomycin (risk ratio [RR]: 1.16; 95% CI: 1.09–1.24). Initial cure was the same, and drug-related adverse events did not increase [1].
+- No differences in cure rates, mortality, or adverse events were detected. The benefit is fewer recurrences [4]. For a 68-year-old inpatient, whose recurrence risk is higher, that is the main reason to choose it.
+- It is dosed twice daily, compared with four times daily for vancomycin [1].
+
+**Practical points for this patient**
+- **Cost and access often decide it.** The panel says the recommendation's implementation depends upon available resources [1]. At a community hospital, check whether fidaxomicin is on formulary and whether the patient's discharge coverage pays for it, since 10 days often runs past the inpatient stay. If it isn't covered, use oral vancomycin without hesitation.
+- **Metronidazole is not first-line.** It is used only for non-severe disease where vancomycin or fidaxomicin was limited [5]. In that case the dose is 500 mg TID by mouth for 10 days [3].
+- **No renal dose adjustment.** Both drugs stay in the gut, so neither needs adjusting.
+- **Confirm the disease is non-severe.** The usual definition is WBC ≤15,000/µL and creatinine <1.5 mg/dL. That threshold comes from the 2017 guideline and I didn't verify it this turn. Hypotension, ileus or megacolon means fulminant disease, which changes treatment to vancomycin (500 mg 4 times daily orally or by nasogastric tube) rather than fidaxomicin [1].
+- **Stop or narrow the antibiotic that likely caused it**, if you can. This lowers recurrence risk.
+- **Bezlotoxumab:** the 2021 update suggested it as an add-on for high-risk patients [6]. From general knowledge, not checked this turn, it was withdrawn from the US market in early 2025. Don't plan on it.
+
+{"ari_citation":"Clin Infect Dis, 2021","n":1,"title":"Clinical Practice Guideline by IDSA and SHEA: 2021 Focused Update Guidelines on Management of Clostridioides difficile Infection in Adults","doi_or_url":"10.1093/cid/ciab549","pmid":"34164674","evidence_class":"guideline"}
+{"ari_citation":"IDSA, 2021","n":2,"title":"SHEA/IDSA 2021 Clinical Practice Guideline Update for the Management of Clostridioides difficile Infection in Adults","doi_or_url":"https://www.idsociety.org/practice-guideline/clostridioides-difficile-2021-focused-update/","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC, 2021","n":3,"title":"Evolution of clinical guidelines for antimicrobial management of Clostridioides difficile infection","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8111514/","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC, 2022","n":4,"title":"Navigating the 2021 update to the IDSA/SHEA Clostridioides difficile guidelines: An ethical approach to equitable patient care","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9726573/","pmid":"","evidence_class":"other"}
+{"ari_citation":"SCCM, 2021","n":5,"title":"Updated Guidelines on Management of Clostridioides difficile Infection in Adults","doi_or_url":"https://www.sccm.org/blog/updated-guidelines-on-management-of-clostridioides-difficile-infection-in-adults","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC, 2025","n":6,"title":"Real-World Impact of the 2021 IDSA/SHEA CDI Guidelines: Shifts in Treatment, Outcomes, and Healthcare Costs","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12791605/","pmid":"","evidence_class":"observational"}
+{"ari_followups":["How do I treat a first recurrence after vancomycin?","Should I continue PPI during CDI treatment?","When is fecal microbiota or Vowst indicated?"]}

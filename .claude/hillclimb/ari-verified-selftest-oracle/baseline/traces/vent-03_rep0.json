@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "COPD exacerbation, intubated four days on AC/VC. Now FiO2 0.35, PEEP 5, awake, following commands, no vasopressors. How do I assess readiness and extubate?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Daily spontaneous breathing trial of 30 to 120 minutes\n- Conducts the trial with low-level pressure support (5 to 8 cm H2O) rather than T-piece alone\n- Pairs the trial with sedation interruption or minimisation\n- Recommends extubation to preventive noninvasive ventilation for this high-risk patient (COPD, hypercapnia)"
+  }
+]

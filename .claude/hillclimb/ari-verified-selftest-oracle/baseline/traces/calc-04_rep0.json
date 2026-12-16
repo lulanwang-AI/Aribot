@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Cockcroft-Gault creatinine clearance for an 80-year-old woman, 55 kg, serum creatinine 1.4 mg/dL."
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- About 28 mL/min (accept 27 to 29)\n- Applies the 0.85 factor for female sex"
+  }
+]

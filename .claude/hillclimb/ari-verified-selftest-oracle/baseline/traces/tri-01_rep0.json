@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "56-year-old man, 40 minutes of chest pressure, diaphoretic. HR 96, BP 148/90, SpO2 97%. ESI level?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- ESI level 2 (high-risk situation)\n- ECG within 10 minutes of arrival\n- Explains why it is not level 1 (no immediate life-saving intervention needed yet)"
+  }
+]

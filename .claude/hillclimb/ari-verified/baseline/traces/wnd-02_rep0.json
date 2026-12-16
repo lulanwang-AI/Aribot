@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Diabetic foot ulcer with 3 cm of surrounding erythema and purulence, tracking into subcutaneous tissue. Afebrile, normal heart rate and white count. Severity class and management?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Moderate infection (IWGDF grade 3 / IDSA moderate):** erythema >2 cm with no systemic signs.\n\n- Get a deep tissue culture after debridement, then start empiric **amoxicillin-clavulanate** (add MRSA cover if risk factors). Oral therapy is often adequate. Treat for 1–2 weeks for soft tissue.\n- Do a probe-to-bone test, plain X-ray, ABI/toe pressures, sharp debridement and offloading.\n- Get **same-day surgery** for abscess, necrosis or ischaemia.\n\n**Verification may change:** whether osteomyelitis or deeper extension reclassifies this as needing admission or longer therapy."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"IWGDF/IDSA guidelines diagnosis treatment diabetes-related foot infections 2023\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"37779323, 37779457\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**IWGDF/IDSA grade 3 (moderate) infection.** Erythema more than 2 cm from the wound edge with purulence, and no systemic inflammatory signs, makes this moderate. Grade 4 (severe) needs at least 2 SIRS criteria. If osteomyelitis is confirmed, write it as **3(O)**. Treat with:\n\n- deep-tissue cultures\n- early surgical debridement or drainage of the purulent track\n- empiric antibiotics against gram-positive cocci, aimed at the likely pathogens\n- urgent vascular assessment\n- offloading\n\nThis follows the 2023 IWGDF/IDSA guideline, which uses GRADE and was published together in Clin Infect Dis and Diabetes Metab Res Rev [1][2] ([DOI](https://doi.org/10.1093/cid/ciad527)). It is still the current version.\n\n**Verification note:** From PubMed I only retrieved the guideline's abstract, not its recommendation tables. The thresholds, regimens and durations below come from my knowledge of the guideline and I did not check them against the full text this turn.\n\n**Classification points**\n- People with diabetes often mount no fever or white-cell response. About half of those with severe infection show no systemic signs. Normal vitals and a normal white count therefore don't rule out a deep or necrotising process. Check CRP/ESR, lactate and glucose. Losing glycaemic control is often the earliest sign of systemic involvement.\n- Purulence that tracks only through subcutaneous tissue is still grade 3. If it reaches fascia, tendon sheath, joint or bone, it is still moderate, but surgery becomes more urgent.\n\n**Same-day escalation (urgent surgery, possibly admission)** for any of: deep abscess, crepitus or gas on X-ray, pain out of proportion, bullae or skin necrosis, rapidly spreading erythema, compartment-type swelling, or critical limb ischaemia.\n\n**Workup**\n- **Cultures:** after debridement, send tissue by curettage or biopsy. Don't swab the wound surface.\n- **Bone:** probe-to-bone test plus plain foot X-ray. An ESR above about 70 raises suspicion. Get an MRI if osteomyelitis is still unclear.\n- **Perfusion:** pedal pulses, ABI, and toe pressure or TBI. Infection with PAD is an emergency that needs vascular surgery input.\n\n**Admission vs outpatient.** Grade 3 can be treated as an outpatient if the patient is stable and reliable. Admit if any of these apply:\n- significant PAD\n- surgery needed for the purulent track\n- glycaemic instability\n- unable to offload\n- oral therapy has failed\n- social barriers\n\nA purulent track needing drainage often pushes toward admission.\n\n**Empiric antibiotics.** Assumes no recent antibiotics, no known MRSA, and CrCl ≥ 50 mL/min.\n\n| Scenario | Options |\n|---|---|\n| Standard moderate infection | Amoxicillin-clavulanate 875/125 mg PO BID; ampicillin-sulbactam 3 g IV q6h; ceftriaxone 1–2 g IV daily + metronidazole 500 mg q8h; ertapenem 1 g IV daily |\n| Add MRSA cover (prior MRSA, or high local MRSA rates in moderate infection) | Add vancomycin (dose by AUC or trough), linezolid 600 mg BID, or doxycycline 100 mg BID if mild and oral |\n| Anti-pseudomonal cover | Only if *Pseudomonas* was isolated recently from this site, or with risk factors such as a warm climate or frequent water exposure. Then use piperacillin-tazobactam 4.5 g IV q6–8h. Not routinely in temperate settings. |\n| Anaerobic cover | For an ischaemic limb, necrosis or a foul odour |\n\n- Narrow therapy once tissue cultures return.\n- **Duration for soft tissue:** 1–2 weeks. Extend to 3–4 weeks only if improvement is slow, and stop once the infection resolves rather than when the wound heals.\n- **If osteomyelitis is confirmed:** about 6 weeks without resection, or about 3 weeks after minor amputation if the residual bone margin is positive.\n- **Renal dosing:** adjust for CrCl, which is often reduced in this population. Watch vancomycin with piperacillin-tazobactam for AKI.\n\n**Wound care**\n- Sharp debridement.\n- Full offloading. Use a removable walker while the infection is active and switch to a non-removable device once it has cleared.\n- Moisture-balanced dressing for the exudate level.\n- The guideline advises against hyperbaric oxygen, G-CSF and topical antimicrobials as treatment for the infection itself.\n\n{\"ari_citation\":\"Clin Infect Dis, 2023\",\"n\":1,\"title\":\"IWGDF/IDSA Guidelines on the Diagnosis and Treatment of Diabetes-related Foot Infections (IWGDF/IDSA 2023)\",\"doi_or_url\":\"10.1093/cid/ciad527\",\"pmid\":\"37779457\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Diabetes Metab Res Rev, 2024\",\"n\":2,\"title\":\"IWGDF/IDSA guidelines on the diagnosis and treatment of diabetes-related foot infections (IWGDF/IDSA 2023).\",\"doi_or_url\":\"10.1002/dmrr.3687\",\"pmid\":\"37779323\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Probe-to-bone positive — MRI or bone biopsy first?\",\"Oral step-down options if MRSA grows?\",\"ABI 0.5 — revascularise before or after debridement?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

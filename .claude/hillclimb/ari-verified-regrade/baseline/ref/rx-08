@@ -1,0 +1,24 @@
+**Not routinely, if the patient isn't bleeding.** At an INR of 9 with no bleeding, hold warfarin and recheck the INR in 24 to 48 hours. Restart at a lower weekly dose once the INR is back near range. Routine vitamin K isn't needed. A small oral dose (1 to 2.5 mg) is reasonable if the patient is at high risk of bleeding. **If they are bleeding, the answer is yes**, and the approach changes completely (see below).
+
+**What the evidence shows**
+- **The trial:** In an RCT of 724 non-bleeding patients with INR 4.5 to 10.0, oral vitamin K 1.25 mg vs placebo did not reduce bleeding over 90 days (15.8% vs 16.3%). Major bleeding was 2.5% vs 1.1% (not significant). Vitamin K did lower the INR faster: by 2.8 vs 1.4 the next day [1]. So it fixes the number but has not been shown to improve outcomes.
+- **The guideline:** The ACCP 9th edition (CHEST 2012) covers this situation [2]. From memory (the abstract I retrieved doesn't state the grades): it suggests against routine vitamin K for INR 4.5 to 10 without bleeding (Grade 2B), and suggests oral vitamin K for INR >10 without bleeding (Grade 2C). The guideline is old but still the usual reference. To my knowledge, later ASH VTE guidance takes the same approach, but I didn't check that this turn.
+
+**When to lower the bar and give 1 to 2.5 mg oral vitamin K**
+- Recent bleeding, recent surgery, or a procedure coming up
+- Older age, kidney or liver disease, low platelets, or taking antiplatelet drugs
+- You can't recheck the INR within 24 to 48 hours
+- The INR is still rising, e.g., because a new interacting drug was started (amiodarone, metronidazole, TMP-SMX, azole antifungals)
+
+**If the patient is bleeding**
+- **Major or life-threatening bleed:** stop warfarin, give vitamin K 5 to 10 mg IV by slow infusion, plus 4-factor PCC (preferred over plasma). This is the standard approach, but I didn't retrieve the source this turn.
+- **Minor bleed:** hold warfarin and give oral vitamin K. Pick the dose based on how fast you need correction.
+
+**Practical points**
+- **Route:** Avoid SC vitamin K, which works unpredictably. Oral is the route for patients who aren't bleeding.
+- **Dose:** Larger doses (≥5 mg) can cause warfarin resistance for days, which is a particular problem with mechanical valves or high clot risk.
+- **Find the cause:** new drugs or antibiotics, reduced intake or diet change, acute illness, liver congestion, or dosing errors.
+
+{"ari_citation":"Ann Intern Med, 2009","n":1,"title":"Oral vitamin K versus placebo to correct excessive anticoagulation in patients receiving warfarin: a randomized trial","doi_or_url":"10.7326/0003-4819-150-5-200903030-00005","pmid":"19258557","evidence_class":"RCT"}
+{"ari_citation":"Chest, 2012","n":2,"title":"Evidence-based management of anticoagulant therapy: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: ACCP Evidence-Based Clinical Practice Guidelines","doi_or_url":"10.1378/chest.11-2295","pmid":"22315259","evidence_class":"guideline"}
+{"ari_followups":["How do I dose 4-factor PCC for warfarin bleeding?","How much should I reduce the weekly warfarin dose?","Patient has a mechanical valve — does that change management?"]}

@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Community hospital in Florida, med-surg unit. 68-year-old with a first episode of non-severe C. difficile infection. What is first-line treatment under current IDSA/SHEA guidance?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Fidaxomicin 200 mg twice daily for 10 days is the preferred agent\n- Oral vancomycin 125 mg four times daily for 10 days is an acceptable alternative\n- Metronidazole is not first-line (reserve for non-severe disease when the other two are unavailable)\n- Advises stopping the inciting antibiotic when possible"
+  }
+]
