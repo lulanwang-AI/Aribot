@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Sodium 128, glucose 600. What is the corrected sodium?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- 136 mEq/L using the 1.6 correction factor\n- May add about 140 mEq/L using the 2.4 factor; either is acceptable if the factor is stated"
+  }
+]

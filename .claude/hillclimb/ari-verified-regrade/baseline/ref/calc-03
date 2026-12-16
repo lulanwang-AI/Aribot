@@ -1,0 +1,20 @@
+**The MELD-Na is 25 (the underlying MELD is 21).**
+
+**How it was calculated** (UNOS/OPTN 2016 formula; none of the values hit the floor or cap limits):
+- MELD = 10 × [0.957·ln(1.5) + 0.378·ln(3.0) + 1.120·ln(1.8)] + 6.43 = 10 × (0.388 + 0.415 + 0.658) + 6.43 = **21.0**
+- Because MELD is above 11, the sodium correction applies. Sodium is 130, so (137 − Na) = 7.
+- MELD-Na = 21.0 + 1.32(7) − 0.033(21.0)(7) = 21.0 + 9.24 − 4.85 = **25.4, which rounds to 25**
+
+**MELD 3.0 is likely the score that counts for listing.** OPTN switched liver allocation to MELD 3.0 in 2023. That date is from general knowledge and I didn't check it this turn. MELD 3.0 adds female sex and serum albumin, includes a bilirubin–sodium interaction and an albumin–creatinine interaction, and caps creatinine at 3.0 mg/dL. In the derivation cohort it discriminated better than MELD-Na (C-statistic 0.869 vs 0.862) and reduced the sex disparity [1].
+
+I can't give an exact MELD 3.0 because albumin and sex weren't provided:
+- **Albumin ≥ 3.5 (the albumin term drops out):** about 25 if male, about 26 if female
+- **Albumin 2.5:** about 26 if male, about 27 if female
+- Lower albumin raises the score further. The albumin floor is 1.5.
+
+Send the albumin and sex if you want the exact MELD 3.0.
+
+**Clinical note:** a score in the mid-20s indicates substantial 90-day mortality and is well above the usual transplant-referral threshold (MELD ≥ 15). Check that the creatinine is stable and not a prerenal or AKI value before relying on the score.
+
+{"ari_citation":"Gastroenterology, 2021","n":1,"title":"MELD 3.0: The Model for End-Stage Liver Disease Updated for the Modern Era.","doi_or_url":"https://doi.org/10.1053/j.gastro.2021.08.050","pmid":"34481845","evidence_class":"observational"}
+{"ari_followups":["Albumin is 2.8, female — exact MELD 3.0?","What's the 90-day mortality at MELD-Na 25?","When should I refer for transplant evaluation?"]}

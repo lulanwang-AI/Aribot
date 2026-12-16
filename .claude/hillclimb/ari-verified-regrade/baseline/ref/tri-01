@@ -1,0 +1,19 @@
+**This is ESI 2.** The patient has chest pressure that sounds like ACS, with diaphoresis, in a 56-year-old man. That is a high-risk situation. They don't meet ESI 1 because their vital signs are stable and they don't need an immediate life-saving intervention. Patients with chest pain who are hemodynamically stable are usually triaged as ESI 2, and those who are unstable from a breathing or circulation standpoint are ESI 1 [1].
+
+**What to do at triage:**
+- **Get a 12-lead ECG right away.** The usual target is within 10 minutes of arrival. I'm giving that number from general knowledge; I didn't confirm it in a source this turn. If the ECG is consistent with ACS, manage the patient under the STEMI or NSTE-ACS guidelines [2]. Some protocols also record a right-sided ECG at once in these patients [1].
+- **Upgrade to ESI 1 if the patient decompensates.** That means hypotension, a dangerous arrhythmia, respiratory compromise or altered mental status. A STEMI on the ECG also needs immediate activation, whatever ESI number is assigned.
+- **Keep other dangerous causes in mind.** Their blood pressure is high, so ask about ripping pain that came on suddenly and spreads to the back, which suggests aortic dissection [3]. Diaphoresis fits with myocardial ischemia [3].
+
+**Why it matters:** the error to avoid is under-triage, not over-triage. In one cohort, only 38% of patients with chest pain who were later diagnosed with ACS had received a high-acuity ESI level at triage [4]. In a large ED study, chest pain was the complaint most often under-triaged to low-acuity levels (OR 1.88) [5]. Nearly all patients like this one end up ESI 2 anyway, so the ESI level alone doesn't separate high-risk from lower-risk patients. A structured score such as HEART, plus troponin, does that work [6].
+
+I didn't retrieve the ENA ESI Implementation Handbook itself this turn. The ESI 2 assignment follows the standard high-risk-situation rule in the ESI algorithm and the sources above.
+
+{"ari_citation":"PubMed Central","n":1,"title":"The Interdisciplinary Management of Acute Chest Pain","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC4660855/","pmid":"","evidence_class":"other"}
+{"ari_citation":"Circulation (AHA/ACC), 2021","n":2,"title":"2021 AHA/ACC/ASE/CHEST/SAEM/SCCT/SCMR Guideline for the Evaluation and Diagnosis of Chest Pain","doi_or_url":"10.1161/CIR.0000000000001029","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"ACC, 2021","n":3,"title":"2021 Chest Pain Guideline Slide Set","doi_or_url":"https://www.acc.org/-/media/Clinical/Office-Files/PowerPoint/Approved-PowerPoint/2021/10/27/16/40/Chest-Pain-Guideline-Slide-Set-gl_chestpain.pptx","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PubMed Central","n":4,"title":"Exploring the complex interactions of baseline patient factors to improve nursing triage of acute coronary syndrome","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7684997/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PubMed Central","n":5,"title":"Accuracy of emergency department triage using the Emergency Severity Index and independent predictors of under-triage and over-triage in Brazil: a retrospective cohort analysis","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5768578/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PubMed","n":6,"title":"The Association Between Patient Outcomes and the Initial Emergency Severity Index Triage Score in Patients With Suspected Acute Coronary Syndrome","doi_or_url":"https://www.ncbi.nlm.nih.gov/pubmed/31977564","pmid":"31977564","evidence_class":"observational"}
+
+{"ari_followups":["Aspirin dose and nitroglycerin cautions before the ECG?","Which ECG findings trigger STEMI activation?","How do I calculate his HEART score?"]}

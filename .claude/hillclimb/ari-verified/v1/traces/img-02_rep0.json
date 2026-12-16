@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Incidental 7 mm solid pulmonary nodule on a CT for trauma. 62-year-old current smoker, no cancer history. Follow-up plan?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Fleischner 2017 (single solid nodule, 6–8 mm, high-risk patient):** non-contrast chest CT at **6–12 months**, then again at **18–24 months**. A current smoker aged 62 counts as high risk.\n\n- **Cutoff:** if the nodule measures >8 mm on review, the options become CT at 3 months, PET/CT, or tissue sampling. Multiple nodules follow a different pathway.\n- After the workup, check eligibility for annual low-dose CT screening based on pack-years.\n- Verification may refine this based on nodule morphology, such as spiculation or upper-lobe location."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"MacMahon Fleischner Society 2017 guidelines incidental pulmonary nodules\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"28240562\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Plan: get a non-contrast low-dose chest CT in 6–12 months. If the nodule is stable, repeat the CT at 18–24 months.** This follows the Fleischner Society 2017 guideline for a single solid nodule of 6–8 mm in a high-risk patient, which is the current edition [1]. At 62 and still smoking, this patient counts as high risk. For a low-risk patient the 18–24-month scan would only be \"consider,\" but here it is recommended.\n\n**Where the guideline comes from:** I retrieved the Fleischner 2017 paper from PubMed ([DOI](https://doi.org/10.1148/radiol.2017161659)). Its abstract confirms that the 2017 revision raised the size threshold for routine follow-up, gives intervals as ranges to allow for individual risk, and covers multiple nodules separately [1]. The abstract doesn't include the table itself. The specific intervals above and the thresholds below are from my general knowledge of that table and weren't checked against the full text this turn. The guideline is multidisciplinary expert consensus, not trial-graded evidence.\n\n**Cutoffs that would change the plan**\n- **Measurement:** Fleischner uses the average of the long and short axes, rounded to the nearest mm. If the average is under 6 mm, a high-risk patient only needs an optional CT at 12 months. Make sure the 7 mm is the average, not the longest axis.\n- **Multiple nodules:** If any others are 6–8 mm, scan at 3–6 months, then at 18–24 months.\n- **Size over 8 mm:** Options become CT at 3 months, PET-CT, or tissue sampling.\n- **Suspicious features:** Spiculation or upper-lobe location push toward the shorter end of the interval, or straight to further workup.\n- **Part-solid or ground-glass nodule:** Different rules apply. Confirm on thin slices that it's truly solid.\n- **When Fleischner doesn't apply:** age under 35, known cancer, immunosuppression, or lung cancer screening CTs (those use Lung-RADS).\n\n**Protocol details**\n- Thin-section, low-dose CT without contrast.\n- Volumetric or contiguous thin slices (about 1 mm) so size can be compared accurately.\n- What you're looking for: growth (≥2 mm) or a new solid component.\n- No contrast is needed, so kidney function and contrast allergy aren't issues.\n\n**Two related points**\n1. **Screening eligibility:** USPSTF 2021 recommends yearly low-dose CT for ages 50–80 with ≥20 pack-years who currently smoke or quit within 15 years (general knowledge, not retrieved this turn). If this patient qualifies, they can move into a formal screening program once the nodule is sorted out, and the nodule would then be classified under Lung-RADS.\n2. **Practical steps:** Offer smoking cessation. Make sure the follow-up is actually ordered and tracked, because incidental nodules found in trauma patients are often never followed up.\n\n{\"ari_citation\":\"Radiology, 2017\",\"n\":1,\"title\":\"Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images: From the Fleischner Society 2017\",\"doi_or_url\":\"10.1148/radiol.2017161659\",\"pmid\":\"28240562\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"What if it grows 2 mm at follow-up?\",\"When is PET-CT indicated for a solid nodule?\",\"How do I calculate Brock malignancy risk here?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

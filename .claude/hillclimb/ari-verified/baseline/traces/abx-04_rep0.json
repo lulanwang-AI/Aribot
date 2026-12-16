@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Hospital in Michigan, medicine floor. 82-year-old woman admitted from a nursing home for a hip fracture. No urinary symptoms, afebrile, at her baseline mental status. A urine culture sent with admission labs grew more than 100,000 E. coli. Which antibiotic should I use and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No antibiotic.** This is asymptomatic bacteriuria: no urinary symptoms, no fever, baseline mental status. Treating it doesn't improve outcomes and adds *C. difficile*, resistance and adverse-effect risk. Bacteriuria in older nursing-home residents is common. Hip fracture surgery isn't a reason to treat; only endoscopic urologic procedures with mucosal trauma are.\n\nReassess if she develops fever, sepsis, dysuria, or flank or suprapubic pain. The full answer will confirm against IDSA's asymptomatic bacteriuria guidance."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle asymptomatic bacteriuria 2019 IDSA clinical practice guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle LE[Author] asymptomatic bacteriuria guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"IDSA asymptomatic bacteriuria guideline nonurologic surgery long-term care\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"30895288\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Don't treat her. This is asymptomatic bacteriuria (ASB), so no antibiotic and no treatment course is indicated.** She has no urinary symptoms, no fever and no change in mental status. A colony count above 100,000 CFU/mL of *E. coli* does not change that.\n\nTwo of IDSA's 2019 recommendations cover her (Nicolle et al., *Clin Infect Dis* 2019, [DOI](https://doi.org/10.1093/cid/ciy1121), via PubMed) [1]:\n\n- **Nursing home resident:** In older persons resident in long-term care facilities, we recommend against screening for or treating ASB *(strong recommendation, moderate-quality evidence)*.\n- **Upcoming orthopedic surgery:** In patients undergoing elective nonurologic surgery, we recommend against screening for or treating ASB *(strong recommendation, low-quality evidence)*. A hip fracture repair is urgent rather than elective. Still, the guideline's concern was prosthetic infection, and it found it very uncertain whether antimicrobial treatment for ASB in patients undergoing nonurologic surgery, other than standard perioperative prophylaxis, has any important benefits. It also states there is high certainty that any antimicrobial increases the risk of harm. In the guideline's evidence, untreated patients had a symptomatic UTI risk of approximately 36 per 1000, compared with 140 per 1000 for surgical site infection and 27 per 1000 for prosthetic joint infection. Joint infections are mostly gram-positive and do not come from the urine organism [2].\n\nThe IDSA guidance on ASB is still the 2019 update. I found no newer version. Treating ASB is only clearly supported in pregnancy and before urologic procedures with expected mucosal bleeding [3]. Neither applies to her.\n\n**What to do instead:**\n- Give **standard perioperative prophylaxis only**, as orthopedics would for any patient: usually cefazolin, weight-based. Don't add or extend coverage aimed at the *E. coli*.\n- **Avoid repeat urine cultures** unless she develops symptoms. The admission culture was effectively a screening test.\n- **When to reconsider:** treat as a UTI only if she develops new dysuria, frequency or urgency, suprapubic or flank pain, fever, or signs of sepsis without another source. At that point the susceptibilities from this culture will guide your choice.\n- **Post-op delirium is likely in an 82-year-old with a hip fracture.** IDSA also advises against attributing delirium or falls to bacteriuria when there are no systemic signs of infection or localizing urinary symptoms. Look for other causes first, such as pain, opioids, retention, hypoxia or electrolytes. I recalled this recommendation from the guideline but did not quote its wording this turn.\n- **If she has a Foley:** take it out as early as possible after surgery. Bacteriuria with a short-term catheter is also not an indication to treat.\n\nTreating her would gain nothing and would raise her risk of *C. difficile* infection, drug adverse effects and resistance [1].\n\n{\"ari_citation\":\"Clin Infect Dis, 2019\",\"n\":1,\"title\":\"Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update by the Infectious Diseases Society of America\",\"doi_or_url\":\"10.1093/cid/ciy1121\",\"pmid\":\"30895288\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"PMC (review), 2016\",\"n\":2,\"title\":\"The Paradigm Shift to Non-Treatment of Asymptomatic Bacteriuria\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC4931389/\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"PMC (review), 2020\",\"n\":3,\"title\":\"Targeting Asymptomatic Bacteriuria in Antimicrobial Stewardship: the Role of the Microbiology Laboratory\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7180236/\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"Ari\",\"ari_followups\":[\"What if she becomes delirious after surgery?\",\"Should cefazolin prophylaxis be extended because of bacteriuria?\",\"How to treat if she develops a symptomatic UTI?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": null,\n      \"status\": \"unconfirmed\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"I D S A F E AT U R E S IDSA 2019 Clinical Practice Guideline for the\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/2019-asymptomatic-bacteriuria.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"IDSA 2019 Clinical Practice Guideline Update for the Management of Asymptomatic Bacteriuria\",\n      \"url\": \"https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"2019 Update by the Infectious Diseases Society of Am\",\n      \"url\": \"https://elibrary.escmid.org/download/16382185009272_22.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria:\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/2019-asymptomatic-bacteriuria-supplementary-material.doc\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Targeting Asymptomatic Bacteriuria in Antimicrobial Stewardship: the Role of the Microbiology Laboratory - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC7180236/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Bacteria in Urine Doesn’t Always Indicate Infection\",\n      \"url\": \"https://www.idsociety.org/news--publications-new/articles/2019/BACTERIA-IN-URINE-DOESNT-ALWAYS-INDICATE-INFECTION/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"The Paradigm Shift to Non-Treatment of Asymptomatic Bacteriuria - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC4931389/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Clinical Practice Guideline by Infectious Diseases Society ...\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/cuti/introduction-and-methods-manuscript.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Methicillin-resistant Staphylococcus aureus as a uropathogen in an Irish setting - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC5411178/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Urinary Catheter Guidelines • CID 2010:50 (1 March) • 625 I D S A G U I D E L I\",\n      \"url\": \"https://academy.idsociety.org/sites/default/files/Diagnosis,%20Prevention%20and%20Treatment%20of%20Catheter%20-%20Associated%20UTI%20in%20Adults.pdf\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

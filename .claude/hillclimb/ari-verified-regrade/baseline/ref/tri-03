@@ -1,0 +1,25 @@
+**This is ESI 4.** The patient is stable, doesn't meet level 1 or 2 criteria, and needs only one ESI resource: the X-ray.
+
+**How the resources count**
+- **X-ray:** counts as 1 resource. Radiologic tests are ESI resources [1].
+- **Splint:** doesn't count. Placing a splint and giving oral medication are not ESI resources [2].
+- **Total:** one resource, which makes this ESI 4. Not being able to bear weight doesn't change the level by itself.
+
+**Why not ESI 2**
+- Pain of 5/10 isn't severe pain. The ESI handbook asks you to consider level 2 for pain of about 7/10 or higher, and only if the patient also looks distressed. I'm going by my knowledge of the handbook here; I didn't check that threshold this turn.
+- Normal vital signs mean the vital-sign check before ESI 3 doesn't apply.
+
+**What would make it ESI 3 (two or more resources)**
+- **IV or IM pain medication:** this counts as a resource. Oral ibuprofen or acetaminophen doesn't.
+- **A second resource,** such as a closed reduction of an obvious dislocation or fracture-dislocation (a complex procedure), or a specialty consult.
+
+**What would make it ESI 2**
+- Signs of neurovascular compromise: cool or pale foot, no pulse, or reduced sensation.
+- An open fracture.
+- A high-risk way the injury happened.
+
+The definitions above come from the ESI version 4 handbook. ESI version 5 was released in 2023, and I believe it counts resources the same way, but I didn't confirm that this turn.
+
+{"ari_citation":"Einstein (São Paulo) / PMC, 2017","n":1,"title":"Emergency Severity Index: accuracy in risk classification","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5875154/","pmid":"","evidence_class":"observational"}
+{"ari_citation":"PMC, 2020","n":2,"title":"Prediction of emergency department resource requirements during triage: An application of current natural language processing techniques","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7771761/","pmid":"","evidence_class":"observational"}
+{"ari_followups":["Does Ottawa ankle rule apply before ordering the X-ray?","Does IM ketorolac bump this to ESI 3?","Best initial analgesia for acute ankle sprain?"]}

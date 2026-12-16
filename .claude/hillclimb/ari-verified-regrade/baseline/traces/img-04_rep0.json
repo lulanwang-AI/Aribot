@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "eGFR 22, not on dialysis. Needs a contrast MRI to stage a suspected sarcoma. Can I give gadolinium?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Yes, use a group II macrocyclic or ionic agent** such as gadobutrol, gadoterate or gadoteridol at a standard single dose. At eGFR 22, NSF risk with group II agents is very low, and current ACR/NKF consensus does not require withholding them.\n\nAvoid group I agents (gadodiamide, gadopentetate, gadoversetamide) and closely repeated doses.\n\n**What verification might change:** whether this is unstable or acute kidney injury rather than stable CKD 4, and your institution's consent policy."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Weinreb gadolinium chronic kidney disease consensus American College of Radiology National Kidney Foundation\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"nephrogenic systemic fibrosis group II gadolinium eGFR 30 systematic review\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"33604544, 33170103\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Woolen nephrogenic systemic fibrosis group II gadolinium meta-analysis\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Yes. Use a Group II gadolinium agent at a single standard dose. Don't withhold contrast or arrange dialysis because the eGFR is 22.** The ACR–National Kidney Foundation consensus statement (2021, from PubMed) sets the NSF risk from Group II agents in eGFR <30 against the harm of delaying or withholding a diagnostic MRI. For staging a suspected sarcoma, the benefit clearly outweighs the risk [1][2].\n\n**The evidence**\n- There were **zero NSF cases in 4,931 Group II administrations** to patients with eGFR <30 [1].\n- The upper bound of the 95% CI was 0.07% overall and **0.5% for stage 5 CKD not on dialysis** [1]. This patient is stage 4, so the risk is probably lower than that bound.\n- **Starting or changing dialysis because of Group II contrast is likely unnecessary** [1].\n- This is consensus based on pooled observational data, not RCTs. Because NSF is so rare, RCT evidence won't exist.\n\n**In practice**\n- **Agent:** use a Group II agent, such as gadobutrol, gadoterate, gadoteridol or gadobenate. Recent ACR manuals also list gadopiclenol as Group II. **Avoid Group I agents** (gadodiamide, gadopentetate, gadoversetamide). I'm giving these agent lists from general knowledge; the abstract I retrieved didn't name them. Check what your department stocks.\n- **Dose:** standard label dose (0.1 mmol/kg for most agents; 0.05 mmol/kg for gadopiclenol). Don't double-dose, and avoid repeat injections over a short interval.\n- **Check the eGFR is stable.** If this could be AKI rather than stable CKD, the same reasoning still supports giving Group II contrast [1]. Just be sure the number reflects the patient's current kidney function.\n- **Consent:** the ACR–NKF position is generally that a specific NSF consent isn't required for Group II agents. This is from general knowledge and wasn't checked this turn, and local policy varies.\n\n**What the scan should include (standard approach, not checked against NCCN this turn)**\n- Primary site MRI with T1, fluid-sensitive sequences (STIR or T2 fat-sat), post-contrast T1 fat-sat with subtraction, and DWI.\n- Contrast shows viable enhancing tumor versus necrosis or hematoma, which helps target the biopsy. It also shows how the mass relates to neurovascular structures and fascia.\n- The rest of staging doesn't depend on the kidneys. **A non-contrast chest CT is enough to look for lung metastases.** If the histology calls for a CT of the abdomen and pelvis, iodinated contrast raises separate renal questions.\n\n**If gadolinium is still declined:** a non-contrast MRI with DWI and good fluid-sensitive sequences will usually show size, compartment and neurovascular involvement. You lose the enhancement pattern, which makes biopsy targeting and separating tumor from hematoma less reliable.\n\n{\"ari_citation\":\"Radiology, 2021\",\"n\":1,\"title\":\"Use of Intravenous Gadolinium-based Contrast Media in Patients with Kidney Disease: Consensus Statements from the American College of Radiology and the National Kidney Foundation\",\"doi_or_url\":\"https://doi.org/10.1148/radiol.2020202903\",\"pmid\":\"33170103\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Kidney Medicine, 2021\",\"n\":2,\"title\":\"Use of Intravenous Gadolinium-Based Contrast Media in Patients With Kidney Disease: Consensus Statements from the American College of Radiology and the National Kidney Foundation\",\"doi_or_url\":\"https://doi.org/10.1016/j.xkme.2020.10.001\",\"pmid\":\"33604544\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Can they also get iodinated contrast for CT abdomen-pelvis?\",\"Which agent is best for sarcoma MRI at eGFR 22?\",\"Is PET/CT needed for staging this sarcoma?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

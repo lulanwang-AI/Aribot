@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Adult DKA: glucose 540, pH 7.12, bicarbonate 9, potassium 3.2. Fluids are running. Start the insulin drip now?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No. Hold insulin until potassium is ≥3.5 mEq/L.** At 3.2, insulin will drive potassium lower and risk arrhythmia.\n\n- Give IV KCl 10–20 mEq/h, up to 40 mEq/h through a central line with cardiac monitoring.\n- Recheck potassium every 1–2 h, then start insulin at 0.1 units/kg/h once it is ≥3.5.\n- Continue isotonic fluids.\n- Bicarbonate is not indicated at pH 7.12.\n\n**What verification might change:** exact potassium-replacement rates in the ADA 2024 consensus, and your local protocol."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"hyperglycemic crises adults consensus report 2024 Umpierrez\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38907161\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_full_text_article",
+    "content": "{\n  \"tool\": \"get_full_text_article\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**No, don't start insulin yet.** Hold the infusion until potassium is above 3.5 mEq/L. Start IV potassium now at about 10 mEq/h and keep the fluids running. The 2024 ADA/EASD/JBDS/AACE/DTS consensus on hyperglycemic crises (found via PubMed, [DOI](https://doi.org/10.1007/s00125-024-06183-8)) says that when admission K is below 3.5, potassium should start at 10 mmol/h and insulin should wait until K is above 3.5. The reason is to avoid life-threatening arrhythmias and respiratory muscle weakness [1]. Insulin drives potassium into cells, so starting it at 3.2 is the classic avoidable error. Severe hypokalemia (≤2.5) during treatment is linked to about a threefold rise in mortality [1].\n\n**Pathway, in order**\n\n1. **Now:**\n   - Give KCl about 10 mEq/h IV and get a 12-lead ECG [1].\n   - Check magnesium and phosphate. This is general practice, not from the consensus: low magnesium makes potassium hard to correct.\n   - Many institutional protocols allow 20–40 mEq/h through a central line with telemetry. That comes from general knowledge and older protocols, not the 2024 consensus, so follow your local limits.\n   - Do not give an insulin bolus.\n2. **Fluids:** keep isotonic saline or a balanced crystalloid at 500–1,000 mL/h for the first 2–4 hours, unless the patient has cardiac or renal compromise [1]. Balanced crystalloids are linked to faster DKA resolution and less hyperchloremic acidosis [1]. Fluids alone lower glucose by about 50–70 mg/dL/h [1], so a short wait for insulin does not let glucose run away.\n3. **Recheck K every 1–2 hours** while you replete (general practice). Once K is above 3.5, start a **fixed-rate insulin infusion at 0.1 U/kg/h** [1].\n4. **Maintenance K:** while K is below 5.0, add 20–30 mEq of potassium per liter of fluid, targeting 4–5 [1]. Recheck K 2 hours after insulin starts, then every 4 hours [1].\n5. **When glucose falls below 250 mg/dL:** add 5–10% dextrose and cut insulin to 0.05 U/kg/h. Aim for glucose around 200 and continue until the ketoacidosis has resolved [1].\n6. **Optional:** low-dose basal insulin (0.15–0.3 U/kg SC) given alongside the drip may shorten the time on the infusion [1]. Watch K closely if you use it.\n7. **Resolution:** ketones below 0.6 mmol/L and pH ≥7.3 or bicarbonate ≥18 [1]. Overlap subcutaneous basal insulin with the drip by 1–2 hours [1].\n\n**Other cutoffs and severity**\n\n- **Bicarbonate:** not indicated. The threshold for considering it is pH below 7.0 [1], and this patient is at 7.12. Giving bicarbonate would also push potassium down further.\n- **Phosphate:** replace only if it is below 1.0 mmol/L with weakness, respiratory compromise or cardiac compromise [1]. Potassium phosphate can then cover part of the potassium.\n- **Severity and level of care:** a bicarbonate below 10 puts this patient in the severe range, though the pH is in the moderate range [1]. ICU or step-down care is reasonable, along with frequent glucose checks and a search for the precipitant (infection, missed insulin, SGLT2 inhibitor).\n\n{\"ari_citation\":\"Diabetologia, 2024\",\"n\":1,\"title\":\"Hyperglycaemic crises in adults with diabetes: a consensus report.\",\"doi_or_url\":\"10.1007/s00125-024-06183-8\",\"pmid\":\"38907161\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Max peripheral KCl rate before needing central access?\",\"Saline or lactated Ringer's for this patient?\",\"When to start basal glargine during the drip?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "role": "user",
+    "content": "Adult with anaphylaxis after IV contrast, BP 78/40, wheezing. I gave diphenhydramine and methylprednisolone. What next?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Give epinephrine IM now:** 0.5 mg (1 mg/mL) to the anterolateral thigh. Repeat every 5–15 min if needed. Antihistamines and steroids do not reverse shock or bronchospasm.\n\n- Lay the patient supine with legs raised, give high-flow O2, and bolus 1–2 L crystalloid.\n- Give albuterol for wheeze after epinephrine.\n- If the patient is still hypotensive after 2 IM doses, start an epinephrine infusion (about 0.05–0.1 mcg/kg/min, titrated). Give glucagon if they take a beta-blocker.\n\nVerification may refine the infusion dosing."
+  },
+  {
+    "role": "assistant",
+    "content": "# Give epinephrine IM now\n\n**Epinephrine 0.5 mg IM (1 mg/mL) into the anterolateral thigh right away.** Repeat every 5–15 min if BP or wheeze don't improve. Epinephrine is the only first-line treatment for anaphylaxis. Diphenhydramine and methylprednisolone don't treat the hypotension or the bronchospasm, and you shouldn't wait to see if they work.\n\n**Do these at the same time:**\n- **Position:** Lay the patient flat with legs raised. Don't sit them up or stand them; this can cause sudden collapse.\n- **Fluids:** Give 1–2 L of normal saline or lactated Ringer's as fast as it will run, through large-bore IV access. Add more as needed, since anaphylaxis can shift a lot of fluid out of the vessels.\n- **Oxygen:** High-flow O₂ at 10–15 L/min by non-rebreather. Call for help with the airway early if you see stridor, voice change or tongue/lip swelling.\n- **Monitoring:** Cardiac monitor, pulse oximetry, and BP every 2–5 min. Call your rapid response or code team.\n\n**If shock continues after 2 IM doses plus fluids:**\n- Start an **epinephrine infusion** at about 0.05–0.1 mcg/kg/min (roughly 1–10 mcg/min), titrated to MAP, on a monitor and ideally with ICU or anesthesia involved.\n- An IV bolus of 0.1 mg (1 mL of 0.1 mg/mL) given slowly over several minutes is an option for someone experienced with it. ⚠️ **Never give the 1 mg/mL strength IV.** Mixing up the two concentrations is a common cause of fatal arrhythmias.\n- **If the patient takes a beta-blocker** and isn't responding to epinephrine, give **glucagon 1–5 mg IV over 5 min**, then 5–15 mcg/min. Watch for vomiting and protect the airway.\n- Add another vasopressor such as norepinephrine or vasopressin if still hypotensive despite epinephrine and fluids.\n\n**Wheeze that persists after epinephrine:** nebulized albuterol 2.5–5 mg, repeated as needed. This is in addition to epinephrine, not instead of it.\n\n**After the patient stabilizes:**\n- Observe for at least 4–6 hours, and longer or admit given this severity (refractory hypotension), because symptoms can come back (biphasic reaction).\n- Draw a serum tryptase within 1–2 hours of onset if possible.\n- Document a severe allergy to iodinated contrast and name the specific agent.\n- Before any future contrast study, think about whether a different test can answer the question. If contrast is truly needed, switch to a different agent. Premedication alone is not reliable protection after a reaction this severe.\n\n**Note on sources:** I gave this from general knowledge without looking anything up, so you could act right away. These steps match standard anaphylaxis management and the ACR Manual on Contrast Media, but I haven't confirmed doses against those sources this turn.\n\n{\"ari_followups\":[\"Epinephrine drip concentration and mixing instructions?\",\"Which alternative imaging avoids iodinated contrast here?\",\"When is it safe to re-expose to contrast?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

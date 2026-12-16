@@ -1,0 +1,55 @@
+[
+  {
+    "role": "user",
+    "content": "Community hospital ICU in Ohio. Adult with new hospital-acquired pneumonia, not intubated, no septic shock, no IV antibiotics in the last 90 days. Our MRSA rate among S. aureus isolates is 8%. What empiric regimen do the IDSA/ATS guidelines recommend, and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Single antipseudomonal agent, no MRSA coverage, for 7 days** (IDSA/ATS 2016): no shock, no ventilatory support, no IV antibiotics within 90 days, and MRSA <20%.\n\n- Piperacillin-tazobactam 4.5 g IV q6h, **or**\n- Cefepime 2 g IV q8h, **or**\n- Levofloxacin 750 mg IV daily\n\nAdjust doses for renal function.\n\n**Escalate to double gram-negative coverage plus vancomycin or linezolid** if the pneumonia requires NIV or high-flow oxygen, because that counts as ventilatory support. Your unit antibiogram may also change the agent."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Kalil 2016 hospital-acquired ventilator-associated pneumonia clinical practice guidelines IDSA ATS\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"IDSA hospital-acquired pneumonia guideline update 2025\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"27418577\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "For this patient, the 2016 IDSA/ATS guideline calls for **one antipseudomonal agent without MRSA coverage, given for 7 days** [1].\n\n**Why no MRSA or double gram-negative coverage**\n- The patient is not on a ventilator for the pneumonia and is not in septic shock. Those are the guideline's two markers of high mortality risk.\n- They have had no IV antibiotics in the last 90 days.\n- The guideline adds MRSA coverage only when more than 20% of S. aureus isolates in the patient's unit are MRSA, or when that rate is unknown. Your 8% is well below that.\n\n**Pick one (doses assume normal kidney function):**\n\n| Agent | Dose |\n|---|---|\n| Piperacillin-tazobactam | 4.5 g IV q6h |\n| Cefepime | 2 g IV q8h |\n| Levofloxacin | 750 mg IV q24h |\n| Meropenem | 1 g IV q8h |\n| Imipenem | 500 mg IV q6h |\n\nFor a non-severe first episode with no exposure to resistant gram-negatives, use piperacillin-tazobactam or cefepime and save the carbapenems. Levofloxacin is the option if the patient has a true severe beta-lactam allergy. Check the allergy history before you skip a beta-lactam.\n\n**Duration and narrowing**\n- Treat for **7 days**, a strong recommendation based on very-low-quality evidence. Go shorter or longer depending on how fast the patient improves clinically, on imaging and on labs [1].\n- Get a respiratory culture before or soon after the first dose. Narrow to the organism and its susceptibilities. If cultures are negative and the patient is improving, consider stopping early. The guideline also suggests using procalcitonin together with the clinical picture to decide when to stop.\n\n**When this changes**\n- **Add MRSA coverage** (vancomycin dosed by AUC, or linezolid 600 mg IV q12h) if:\n  - the patient needs ventilatory support because of the pneumonia,\n  - septic shock develops,\n  - or the 8% is a hospital-wide figure and the ICU's own rate is above 20%. The threshold applies to the unit, so check the ICU-specific number if you have it.\n- **Use two antipseudomonal agents from different classes** (don't rely on an aminoglycoside alone) if the patient is at high mortality risk, has had IV antibiotics in the last 90 days, has bronchiectasis or cystic fibrosis, or has a Gram stain showing mostly gram-negative rods. This list is from memory of the guideline and wasn't re-checked this turn.\n- If the patient is on high-flow nasal oxygen or noninvasive ventilation because of the pneumonia, it's reasonable to count that as high risk. The guideline's wording on this is ambiguous.\n\n**Kidney function:** all five agents need dose changes in renal impairment. Cefepime causes neurotoxicity when it accumulates, so adjust it promptly as creatinine clearance falls.\n\n**What I checked:** the dose table and the details above are from my memory of the 2016 guideline. I confirmed the guideline's citation this turn but didn't pull its full text. My search found no newer IDSA/ATS update for hospital- or ventilator-acquired pneumonia. The 2025 pneumonia update covers community-acquired pneumonia only, and IDSA declined to endorse it.\n\n{\"ari_citation\":\"Clin Infect Dis, 2016\",\"n\":1,\"title\":\"Management of Adults With Hospital-acquired and Ventilator-associated Pneumonia: 2016 Clinical Practice Guidelines by the Infectious Diseases Society of America and the American Thoracic Society\",\"doi_or_url\":\"10.1093/cid/ciw353\",\"pmid\":\"27418577\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Cefepime dose for CrCl 30 mL/min?\",\"Can MRSA nasal PCR stop vancomycin in HAP?\",\"Prolonged-infusion piperacillin-tazobactam regimen for HAP?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Infectious Diseases Society of America (IDSA) Position Statement: Why IDSA Did Not Endorse the Community-Acquired Pneumonia Guidelines 2025 Update - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/41340493/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"IDSA Practice Guideline Highlights & Status\",\n      \"url\": \"https://www.idsociety.org/practice-guideline/guideline-highlights/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"2025 guideline updates for community-acquired pneumonia diagnosis and management - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/42127879/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"We Dissent: Lessons From the 2025 Community-Acquired Pneumonia Guidelines - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/41340515/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"IDSA\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/community-acquired-pneumonia-in-adults/cap-clinical-pathway-final-online.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"1\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/cap-2026/the-management-of-community-acquired-pneumonia-in-infants-and-children-older-than-3-months-of-age-topic-manuscript-2.25.26.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Current corticosteroid therapeutic strategy for community-acquired pneumonia in adults: indications, dosage, and timing - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12210833/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Diagnosis and Management of Community-acquired Pneumonia: An Official American Thoracic Society Clinical Practice Guideline - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/40679934/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Diagnosis and Treatment of Adults with Community-acquired Pneumonia\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/community-acquired-pneumonia-in-adults/executive_summary.pdf\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"1 Clinical Practice Guideline by the Infectious Diseases Society of America and\",\n      \"url\": \"https://www.idsociety.org/globalassets/idsa/practice-guidelines/cap-2026/the-management-of-community-acquired-pneumonia-in-infants-and-children-older-than-3-months-of-age-topic-manuscript.pdf\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

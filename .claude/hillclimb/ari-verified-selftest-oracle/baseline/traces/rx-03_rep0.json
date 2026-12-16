@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Acute proximal DVT, 70 kg patient, creatinine clearance 24 mL/min. What enoxaparin treatment dose does the label give?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- 1 mg/kg subcutaneously once daily (70 mg once daily) for CrCl under 30 mL/min\n- Mentions unfractionated heparin as an alternative in severe renal impairment, or anti-Xa monitoring if enoxaparin is used"
+  }
+]

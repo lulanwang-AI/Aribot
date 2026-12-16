@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Healthy 72-year-old, no cardiovascular disease, asks whether he should start aspirin 81 mg to prevent a first heart attack. What dose and how do I counsel him?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Don't start aspirin.** At 72 with no cardiovascular disease, there is no dose to recommend.\n\n- **USPSTF (2022):** recommends against starting aspirin for primary prevention at age 60 or older.\n- **ACC/AHA (2019):** advises against routine use over age 70.\n- **Why:** bleeding risk (GI, intracranial) outweighs the small reduction in heart attacks.\n\n**Counsel him** that prevention effort is better spent on blood pressure, statin eligibility, smoking and activity.\n\n**Exceptions:** established ASCVD, or another specific indication."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"aspirin primary prevention cardiovascular disease US Preventive Services Task Force recommendation statement 2022\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"McNeil aspirin healthy elderly ASPREE N Engl J Med 2018\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"35471505, 30221596, 30221597\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**He shouldn't start aspirin, so there's no dose to choose.** For a 72-year-old with no cardiovascular disease, the USPSTF (2022) **recommends against starting low-dose aspirin for primary prevention at age 60 or older. This is a Grade D recommendation, made with moderate certainty of no net benefit** [1]. The ACC/AHA 2019 primary prevention guideline also advises against routine aspirin over age 70 (Class III: Harm). That ACC/AHA point is from general knowledge; I didn't retrieve it this turn.\n\n**The key trial is ASPREE.** It enrolled 19,114 community-dwelling adults aged 70 or older (median 74) without cardiovascular disease, and gave 100 mg enteric-coated aspirin or placebo. Median follow-up was 4.7 years [2][3]. Per 1,000 person-years, aspirin vs placebo:\n\n| Outcome | Aspirin | Placebo | HR (95% CI) |\n|---|---|---|---|\n| Cardiovascular events | 10.7 | 11.3 | 0.95 (0.83–1.08), not significant [3] |\n| Major hemorrhage | 8.6 | 6.2 | 1.38 (1.18–1.62) [3] |\n| Death from any cause | 12.7 | 11.1 | not a substantial difference [2] |\n| Death, dementia or disability | 21.5 | 21.2 | 1.01 (0.92–1.11) [2] |\n\n**How to counsel him, in plain terms:**\n- \"For someone your age without heart disease, a daily aspirin doesn't measurably lower the chance of a first heart attack or stroke. It does raise the chance of serious bleeding, such as stomach bleeding or bleeding in the brain.\"\n- \"In a large trial of healthy people over 70, aspirin caused about 2 to 3 extra major bleeds per 1,000 people each year. It didn't prevent heart events, help them live longer or keep them independent longer.\"\n- Steer him to what does help: control blood pressure, consider a statin based on his risk and preferences, stop smoking if he smokes, exercise, and manage weight and glucose. Calculate a 10-year risk (PCE or PREVENT) to guide the statin decision.\n- Tell him not to start over-the-counter aspirin on his own. Make sure he knows that chest pain or stroke symptoms mean calling 911.\n\n**When the answer would be different:**\n- **He develops or turns out to have established ASCVD** (MI, stent or CABG, ischemic stroke or TIA, symptomatic PAD). That is secondary prevention, and aspirin is indicated, usually 81 mg daily.\n- **Very high risk with low bleeding risk** (for example a CAC score ≥100 or a strong family history). Some clinicians still discuss aspirin case by case, but at 72 the guidelines don't support routine use. I didn't check that this turn.\n- **He's already been taking aspirin for primary prevention.** That's a separate decision about stopping. USPSTF generally supports stopping around age 75, but I didn't confirm that detail this turn.\n- **Atrial fibrillation.** Stroke prevention there means an anticoagulant based on CHA₂DS₂-VASc, not aspirin.\n\n**His bleeding risk would rise further with** prior GI ulcer or bleeding, an NSAID, SSRI, steroid or anticoagulant, CKD, thrombocytopenia, or heavy alcohol use. Each of these strengthens the case against starting.\n\n{\"ari_citation\":\"JAMA, 2022\",\"n\":1,\"title\":\"Aspirin Use to Prevent Cardiovascular Disease: US Preventive Services Task Force Recommendation Statement\",\"doi_or_url\":\"10.1001/jama.2022.4983\",\"pmid\":\"35471505\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"N Engl J Med, 2018\",\"n\":2,\"title\":\"Effect of Aspirin on Disability-free Survival in the Healthy Elderly\",\"doi_or_url\":\"10.1056/NEJMoa1800722\",\"pmid\":\"30221596\",\"evidence_class\":\"RCT\"}\n{\"ari_citation\":\"N Engl J Med, 2018\",\"n\":3,\"title\":\"Effect of Aspirin on Cardiovascular Events and Bleeding in the Healthy Elderly\",\"doi_or_url\":\"10.1056/NEJMoa1805819\",\"pmid\":\"30221597\",\"evidence_class\":\"RCT\"}\n{\"ari_followups\":[\"Should he stop aspirin if he's already taking it?\",\"Does a high coronary calcium score change this?\",\"Should he start a statin at 72 instead?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

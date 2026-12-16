@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "Adult DKA: glucose 540, pH 7.12, bicarbonate 9, potassium 3.2. Fluids are running. Start the insulin drip now?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No. Hold insulin until K ≥3.5 mEq/L.** Insulin shifts potassium into cells and can cause fatal hypokalemia and arrhythmia.\n\n- Give KCl 10–20 mEq/h IV (central line if >10 mEq/h per local policy) with continuous cardiac monitoring.\n- Recheck K every 1–2 h.\n- Once K ≥3.5, start insulin 0.1 U/kg/h.\n- Keep K 4–5 mEq/L during the drip.\n- Check magnesium.\n\nVerification may refine the replacement rates against the ADA 2024 hyperglycemic crisis consensus."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"hyperglycemic crises adults diabetes consensus report 2024 Umpierrez\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"38907161, 39052901\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Don't start the insulin drip yet.** The patient's potassium is 3.2, which is below the 3.5 mmol/L threshold. Insulin will push potassium into cells and can cause dangerous hypokalemia and arrhythmia. Give IV potassium first, at about 10–20 mEq/h, and start insulin once potassium is ≥3.5. The source is the 2024 ADA/EASD/JBDS/AACE/DTS consensus on hyperglycemic crises in adults [1][2], which I found on PubMed. That document updated the 2009 ADA statement. The abstract confirms the document; the specific numbers below are from my knowledge of it, because I did not pull the full text this turn.\n\n**Order of steps now**\n1. **Keep the fluids running.** Use isotonic crystalloid (balanced solution or 0.9% saline).\n2. **Potassium.** Give KCl at about 10–20 mEq/h. Get an ECG and put the patient on a cardiac monitor. Recheck potassium every hour.\n   - Most institutions cap peripheral infusion at about 10 mEq/h. Faster rates usually need a central line. Follow your local policy.\n   - Check magnesium. If it's low, replace it, because hypomagnesemia makes hypokalemia hard to correct.\n3. **Start insulin once K ≥3.5.** Regular insulin at 0.1 U/kg/h IV. A bolus isn't needed. If you give one (0.1 U/kg), don't do it while potassium is still low.\n4. **Keep potassium at 4–5 once insulin is running.** While K is 3.5–5.0, add about 20–30 mEq per liter of fluid. If potassium drops below 3.5 again, pause or reduce the insulin.\n5. **Add dextrose when glucose falls below ~250 mg/dL.** Use 5–10% dextrose and keep the insulin running until ketoacidosis resolves. Don't stop insulin just because glucose has normalized.\n\n**How potassium changes the plan (this patient is in the first row)**\n\n| Potassium | Insulin | Potassium replacement |\n|---|---|---|\n| <3.5 | Hold | 10–20 mEq/h IV |\n| 3.5–5.0 | Start | 20–30 mEq per L of fluid |\n| >5.0 | Start | None; recheck every 1–2 h |\n\n**Other points for this patient**\n- **No bicarbonate.** pH is 7.12. The consensus reserves bicarbonate for pH <7.0.\n- **Expect potassium to fall a lot.** A potassium of 3.2 despite acidosis means a large total-body deficit, and potassium will drop further as fluids and then insulin take effect. Phosphate replacement is only for levels <1.0 mg/dL or symptoms.\n- **Look for the trigger and look out for euglycemic DKA.** Check for infection, ischemia, missed insulin and SGLT2 inhibitor use.\n\nCaution: deaths from hypokalemia in DKA usually happen when insulin is started before potassium is replaced, so recheck potassium before the drip goes up. If your institution has a DKA protocol, follow it.\n\n{\"ari_citation\":\"Diabetes Care, 2024\",\"n\":1,\"title\":\"Hyperglycemic Crises in Adults With Diabetes: A Consensus Report\",\"doi_or_url\":\"10.2337/dci24-0032\",\"pmid\":\"39052901\",\"evidence_class\":\"guideline\"}\n{\"ari_citation\":\"Diabetologia, 2024\",\"n\":2,\"title\":\"Hyperglycaemic crises in adults with diabetes: a consensus report\",\"doi_or_url\":\"10.1007/s00125-024-06183-8\",\"pmid\":\"38907161\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Can potassium go through a peripheral IV at 20 mEq/h?\",\"When do I switch to subcutaneous insulin?\",\"How do I define DKA resolution under the 2024 criteria?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

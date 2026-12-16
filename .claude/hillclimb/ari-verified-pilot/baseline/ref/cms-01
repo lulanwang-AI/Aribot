@@ -1,0 +1,35 @@
+Yes. Under the DME MAC Glucose Monitors LCD (L33822), any insulin use counts as "insulin-treated," and that includes once-daily basal insulin. Since April 16, 2023, the policy no longer requires three or more daily insulin doses or frequent dose self-adjustment. A type 2 patient on basal insulin alone qualifies on the insulin criterion, as long as the other initial criteria are met.
+
+**What changed:** The April 2023 revision (R12) removed the requirement for "multiple (three or more) daily administrations of insulin" or a pump. It also removed the requirement that the regimen "requires frequent adjustment" based on glucose readings [1]. The DME MACs' response to comments says the change was meant to extend CGM coverage to people who use insulin fewer than 3 times a day [2]. The earlier requirement to be testing with a meter at least 4 times a day was dropped in July 2021 [1].
+
+**Initial coverage criteria (L33822). All must be met:**
+1. Diabetes mellitus, with an ICD-10 code from the list in Policy Article A52464.
+2. The CGM is prescribed according to its FDA indications for use. (Not confirmed this turn; the wording comes from the response-to-comments article [2].)
+3. The treating practitioner has concluded that the patient or caregiver is sufficiently trained on the prescribed CGM, and the prescription itself serves as evidence of this [1].
+4. The CGM is prescribed to improve glycemic control, and the patient either is insulin-treated or has a documented history of problematic hypoglycemia [1]. Oral diabetes medications alone do not count as insulin-treated [1].
+5. Within 6 months before the order, the practitioner had an in-person or Medicare-approved telehealth visit that assessed diabetes control and confirmed criteria 1–4 [1].
+
+**Continued coverage:** Every 6 months after the first prescription, there must be an in-person or telehealth visit that documents adherence to the CGM regimen and the diabetes treatment plan. The initial criteria do not need to be re-confirmed [2]. Reviewing downloaded CGM data does not replace this visit [2].
+
+**What the note should show:**
+- The diabetes diagnosis.
+- The insulin product, dose and frequency. "Insulin glargine X units daily" is enough.
+- That the CGM is being ordered to improve glycemic control.
+- That the patient or caregiver has been trained.
+- That the visit was within the past 6 months.
+
+Missing documentation of insulin treatment is a named reason for denial. The CMS review reason codes include a code for records that do not support insulin treatment [3]. The most common denials are no qualifying visit within 6 months, no insulin regimen in the record, and missing 6-month adherence visits.
+
+**Codes:**
+- E2103 is a non-adjunctive CGM and A4239 is its supply allowance (most current Dexcom and Libre devices) [1].
+- E2102 is an adjunctive CGM and A4238 is its supply allowance [1].
+- Supplies are billed in 30-day units.
+- I did not re-check the KX/KS modifier rules this turn, so confirm them against A52464.
+
+**Jurisdiction:** L33822 is a single, identical policy used by all four DME MACs. The search listed it under CGS and Noridian, current version effective 10/01/2024 [4]. The DME MAC for the patient's state decides the claim, so there are no meaningful regional differences. Medicare Advantage plans must cover everything Part B covers [2], but they can add prior authorization or limit you to network suppliers, so check the plan.
+
+{"ari_citation":"CMS Medicare Coverage Database, 2024","n":1,"title":"LCD - Glucose Monitors (L33822)","doi_or_url":"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS Medicare Coverage Database, 2023","n":2,"title":"Response to Comments: Glucose Monitors – DL33822 (A59330)","doi_or_url":"https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=59330&ver=6","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS, 2025","n":3,"title":"Home Blood Glucose Monitoring Reason Codes and Statements","doi_or_url":"https://www.cms.gov/files/document/esmd-home-blood-glucose-monitoring-reason-codes-and-statements.pdf","pmid":"","evidence_class":"other"}
+{"ari_citation":"CMS Medicare Coverage Database, 2024","n":4,"title":"Glucose Monitors (L33822) – LCD search record, v70","doi_or_url":"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822&ver=70","pmid":"","evidence_class":"other"}
+{"ari_followups":["What counts as problematic hypoglycemia for non-insulin patients?","Which ICD-10 codes support CGM in Article A52464?","How do I bill CGM interpretation, CPT 95251?"]}

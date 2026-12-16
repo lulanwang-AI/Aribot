@@ -1,0 +1,19 @@
+[
+  {
+    "role": "user",
+    "content": "Cockcroft-Gault creatinine clearance for an 80-year-old woman, 55 kg, serum creatinine 1.4 mg/dL."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CrCl ≈ 28 mL/min** (Cockcroft-Gault, actual body weight, female factor).\n\n(140 − 80) × 55 ÷ (72 × 1.4) × 0.85 = 27.8 mL/min\n\n- Weight: I used actual weight, which is reasonable at 55 kg. If her height puts ideal body weight below 55 kg, use IBW, which gives a lower CrCl.\n- Low muscle mass: in a frail 80-year-old, creatinine may overestimate true clearance. Be cautious with renally cleared, narrow-index drugs."
+  },
+  {
+    "role": "assistant",
+    "content": "**Cockcroft-Gault CrCl is about 28 mL/min**, using actual body weight.\n\n**Calculation**\nCrCl = [(140 − age) × weight] / (72 × SCr) × 0.85 for female sex\n= [(140 − 80) × 55] / (72 × 1.4) × 0.85\n= 3300 / 100.8 × 0.85\n= 32.7 × 0.85 ≈ **27.8 mL/min**\n\n**What can change the number**\n- **Height (not given):** I used actual weight. If the patient is shorter than about 157 cm (5'2\"), ideal body weight is below 55 kg, and many protocols would use IBW. For example, at 152 cm (5'0\") IBW is 45.5 kg, which gives a CrCl of about 23 mL/min.\n- **Low muscle mass:** In a frail 80-year-old, a creatinine of 1.4 may mean kidney function is worse than this estimate suggests. It's sensible to treat the result as a ceiling rather than a precise value.\n- **Unstable creatinine:** The formula only works when kidney function is steady. In AKI it will overestimate clearance.\n\n**Practical implication:** Many drug labels use cutoffs of <30 mL/min and 15–30 mL/min, and this patient falls in those bands. Examples include enoxaparin, apixaban/rivaroxaban/dabigatran (each with its own criteria), nitrofurantoin, gabapentin and many antimicrobials. Use Cockcroft-Gault rather than eGFR when a label is based on CrCl, especially for DOACs.\n\nI didn't look anything up for this answer. The formula and the IBW method are standard, from general knowledge, and weren't checked against a source this time.\n\n{\"ari_followups\":[\"Apixaban dose for this patient with atrial fibrillation?\",\"Should I use IBW or actual weight here?\",\"Is nitrofurantoin safe at CrCl 28?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

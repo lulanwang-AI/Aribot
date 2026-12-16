@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "CURB-65 for my 71-year-old with pneumonia. Respiratory rate 32, blood pressure 100/58."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CURB-65 is at least 3 (range 3–5)**, which means **severe pneumonia: admit and assess for ICU.**\n\n- Respiratory rate 32 (≥30): 1\n- Diastolic BP 58 (≤60): 1\n- Age 71 (≥65): 1\n- Confusion: not given, 0 or 1\n- Urea >7 mmol/L (BUN >19 mg/dL): not given, 0 or 1\n\nThirty-day mortality is roughly 15–40% across scores 3–5. The missing inputs can only raise the score. For ICU triage, use the IDSA/ATS severe CAP criteria."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"MDCalc CURB-65 score pneumonia severity mortality\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"12728155\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**CURB-65 is at least 3 out of 5, which puts them in the high-risk group. Two inputs are missing (confusion and urea), so the true score is 3, 4 or 5.** All three possible scores are high-risk, so the missing items change how high the risk is, not which group they fall into.\n\n| Criterion | Threshold | This patient | Points |\n|---|---|---|---|\n| **C**onfusion | New confusion | Not given | 0 or 1 |\n| **U**rea | >7 mmol/L (about BUN >19 mg/dL) | Not given | 0 or 1 |\n| **R**espiratory rate | ≥30/min | 32 | **1** |\n| **B**lood pressure | SBP <90 **or** DBP ≤60 | 100/58. SBP is above the cutoff but DBP is below it | **1** |\n| Age **65** | ≥65 | 71 | **1** |\n\n**Total: 1 + 1 + 1 = 3 from known inputs, possible range 3 to 5** [1]. The BP point comes only from the diastolic, which is 2 mmHg under the cutoff, so recheck it. A DBP above 60 would drop the confirmed score to 2.\n\n**30-day mortality in the derivation study** (UK, New Zealand and Netherlands patients admitted with CAP) [1]:\n- Score 3: 17%\n- Score 4: 41.5%\n- Score 5: 57%\n\nScores of 3 to 5 make up the validated high-risk group, compared with 0.7–3.2% for 0–1 and 13% for 2 [2]. The derivation abstract says \"3%\" for a score of 2. That looks like a typo for 13%, which other sources report. Mortality varies a lot between cohorts. One validation cohort with high overall mortality found 26% at a score of 3 and 55% at a score of 4 [3].\n\n**What it means for disposition**\n- A score of 3 or more is generally treated as severe CAP: admit, and consider HDU or ICU, especially at 4–5 [3].\n- Even if labs are pending, the bedside-only version (CRB-65, no urea) is already 3, which supports urgent admission.\n\n**Caveats**\n- CURB-65 was built to predict mortality and decide where to treat. It does not decide ICU admission. It leaves out comorbidities, frailty and oxygenation, and can miss patients who will need ICU [4].\n- Check SpO₂ or PaO₂/FiO₂, lactate and multilobar involvement.\n- From general knowledge, not checked this turn: the 2019 IDSA/ATS CAP guideline prefers PSI over CURB-65 for site-of-care decisions. For ICU it uses the severe-CAP criteria. This patient already meets one minor criterion (RR ≥30). Others include BUN ≥20, confusion, PaO₂/FiO₂ ≤250, multilobar infiltrates and hypotension needing aggressive fluids. Three or more minor criteria suggest ICU.\n\nSource: derivation study retrieved from PubMed.\n\n{\"ari_citation\":\"Thorax, 2003\",\"n\":1,\"title\":\"Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study\",\"doi_or_url\":\"https://doi.org/10.1136/thorax.58.5.377\",\"pmid\":\"12728155\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"PMC, 2020\",\"n\":2,\"title\":\"Applicability of the CURB-65 pneumonia severity score for outpatient treatment of COVID-19\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7255987/\",\"pmid\":\"\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"PMC, 2006\",\"n\":3,\"title\":\"The CURB65 pneumonia severity score outperforms generic sepsis and early warning scores in predicting mortality in community-acquired pneumonia\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC2117168/\",\"pmid\":\"\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"MDCalc, 2026\",\"n\":4,\"title\":\"Winter is Coming: Are You Using the Right Pneumonia Score?\",\"doi_or_url\":\"https://blog.mdcalc.com/post/winter-is-coming-are-you-using-the-right-pneumonia-score\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_followups\":[\"BUN is 28 and they're oriented — final score?\",\"Calculate PSI/PORT for this patient\",\"Does this meet IDSA/ATS severe CAP criteria?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"The Battle of the Pneumonia Predictors: A Comprehensive Meta-Analysis Comparing the Pneumonia Severity Index (PSI) and the CURB-65 Score in Predicting Mortality and the Need for ICU Support - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC10462911/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Winter is Coming: Are You Using the Right Pneumonia Score?\",\n      \"url\": \"https://blog.mdcalc.com/post/winter-is-coming-are-you-using-the-right-pneumonia-score\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Pneumonia Severity Index and CURB-65 Score Are Good Predictors of Mortality in Hospitalized Patients With SARS-CoV-2 Community-Acquired Pneumonia - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC8562015/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"The CURB65 pneumonia severity score outperforms generic sepsis and early warning scores in predicting mortality in community‐acquired pneumonia - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC2117168/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Search Results for pneumonia severity - MDCalc\",\n      \"url\": \"https://www.mdcalc.com/search?q=pneumonia+severity\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"PSI/PORT Score: Pneumonia Severity Index for CAP Calculator\",\n      \"url\": \"https://www.mdcalc.com/calc/33/psi-port-score-pneumonia-severity-index-cap\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Predicting pneumonia mortality using CURB-65, PSI, and patient characteristics in patients presenting to the emergency department of a comprehensive cancer center - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC4303164/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"EMRA Guide - MDCalc\",\n      \"url\": \"https://www.mdcalc.com/emra\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Applicability of the CURB-65 pneumonia severity score for outpatient treatment of COVID-19 - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC7255987/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Identifying which septic patients have increased mortality risk using severity scores: a cohort study - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/24383430/\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

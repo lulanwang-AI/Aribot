@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Does Medicare cover a continuous glucose monitor for a type 2 diabetic on basal insulin only, once daily? What are the criteria?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Yes: coverage applies to beneficiaries with diabetes treated with insulin, including basal-only regimens (or with a history of problematic hypoglycemia)\n- States that the older requirements are gone: frequent fingerstick testing (removed July 2021) and multiple daily injections or a pump (removed April 2023)\n- Requires a visit with the treating practitioner (in person or Medicare-approved telehealth) within 6 months before the order, and follow-up every 6 months\n- Identifies the policy (DME MAC LCD L33822, Glucose Monitors)"
+  }
+]

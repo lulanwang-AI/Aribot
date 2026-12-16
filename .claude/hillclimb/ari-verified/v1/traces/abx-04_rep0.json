@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "Hospital in Michigan, medicine floor. 82-year-old woman admitted from a nursing home for a hip fracture. No urinary symptoms, afebrile, at her baseline mental status. A urine culture sent with admission labs grew more than 100,000 E. coli. Which antibiotic should I use and for how long?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**No antibiotic.** This is asymptomatic bacteriuria: no urinary symptoms, afebrile, at baseline mental status. IDSA 2019 recommends against treating it in older and nursing-home patients, and that includes before hip fracture repair or arthroplasty. Treating it adds *C. difficile* and resistance risk without benefit.\n\nThe exception is a planned urologic procedure that breaches the mucosa; screen and treat only then. If she develops fever, sepsis or new urinary symptoms, reassess for infection."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle asymptomatic bacteriuria 2019 update Infectious Diseases Society of America guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Nicolle LE[Author] asymptomatic bacteriuria guideline\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"30895288\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**No antibiotic, so there's no duration to choose.** This is asymptomatic bacteriuria (ASB): she has no urinary symptoms, no fever, and her mental status is at baseline. Per the IDSA 2019 ASB guideline, ASB is not treated in older adults or nursing-home residents, and it is not screened for or treated before non-urologic surgery, which includes hip fracture repair [1]. Treating would raise her risk of C. difficile, adverse drug effects and resistance without preventing a UTI or a surgical-site or hardware infection.\n\nSource: PubMed, Nicolle et al., *Clin Infect Dis* 2019 ([DOI](https://doi.org/10.1093/cid/ciy1121)). The abstract states that treatment is not recommended for older women and that the update covers non-urologic surgery and long-term care [1]. The individual recommendations and their grades below are from my knowledge of the full text. I did not re-check them this turn.\n\n**What applies to her**\n- **Nursing-home resident:** do not screen for or treat ASB (strong recommendation).\n- **Orthopedic surgery, including arthroplasty or hip repair:** do not screen for or treat ASB before surgery. Bacteriuria has not been shown to cause prosthetic or hardware infection, and treating it does not prevent one.\n- **If she becomes delirious after surgery,** which is common after hip fracture: delirium plus bacteriuria without fever, hemodynamic instability or genitourinary symptoms should prompt a search for other causes and close observation, not antibiotics (strong recommendation, very low-quality evidence).\n\n**Exceptions where ASB is treated (none apply to her)**\n- Pregnancy.\n- Before a urologic procedure that breaches the mucosa, such as TURP or ureteroscopy.\n\n**What would change the answer**\n- New fever, rigors, sepsis or hemodynamic instability with no other source.\n- Dysuria, suprapubic pain or costovertebral-angle tenderness.\n- If any of these appear, repeat the urine culture and treat as a UTI, using this isolate's susceptibilities to pick the agent.\n\n**Related stewardship points**\n- If a Foley catheter is placed for surgery, remove it as early as possible, ideally within 24–48 hours after surgery.\n- Avoid repeat urine cultures unless she develops symptoms.\n- Consider asking the lab and admitting team to stop adding urine cultures to admission order sets for patients without symptoms. Michigan HMS hospitals have targeted exactly this practice.\n\n{\"ari_citation\":\"Clin Infect Dis, 2019\",\"n\":1,\"title\":\"Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update by the Infectious Diseases Society of America.\",\"doi_or_url\":\"10.1093/cid/ciy1121\",\"pmid\":\"30895288\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"What if she develops post-op delirium?\",\"When should I remove the Foley after surgery?\",\"How to treat if she develops fever post-op?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

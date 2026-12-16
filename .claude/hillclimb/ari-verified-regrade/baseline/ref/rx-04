@@ -1,0 +1,30 @@
+**Yes, change the statin.** On amlodipine, simvastatin is capped at 20 mg daily, so 40 mg nightly is above the labeled limit. You can either drop simvastatin to 20 mg or switch to a statin that amlodipine doesn't affect. For most patients, switching is better because it keeps their current LDL-lowering strength.
+
+**Why the cap exists**
+- The simvastatin label says that for patients taking amiodarone, amlodipine, or ranolazine, do not exceed simvastatin 20 mg daily [1]. The reason given is that the risk of myopathy and rhabdomyolysis is increased by concomitant use of amiodarone, dronedarone, ranolazine, or calcium channel blockers with simvastatin. [1]
+- In the pharmacokinetic study, co-administration of multiple doses of 10 mg of amlodipine with 80 mg simvastatin resulted in a 77% increase in exposure to simvastatin compared to simvastatin alone. [2] Amlodipine is a weak CYP3A4 inhibitor, and simvastatin depends heavily on CYP3A4 to be cleared.
+- The amlodipine label carries the same 20 mg limit [3].
+
+**Your options**
+
+| Option | Notes |
+|---|---|
+| Lower simvastatin to 20 mg | Follows the label. Simvastatin 20 mg is at the low end of moderate intensity, so LDL may rise. |
+| **Switch to rosuvastatin 5–10 mg** (preferred) | Moderate intensity. Little CYP3A4 metabolism, so amlodipine has no meaningful effect on it. |
+| Switch to atorvastatin 10–20 mg | Moderate intensity. It is a CYP3A4 substrate, but its label has no amlodipine dose limit. |
+| Switch to pravastatin or pitavastatin | Not CYP3A4-dependent. Pravastatin needs 40–80 mg to reach moderate intensity. |
+
+The intensity equivalents above come from the ACC/AHA cholesterol guideline categories. I'm citing them from memory and didn't confirm them in this search.
+
+**What would change this advice**
+- **Already on another interacting drug:** If the patient also takes diltiazem or verapamil (cap is simvastatin 10 mg), amiodarone, ranolazine, a strong CYP3A4 inhibitor (contraindicated with simvastatin), or gemfibrozil, switching away from simvastatin becomes even more clearly the right move.
+- **Kidney function:** If eGFR is below 30, start rosuvastatin at 5 mg and don't go above 10 mg. This is a general-knowledge point I didn't verify here.
+- **East Asian ancestry:** Rosuvastatin levels run higher, so start at 5 mg.
+- **Liver impairment or age 75 or older:** Consider starting amlodipine at 2.5–5 mg rather than going straight to 10 mg. The amlodipine label's usual starting dose is 5 mg once daily, and the maximum dose is 10 mg once daily. [3]
+
+**Follow-up:** Recheck LDL about 4–12 weeks after any statin change. Tell the patient to report unexplained muscle pain or weakness, or dark urine.
+
+{"ari_citation":"FDA/DailyMed label, simvastatin tablets","n":1,"title":"Simvastatin tablets prescribing information","doi_or_url":"https://www.accessdata.fda.gov/spl/data/073ee814-b355-4abf-b402-0e5a2d8c49cc/073ee814-b355-4abf-b402-0e5a2d8c49cc.xml","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA label, 2012","n":2,"title":"Twynsta (telmisartan/amlodipine) prescribing information","doi_or_url":"https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/022401s011lbl.pdf","pmid":"","evidence_class":"label"}
+{"ari_citation":"FDA/DailyMed label, amlodipine besylate tablets","n":3,"title":"Amlodipine besylate tablets prescribing information","doi_or_url":"https://www.accessdata.fda.gov/spl/data/34e06ce5-ca79-43ba-aa15-1950ecbfb8c2/34e06ce5-ca79-43ba-aa15-1950ecbfb8c2.xml","pmid":"","evidence_class":"label"}
+{"ari_followups":["Rosuvastatin dose if eGFR is under 30?","Is atorvastatin safe with amlodipine and diltiazem?","When to check CK after switching statins?"]}

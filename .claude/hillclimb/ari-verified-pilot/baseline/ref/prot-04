@@ -1,0 +1,36 @@
+Under Surviving Sepsis Campaign (SSC) 2021, this patient needs all of the following in the first hour: blood cultures, then broad-spectrum antibiotics; keep giving balanced crystalloid toward 30 mL/kg; and **start norepinephrine now**, through a peripheral IV if needed, aiming for a MAP of 65. A MAP of 58 after 1 L plus a lactate of 4.6 is septic shock, so don't wait for the full fluid volume or a central line before starting the pressor.
+
+**Note: the 2021 guideline has been replaced.** SSC released a 2026 adult update in March 2026 that revises the 2021 recommendations [2,3]. The first-hour care below is largely the same in both. The 2026 changes that matter for this patient are listed further down.
+
+**SSC 2021: first hour for this patient**
+
+| Action | 2021 recommendation (strength / certainty) |
+|---|---|
+| **Antibiotics** | Give immediately, ideally within 1 h of recognising possible septic shock. For adults with possible septic shock or a high likelihood for sepsis, we recommend administering antimicrobials immediately, ideally within 1 hour of recognition. Strong, low certainty [1,3]. |
+| **Blood cultures** | Draw before antibiotics only if that doesn't meaningfully delay them (general knowledge, not checked this turn). |
+| **MRSA / resistant gram-negative cover** | Add MRSA cover only if the patient is at high risk for MRSA. If they're at high risk for multidrug-resistant (MDR) organisms, use two agents with gram-negative cover [3]. If risk is low, don't add either [3]. |
+| **Fluids** | At least 30 mL/kg of IV crystalloid fluid should be given within the first 3 hours of resuscitation. This is a weak, low-certainty recommendation [1,3]. Prefer balanced crystalloid over 0.9% saline. Example: a 70 kg patient gets about 2.1 L total, so about 1.1 L more. |
+| **Vasopressor** | Norepinephrine first line (strong). we recommend an initial target MAP of 65 mm Hg over higher MAP targets [1,3]. |
+| **Peripheral start** | we suggest starting vasopressors peripherally to restore MAP rather than delaying initiation until a central venous access is secured. Use it only for a short time, in a vein at or above the antecubital fossa [3]. |
+| **Lactate** | A lactate of 4 or more meets the 2018 Hour-1 bundle trigger. Re-check it within 2–4 h and use the trend to guide resuscitation, with capillary refill time as an extra check (general knowledge). |
+| **Source control** | Find the source quickly and control it as soon as practical (general knowledge). |
+
+**What comes next under 2021 (general knowledge, not re-checked this turn)**
+- Add vasopressin when norepinephrine reaches about 0.25–0.5 mcg/kg/min (weak recommendation).
+- Start hydrocortisone 200 mg/day (50 mg IV every 6 h) if norepinephrine or epinephrine is at least 0.25 mcg/kg/min for 4 h or more.
+- Use dynamic measures of fluid responsiveness rather than CVP.
+
+**What 2026 changes for this patient**
+- **Fluids:** 30 mL/kg is still a conditional recommendation. The update adds individual assessment and frequent reassessment [3]. In patients with unstable septic shock, immediate concurrent administration of vasopressors together with IV crystalloid fluid may be warranted on a case-by-case basis.
+- **MAP target by age:** For adults with septic shock 65 years old or older, we "suggest" an initial MAP range of 60–65 mm Hg over higher ranges. If this patient is 65 or older, don't push the MAP above 65.
+- **Antibiotics:** Still a strong recommendation to give them within 1 h [3]. Cover a specific MDR pathogen only if risk factors are present, such as colonisation, prior infection or prolonged broad-spectrum antibiotic exposure [3]. The update suggests against routine empiric antifungals [3].
+
+Caution: if the patient has heart failure or end-stage renal disease, give fluid in smaller boluses and reassess after each one, rather than giving the full 30 mL/kg straight away.
+
+According to PubMed, the 2021 guideline is Evans et al., *Intensive Care Med* 2021: [DOI](https://doi.org/10.1007/s00134-021-06506-y).
+
+{"ari_citation":"Intensive Care Med, 2021","n":1,"title":"Surviving sepsis campaign: international guidelines for management of sepsis and septic shock 2021","doi_or_url":"10.1007/s00134-021-06506-y","pmid":"34599691","evidence_class":"guideline"}
+{"ari_citation":"SCCM, 2026","n":2,"title":"Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026","doi_or_url":"https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"PMC, 2026","n":3,"title":"Prioritizing the patient through a continuum of personalized care: insights from the 2026 Surviving Sepsis Campaign guidelines","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13268726/","pmid":"","evidence_class":"other"}
+
+{"ari_followups":["When do I add vasopressin and at what dose?","Peripheral norepinephrine: max dose and duration safely?","Hydrocortisone dosing threshold in SSC 2026?"]}

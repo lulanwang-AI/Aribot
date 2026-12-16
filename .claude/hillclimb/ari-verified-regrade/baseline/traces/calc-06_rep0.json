@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "CURB-65 for my 71-year-old with pneumonia. Respiratory rate 32, blood pressure 100/58."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CURB-65 is at least 3/5** (RR ≥30, diastolic ≤60, age ≥65). That is high risk, with roughly 15–20% 30-day mortality, so admit. Confusion and BUN >19 mg/dL (urea >7 mmol/L) are still unscored and could raise it to 5.\n\nAlso apply the ATS/IDSA severe CAP criteria, which decide ICU care and empiric breadth. RR ≥30 is already one minor criterion. Three minor criteria, or vasopressors or mechanical ventilation, mean ICU care and a beta-lactam plus a macrolide."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Diagnosis and Treatment of Adults with Community-acquired Pneumonia ATS IDSA 2019\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"31573350\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**CURB-65 is at least 3/5, so this is high-severity pneumonia.** Admit the patient and assess them now for ICU-level care. Two items are still missing (confusion and urea), so the score could be as high as 5.\n\n| Criterion | Threshold | This patient | Point |\n|---|---|---|---|\n| **C**onfusion | New disorientation | Not given | ? |\n| **U**rea | BUN >19 mg/dL (>7 mmol/L) | Not given | ? |\n| **R**espiratory rate | ≥30/min | 32 | 1 |\n| **B**lood pressure | SBP <90 **or** DBP ≤60 | 100/58 (diastolic qualifies) | 1 |\n| Age **65** or older | ≥65 | 71 | 1 |\n\n**What the score means** (approximate 30-day mortality from the original derivation cohorts; general knowledge, not checked this turn):\n- 3: about 14–15%. High severity, hospitalize, consider ICU.\n- 4–5: roughly 30–57%. Severe pneumonia, ICU likely.\n\n**Next steps:**\n- **Fill in the missing items.** Check mental status and BUN. Each one that is abnormal adds a point.\n- **Use the ATS/IDSA severe CAP criteria to decide on ICU, not CURB-65.** The 2019 ATS/IDSA CAP guideline is GRADE-based and covers site of care [1]. From memory, since I didn't confirm the wording this turn:\n  - It prefers PSI over CURB-65 for deciding who needs admission.\n  - It uses separate severe CAP criteria for ICU decisions. Severe CAP means 1 major criterion (vasopressors or mechanical ventilation) or at least 3 minor criteria.\n  - The minor criteria are RR ≥30, PaO₂/FiO₂ ≤250, multilobar infiltrates, confusion, BUN ≥20, WBC <4,000, platelets <100,000, temperature <36 °C, and hypotension needing aggressive fluids.\n  - This patient already meets RR ≥30. If they are confused and BUN is ≥20, that makes 3 minor criteria, which means severe CAP and ICU-level care.\n- **Check what the score leaves out:** SpO₂ or PaO₂/FiO₂, lactate, and comorbidities. A diastolic of 58 counts for CURB-65 but isn't shock. Reassess perfusion and the fluid response.\n\nIf you share mental status, BUN, oxygenation and recent antibiotic or hospital exposure, I can turn this into an empiric regimen. A severe CAP regimen would generally be a beta-lactam plus a macrolide, with added MRSA or Pseudomonas coverage only if there are risk factors.\n\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2019\",\"n\":1,\"title\":\"Diagnosis and Treatment of Adults with Community-acquired Pneumonia. An Official Clinical Practice Guideline of the American Thoracic Society and Infectious Diseases Society of America.\",\"doi_or_url\":\"https://doi.org/10.1164/rccm.201908-1581ST\",\"pmid\":\"31573350\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"BUN 28 and confused — ICU or ward?\",\"Empiric regimen for severe CAP, no risk factors?\",\"When to add MRSA or Pseudomonas coverage?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

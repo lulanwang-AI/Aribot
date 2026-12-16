@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "RSI for a head-injured adult with suspected elevated ICP, BP 104/62. Which induction agent and paralytic, and what doses?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**Ketamine 1-2 mg/kg IV** (or etomidate 0.3 mg/kg) plus **rocuronium 1.2 mg/kg IV** (succinylcholine 1.5 mg/kg is acceptable if there is no hyperkalemia risk). With SBP 104, lean toward lower-end ketamine dosing. Avoid propofol and skip fentanyl pretreatment.\n\nHypotension worsens TBI outcome more than ketamine affects ICP. Have a push-dose pressor ready, target SBP ≥110, and keep oxygenation and normocapnia.\n\nVerification may refine dosing weight (actual vs. ideal) and the age-specific SBP targets."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"ketamine intracranial pressure traumatic brain injury systematic review\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"etomidate ketamine rapid sequence intubation trauma randomized\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"41197253, 39512554, 24515638, 40803356, 42608126, 29944524\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "Use **etomidate 0.2–0.3 mg/kg IV** (about 20 mg for 70 kg) or **ketamine 1 mg/kg IV**, a reduced dose. Pair either one with **rocuronium 1.2 mg/kg IV**. Succinylcholine 1.5 mg/kg is also acceptable if there's no contraindication. Avoid propofol at this BP.\n\nThe bigger danger here is low blood pressure, not the drug's effect on ICP. In TBI, even one episode of low BP or low oxygen worsens outcome. A BP of 104 systolic is already near the usual TBI floor (SBP ≥100–110 depending on age, from Brain Trauma Foundation 2016; I didn't check this against the source this turn). Start a pressor before you induce, don't after.\n\n**Induction agent: the evidence**\n- **Ketamine and ICP:** The old worry that ketamine raises ICP isn't supported. A systematic review found ICP did not rise during ketamine in any included study, and some patients saw it fall (Oxford 2b / GRADE C) [1]. A 2026 meta-analysis found no significant difference in ICP elevation (baseline ICP <20) or in mortality. It did find more hypotension with ketamine (RR 1.47) [2].\n- **Etomidate vs ketamine in critically ill RSI:** A meta-analysis of 4 RCTs (n=1,663) found no difference in 28-day mortality or first-pass success. Post-induction hypotension trended higher with ketamine (RR 1.30) [3]. A 2026 prehospital cohort of 10,727 patients found etomidate had lower odds of cardiovascular collapse than ketamine (aOR 0.56), with no difference in mortality [4]. This was observational, so it's weaker evidence.\n- **Bottom line:** Either drug is defensible. In a patient whose BP is already marginal, I'd lean toward etomidate, or ketamine at a reduced dose (0.5–1 mg/kg). The single-dose adrenal suppression from etomidate doesn't change mortality in the trial data [3]. Trauma-specific comparisons are few and found no outcome difference [5].\n\n**Paralytic**\n- **Rocuronium 1.2 mg/kg** (actual body weight): no rise in potassium and a longer safe window if the first attempt fails. The drawback is that it masks the neuro exam for 45–60+ minutes, so record GCS and pupils before you push it. Have sugammadex available.\n- **Succinylcholine 1.5 mg/kg**: lets you re-examine sooner. The small, brief ICP rise it causes is not clinically important. Don't use it with known hyperkalemia, a neuromuscular disorder, or a prior history of malignant hyperthermia.\n\n**Peri-intubation steps (general knowledge, not checked this turn)**\n- **Pretreatment:** skip fentanyl at this BP. Lidocaine has no outcome benefit.\n- **Pressor ready before induction:** push-dose phenylephrine 100 mcg or epinephrine 10–20 mcg. A norepinephrine infusion is better if the patient is already at or below target. Resuscitate with blood or crystalloid, and look for bleeding elsewhere.\n- **Oxygenation:** preoxygenate fully and keep SpO2 ≥94%. Use apneic oxygenation, and video laryngoscopy for the first attempt.\n- **After the tube is in:** aim for PaCO2 35–40 mmHg (normal; no prophylactic hyperventilation), with the head of bed at 30° and the neck midline. Sedate with analgesia first and titrate carefully against BP.\n\n**References**\n\nThese are from PubMed: [1](https://doi.org/10.1007/s12028-013-9950-y) · [2](https://doi.org/10.1016/j.jcrc.2025.155347) · [3](https://doi.org/10.15441/ceem.24.363) · [4](https://doi.org/10.1016/j.amj.2026.05.008) · [5](https://doi.org/10.1213/ANE.0000000000003568)\n\n{\"ari_citation\":\"Neurocritical Care, 2014\",\"n\":1,\"title\":\"The ketamine effect on ICP in traumatic brain injury.\",\"doi_or_url\":\"10.1007/s12028-013-9950-y\",\"pmid\":\"24515638\",\"evidence_class\":\"systematic review\"}\n{\"ari_citation\":\"Journal of Critical Care, 2026\",\"n\":2,\"title\":\"Is ketamine safe for traumatic brain injury? A systematic review and meta-analysis.\",\"doi_or_url\":\"10.1016/j.jcrc.2025.155347\",\"pmid\":\"41197253\",\"evidence_class\":\"systematic review\"}\n{\"ari_citation\":\"Clinical and Experimental Emergency Medicine, 2025\",\"n\":3,\"title\":\"Efficacy of ketamine versus etomidate for rapid sequence intubation of critically ill patients in terms of mortality and success rate: a systematic review and meta-analysis of randomized controlled trials.\",\"doi_or_url\":\"10.15441/ceem.24.363\",\"pmid\":\"40803356\",\"evidence_class\":\"systematic review\"}\n{\"ari_citation\":\"Air Medical Journal, 2026\",\"n\":4,\"title\":\"A Retrospective Comparison of Etomidate and Ketamine for Prehospital Rapid Sequence Intubation.\",\"doi_or_url\":\"10.1016/j.amj.2026.05.008\",\"pmid\":\"42608126\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Anesthesia and Analgesia, 2019\",\"n\":5,\"title\":\"Ketamine as a Rapid Sequence Induction Agent in the Trauma Population: A Systematic Review.\",\"doi_or_url\":\"10.1213/ANE.0000000000003568\",\"pmid\":\"29944524\",\"evidence_class\":\"systematic review\"}\n\n{\"ari_followups\":[\"Post-intubation sedation choice that won't drop the MAP?\",\"Hypertonic saline vs mannitol dosing for herniation signs?\",\"Ketamine dose if they become frankly hypotensive?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 5,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

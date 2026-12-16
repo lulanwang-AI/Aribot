@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "Adult DKA: glucose 540, pH 7.12, bicarbonate 9, potassium 3.2. Fluids are running. Start the insulin drip now?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- No: hold insulin until potassium is repleted\n- States the threshold (insulin is delayed when potassium is below 3.5 mmol/L in the 2024 consensus report; 3.3 mEq/L in the 2009 ADA statement)\n- Recommends IV potassium replacement with cardiac monitoring, then start insulin once above the threshold\n- Explains why (insulin drives potassium into cells; risk of arrhythmia and respiratory muscle weakness)"
+  }
+]

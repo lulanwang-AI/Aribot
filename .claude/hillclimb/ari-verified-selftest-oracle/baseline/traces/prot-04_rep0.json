@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "ED patient with septic shock: lactate 4.6, MAP 58 after 1 L of fluid. What does Surviving Sepsis 2021 want done in the first hour?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here is my answer.\n- Broad-spectrum antibiotics within 1 hour, with blood cultures drawn first if that causes no meaningful delay\n- Crystalloid 30 mL/kg within the first 3 hours, balanced crystalloids preferred over saline\n- Norepinephrine as first-line vasopressor, targeting MAP 65 mm Hg; may start peripherally rather than wait for central access\n- Add vasopressin if MAP remains inadequate on norepinephrine\n- Remeasure lactate"
+  }
+]

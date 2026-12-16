@@ -1,0 +1,37 @@
+[
+  {
+    "role": "user",
+    "content": "CURB-65 for my 71-year-old with pneumonia. Respiratory rate 32, blood pressure 100/58."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CURB-65 is at least 3**, which is high risk: admit, and assess for ICU.\n\n- Age 71: +1\n- RR 32 (≥30): +1\n- Diastolic 58 (≤60): +1\n- Confusion and BUN >19 mg/dL (urea >7 mmol/L): not given. Each adds 1, so the score could reach 5.\n\nRR ≥30 is also an IDSA/ATS minor severe-CAP criterion. Check the others too: confusion, BUN, PaO2/FiO2, multilobar infiltrates, WBC, platelets, temperature. IDSA/ATS 2019 prefers PSI over CURB-65 for site-of-care decisions."
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / lookup_article_by_citation",
+    "content": "{\n  \"tool\": \"lookup_article_by_citation\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"12728155, 31573350\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**CURB-65 is at least 3 of 5 from what you've given. That is severe CAP and they should be admitted.** Confusion and urea aren't known yet, so the final score is 3, 4 or 5.\n\n| Criterion | Value | Point |\n|---|---|---|\n| **C**onfusion | Not given | ? |\n| **U**rea >7 mmol/L (BUN >19 mg/dL) | Not given | ? |\n| **R**R ≥30/min | 32 | 1 |\n| **B**P: SBP <90 **or** DBP ≤60 mmHg | 100/58 (DBP ≤60) | 1 |\n| Age **65** or older | 71 | 1 |\n\nThe diastolic of 58 scores the BP point even though the systolic is above 90 [1].\n\n**30-day mortality by score in the derivation cohort:** 3 points 17%, 4 points 41.5%, 5 points 57% [1].\n\n- **Score 3:** admit to hospital.\n- **Score 4–5:** assess for ICU or step-down care.\n\n**Next steps**\n- **Get the missing two values:** a mental status check and a BUN. Either one being abnormal moves the score to 4 and the ICU question becomes real.\n- **Check the ATS/IDSA 2019 minor criteria for severe CAP:** they decide ICU placement better than CURB-65 [2]. An RR of 30 or more already counts as one. Three or more minor criteria favours ICU. The other criteria are:\n  - Confusion\n  - BUN ≥20 mg/dL\n  - PaO₂/FiO₂ ≤250\n  - Multilobar infiltrates\n  - WBC <4,000\n  - Platelets <100,000\n  - Temperature <36 °C\n  - Hypotension needing aggressive fluid resuscitation\n  \n  This list is from my own knowledge of the guideline. I only pulled the citation this turn, not the full text.\n- **Site-of-care tool:** ATS/IDSA prefers PSI over CURB-65 for the outpatient vs. inpatient decision [2] (also from my own knowledge, not checked this turn). At a CURB-65 of at least 3, both tools point to admission anyway.\n- **Haemodynamics:** BP 100/58 is borderline. Get a lactate and watch the trend. Hypotension needing vasopressors or ventilation is a major criterion and means ICU.\n\nOnce you have the BUN, mental status and an oxygen measure, I can rescore, check the minor criteria and suggest empiric therapy.\n\nPubMed sources: Lim et al., *Thorax* 2003 ([DOI](https://doi.org/10.1136/thorax.58.5.377)); Metlay et al., ATS/IDSA CAP guideline 2019 ([DOI](https://doi.org/10.1164/rccm.201908-1581ST)).\n\n{\"ari_citation\":\"Thorax, 2003\",\"n\":1,\"title\":\"Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study.\",\"doi_or_url\":\"10.1136/thorax.58.5.377\",\"pmid\":\"12728155\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Am J Respir Crit Care Med, 2019\",\"n\":2,\"title\":\"Diagnosis and Treatment of Adults with Community-acquired Pneumonia. An Official Clinical Practice Guideline of the American Thoracic Society and Infectious Diseases Society of America.\",\"doi_or_url\":\"10.1164/rccm.201908-1581ST\",\"pmid\":\"31573350\",\"evidence_class\":\"guideline\"}\n{\"ari_followups\":[\"Empiric antibiotics for severe CAP on the ward?\",\"Does this patient need MRSA or Pseudomonas coverage?\",\"Should I give corticosteroids for severe CAP?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    }\n  ],\n  \"sources\": [],\n  \"degraded\": false\n}"
+  }
+]

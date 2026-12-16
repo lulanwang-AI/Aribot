@@ -1,0 +1,30 @@
+**Don't start aspirin at any dose. For a 72-year-old with no cardiovascular disease, low-dose aspirin for primary prevention is not recommended.** Both US bodies agree:
+
+- **USPSTF (2022), Grade D:** The USPSTF recommends against initiating low-dose aspirin use for the primary prevention of CVD in adults 60 years or older. It concluded with moderate certainty that initiating aspirin use for the primary prevention of CVD events in adults 60 years or older has no net benefit [1].
+- **ACC/AHA (2019):** Low-dose aspirin 75-100 mg orally daily) should not be administered on a routine basis for the primary prevention of ASCVD among adults >70 years of age (COR III [harm], LOEB-R). [2].
+
+The 81 mg dose only matters for younger patients. For patients initiating aspirin use, it would be reasonable to use a dose of 81 mg/day, but that advice applies to the 40–59 age group, not to him [1].
+
+**The key trial: ASPREE (RCT, aspirin 100 mg vs placebo, median follow-up 4.7 years, median age 74).** These results are from PubMed.
+- **No reduction in cardiovascular events:** 10.7 vs 11.3 events per 1000 person-years (HR 0.95, 95% CI 0.83–1.08) [3]. [DOI](https://doi.org/10.1056/NEJMoa1805819)
+- **More major bleeding:** 8.6 vs 6.2 per 1000 person-years (HR 1.38, 95% CI 1.18–1.62). That is 3.8% vs 2.8% over the trial, or about 1 extra major bleed for every ~100 people treated for about 5 years [3,4].
+- **No gain in disability-free survival** (HR 1.01) [4]. [DOI](https://doi.org/10.1056/NEJMoa1800722)
+- **Unexpected rise in deaths from any cause:** HR 1.14, mainly from cancer deaths. The authors say to interpret this cautiously [5]. [DOI](https://doi.org/10.1056/NEJMoa1803955)
+
+**What to tell him**
+- "At your age, aspirin doesn't meaningfully lower your chance of a first heart attack or stroke. It does raise your chance of serious bleeding, in the stomach or in the brain." Because the chance of internal bleeding increases with age, the potential harms of aspirin use cancel out the benefits in this age group. [6]
+- "Over-the-counter doesn't mean risk-free." Advise him not to start it on his own. Have him check with you before taking NSAIDs too, since they add to the bleeding risk.
+- Steer the conversation toward what does help. Estimate his 10-year ASCVD risk, then focus on statin eligibility, blood pressure control, diabetes screening, smoking, and activity. This part is general practice and I didn't check a source for it this turn.
+- Tell him the advice would change if he develops a heart attack, a stent, a stroke or TIA, or peripheral arterial disease. This guidance only applies to persons who do not have a history of CVD, signs or symptoms of CVD, or other conditions for which aspirin may be indicated. [1]
+
+**Two scenarios where the decision is different**
+- **He's already taking aspirin.** Grade D is about *starting* it. For someone already on it, data suggest that clinicians and patients should consider stopping aspirin use around age 75 years. [1] At 72, discussing stopping now is reasonable.
+- **He has a non-cardiovascular reason for aspirin.** That decision is separate from this guidance.
+
+{"ari_citation":"USPSTF / JAMA, 2022","n":1,"title":"Aspirin Use to Prevent Cardiovascular Disease: Preventive Medication","doi_or_url":"https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/aspirin-to-prevent-cardiovascular-disease-preventive-medication","pmid":"35471505","evidence_class":"guideline"}
+{"ari_citation":"American College of Cardiology, 2022","n":2,"title":"New USPSTF Recommendation on Aspirin in CVD: No For Primary Prevention, Yes For Secondary Prevention (summarizing 2019 ACC/AHA Primary Prevention Guideline)","doi_or_url":"https://www.acc.org/latest-in-cardiology/articles/2022/04/27/20/41/new-uspstf-recommendation-on-aspirin-in-cvd","pmid":"","evidence_class":"guideline"}
+{"ari_citation":"N Engl J Med, 2018","n":3,"title":"Effect of Aspirin on Cardiovascular Events and Bleeding in the Healthy Elderly","doi_or_url":"10.1056/NEJMoa1805819","pmid":"30221597","evidence_class":"RCT"}
+{"ari_citation":"N Engl J Med, 2018","n":4,"title":"Effect of Aspirin on Disability-free Survival in the Healthy Elderly","doi_or_url":"10.1056/NEJMoa1800722","pmid":"30221596","evidence_class":"RCT"}
+{"ari_citation":"N Engl J Med, 2018","n":5,"title":"Effect of Aspirin on All-Cause Mortality in the Healthy Elderly","doi_or_url":"10.1056/NEJMoa1803955","pmid":"30221595","evidence_class":"RCT"}
+{"ari_citation":"USPSTF Bulletin, 2022","n":6,"title":"Task Force Finalizes Recommendations on Starting Aspirin Use to Prevent a First Heart Attack or Stroke","doi_or_url":"https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/file/supporting_documents/aspirin-cvd-prevention-final-rec-bulletin_0.pdf","pmid":"","evidence_class":"guideline"}
+{"ari_followups":["He's been on aspirin for years—should I deprescribe now?","Does a high coronary calcium score change the aspirin decision?","Should he start a statin at 72 for primary prevention?"]}

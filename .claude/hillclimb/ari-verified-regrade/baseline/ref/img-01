@@ -1,0 +1,27 @@
+**Get a multiphase contrast-enhanced liver MRI or CT now and have it reported with LI-RADS. Also send a serum AFP.** A new solid lesion of 1.8 cm in HCV cirrhosis is past the 1 cm threshold. AASLD 2023 says patients with any suspicious lesion ≥ 1 cm on ultrasound should undergo diagnostic evaluation with multiphasic contrast-enhanced CT or MRI (Level 1, Strong Recommendation) [1]. LI-RADS would grade this ultrasound finding US-3 and prompt further characterization with a contrast-enhanced examination [2]. Don't repeat the ultrasound and don't biopsy first.
+
+**Protocol**
+- **MRI (preferred if available):** a dynamic liver protocol with late arterial, portal venous and delayed (transitional) phases, plus T2 and diffusion-weighted imaging. You can use an extracellular gadolinium agent or gadoxetate. With gadoxetate, washout can be read in the portal venous, delayed, or hepatobiliary phases [3]. Gadoxetate also helps pick up small additional nodules.
+- **CT:** a multiphase liver protocol with noncontrast, late arterial, portal venous and delayed (about 3–5 min) phases. Choose CT if the patient can't tolerate MRI, has ascites or breath-hold limits that would degrade MRI, or has an implant that isn't MRI-safe.
+- **What the study looks for:** the hallmark pattern is arterial phase hyperenhancement (APHE) and washout on portal venous or delayed phases [1]. It also checks for a capsule, threshold growth, tumor in vein, LR-M (non-HCC malignancy) features, and other nodules.
+
+**What happens after the scan**
+- **LR-5:** this is HCC, and no biopsy is needed. In at-risk patients, HCC can be established in at-risk patients based on specific non-invasive imaging criteria without need for histologic confirmation [1]. Stage with the same study and refer to the multidisciplinary liver tumor board, including transplant evaluation. If it is a single nodule ≤2 cm, the patient may be BCLC 0. AASLD requires chest CT for patients beyond BCLC Stage 0 [1], so at 1.8 cm whether you need it depends on final size and stage.
+- **LR-3:** this has a ~30% probability of HCC, so AASLD advises continued surveillance with repeat CT or MRI in 3–6 months [1].
+- **LR-4 or indeterminate:** take it to the multidisciplinary team. Options are biopsy, the other cross-sectional modality, or short-interval imaging.
+- **LR-M:** biopsy. 93%–100% of cases are malignant on tissue sampling [1], but many are not HCC, so cholangiocarcinoma and combined HCC-cholangiocarcinoma are on the differential.
+
+At 10–19 mm, LI-RADS is stricter than for lesions ≥20 mm. Nonrim APHE plus nonperipheral washout or threshold growth gives LR-5. APHE plus capsule alone gives LR-4. That rule comes from my general knowledge of LI-RADS v2018 and was not re-checked this turn.
+
+**If the first choice isn't possible**
+- **Low eGFR:** use MRI with a group II gadolinium agent. The NSF (nephrogenic systemic fibrosis) risk is very low, but follow your local policy for eGFR <30 or dialysis.
+- **Contrast allergy:** use the other modality, or premedicate according to institutional policy.
+- **Neither CT nor MRI possible, or both inconclusive:** contrast-enhanced ultrasound (CEUS). EASL and AASLD treat it as second-line, for cases where CT or MRI results are inconclusive, unavailable, or contraindicated [3].
+- **Radiation:** MRI has none. A four-phase liver CT is roughly 15–25 mSv. That figure is from general knowledge and depends on protocol.
+
+The radiologist's LI-RADS report decides what to do next.
+
+{"ari_citation":"Hepatology, 2023","n":1,"title":"AASLD Practice Guidance on prevention, diagnosis, and treatment of hepatocellular carcinoma","doi_or_url":"10.1097/HEP.0000000000000466","pmid":"37199193","evidence_class":"guideline"}
+{"ari_citation":"ACR LI-RADS Support","n":2,"title":"Getting Started: RADS – Reporting and Data Systems Support (US LI-RADS)","doi_or_url":"https://radssupport.acr.org/support/solutions/articles/11000109605-getting-started","pmid":"","evidence_class":"other"}
+{"ari_citation":"PMC review, 2024","n":3,"title":"A concise review of updated global guidelines for the management of hepatocellular carcinoma: 2017-2024","doi_or_url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12010826/","pmid":"","evidence_class":"systematic review"}
+{"ari_followups":["Gadoxetate or extracellular gadolinium for this patient?","MRI shows LR-4 — biopsy or repeat imaging?","If LR-5, transplant versus ablation versus resection?"]}

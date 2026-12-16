@@ -1,0 +1,46 @@
+[
+  {
+    "role": "user",
+    "content": "CHA2DS2-VASc for a 72-year-old woman with hypertension and a prior TIA. No heart failure, diabetes or vascular disease."
+  },
+  {
+    "role": "assistant",
+    "content": "**Quick take (shown first, no sources)**\n\n**CHA₂DS₂-VASc = 5:** age 65–74 (1) + female (1) + hypertension (1) + prior TIA (2). Heart failure, diabetes and vascular disease each score 0.\n\nAt this score, oral anticoagulation is indicated. A DOAC is preferred over warfarin unless they have a mechanical valve or moderate–severe mitral stenosis.\n\nThe 2024 ESC guideline uses CHA₂DS₂-VA, which drops sex. Under that version the score is 4, and anticoagulation is still clearly indicated. Verification may refine DOAC choice and dosing based on renal function and weight."
+  },
+  {
+    "role": "tool_call",
+    "name": "guidelines / web_search",
+    "content": "{\n  \"tool\": \"web_search\",\n  \"source\": \"guidelines\",\n  \"label\": \"Searching guidelines\",\n  \"detail\": \"2024 ESC atrial fibrillation guideline CHA2DS2-VA sex category removed\",\n  \"count\": 10\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / search_articles",
+    "content": "{\n  \"tool\": \"search_articles\",\n  \"source\": \"pubmed\",\n  \"label\": \"Searching PubMed\",\n  \"detail\": \"Lip GY[Author] AND 2010 AND risk factor-based approach stroke atrial fibrillation Euro Heart Survey\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "tool_call",
+    "name": "pubmed / get_article_metadata",
+    "content": "{\n  \"tool\": \"get_article_metadata\",\n  \"source\": \"pubmed\",\n  \"label\": \"Reading PubMed\",\n  \"detail\": \"19762550\"\n}"
+  },
+  {
+    "role": "tool_result",
+    "content": "ok"
+  },
+  {
+    "role": "assistant",
+    "content": "**Her CHA₂DS₂-VASc score is 5. Her CHA₂DS₂-VA score, which drops the sex point, is 4.** Both are well above the threshold for anticoagulation. Her prior TIA means this is secondary prevention, so if she has AF, a DOAC is indicated unless there's a contraindication.\n\n| Criterion | Status | Points |\n|---|---|---|\n| **C** Congestive heart failure | No | 0 |\n| **H** Hypertension | Yes | 1 |\n| **A₂** Age ≥75 | No (72) | 0 |\n| **D** Diabetes | No | 0 |\n| **S₂** Prior stroke/TIA/thromboembolism | Yes (TIA) | 2 |\n| **V** Vascular disease (MI, PAD, aortic plaque) | No | 0 |\n| **A** Age 65–74 | Yes | 1 |\n| **Sc** Female sex | Yes | 1 |\n| **Total** | | **1 + 2 + 1 + 1 = 5** |\n\n**Which version to use**\n- **CHA₂DS₂-VASc:** This is the original score, derived from 1,084 AF patients in the Euro Heart Survey. Event rates rose as scores rose, but the C-statistic was modest (about 0.6) [1]. The 2023 ACC/AHA/ACCP/HRS AF guideline still uses it. Under that guideline a woman with a score of ≥3 qualifies for anticoagulation. I didn't retrieve that guideline this turn, so that point is from general knowledge.\n- **CHA₂DS₂-VA (ESC 2024):** The 2024 ESC AF guidelines use the CHA₂DS₂-VA score, which removes female sex as a risk modifier. [2] The score carries a Class I, Level A recommendation, and oral anticoagulation is advised at a score of ≥2. [3] Her score of 4 on this version clears that threshold easily.\n- **Why the sex point was dropped:** In UK records from 195,719 patients with new AF, removing female sex did not reduce how well the score discriminated thromboembolic events. [4] However, women in the higher-risk group still had consistently higher stroke rates. [4] For her, sex doesn't change the decision, but it may mean the lower number understates her risk a little.\n\n**Caveats**\n- The score estimates risk in AF. A prior TIA alone does not establish AF. If AF isn't documented yet, confirm it, or arrange prolonged monitoring if this is a cryptogenic workup.\n- The score doesn't decide whether to anticoagulate in this case, because her prior TIA already does. Assess bleeding risk to find modifiable factors such as blood pressure control, NSAIDs, antiplatelets and alcohol. Don't use it as a reason to withhold anticoagulation.\n- When choosing a DOAC and its dose, check her CrCl, weight and interacting drugs.\n\n{\"ari_citation\":\"Chest, 2010\",\"n\":1,\"title\":\"Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the euro heart survey on atrial fibrillation\",\"doi_or_url\":\"10.1378/chest.09-1584\",\"pmid\":\"19762550\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"PMC review, 2025\",\"n\":2,\"title\":\"The 2024 European Society of Cardiology Atrial Fibrillation Guidelines: A Moving Goalpost\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC11865665/\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n{\"ari_citation\":\"PMC cohort study, 2025\",\"n\":3,\"title\":\"Clinical implications of the recalibrated CHA₂DS₂-VA score for women after ischemic stroke: a prospective cohort study\",\"doi_or_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC12644188/\",\"pmid\":\"\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Europace, 2024\",\"n\":4,\"title\":\"Refining the CHA2DS2VASc risk stratification scheme: shall we drop the sex category criterion?\",\"doi_or_url\":\"10.1093/europace/euae280\",\"pmid\":\"\",\"evidence_class\":\"observational\"}\n{\"ari_citation\":\"Europace, 2024\",\"n\":5,\"title\":\"(not cited in text)\",\"doi_or_url\":\"\",\"pmid\":\"\",\"evidence_class\":\"other\"}\n\n{\"ari_followups\":[\"Which DOAC and dose for her renal function?\",\"What is her HAS-BLED score?\",\"How long to monitor for AF after cryptogenic TIA?\"]}"
+  },
+  {
+    "role": "tool_result",
+    "name": "citation check",
+    "content": "{\n  \"citations\": [\n    {\n      \"index\": 0,\n      \"n\": 1,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 1,\n      \"n\": 2,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 2,\n      \"n\": 3,\n      \"status\": \"retrieved\"\n    },\n    {\n      \"index\": 3,\n      \"n\": 4,\n      \"status\": \"unconfirmed\"\n    },\n    {\n      \"index\": 4,\n      \"n\": 5,\n      \"status\": \"unconfirmed\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"title\": \"The 2024 European Society of Cardiology Atrial Fibrillation Guidelines: A Moving Goalpost - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11865665/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Clinical implications of the recalibrated CHA₂DS₂-VA score for women after ischemic stroke: a prospective cohort study - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12644188/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Refining the CHA2DS2VASc risk stratification scheme: shall we drop the sex category criterion? - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11574618/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Sex and Gender in Obesity-Related Atrial Fibrillation: Implications for Phenotyping and Treatment. Comment on Ha et al. Obesity and Atrial Fibrillation: Weighing the Evidence. J. Clin. Med. 2026, 15, 8101 - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC13860795\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Revisiting the role of sex in stroke risk stratification in atrial fibrillation: a systematic review and meta-analysis - PubMed\",\n      \"url\": \"https://pubmed.ncbi.nlm.nih.gov/42993272/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Atrial fibrillation guidelines focus on shared and equal care, patient empowerment, comorbidities, evidence-based management and dynamic re-evaluation\",\n      \"url\": \"https://www.escardio.org/news/press/press-releases/Atrial-fibrillation-guidelines-focus-on-shared-and-equal-care-patient-empowerment-comorbidities-evidence-based-management-and-dynamic-re-evaluation/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Impact of CHA₂DS₂-VA score on COVID-19 disease-related outcomes - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12751511/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"The 2024 ESC guidelines for management of atrial fibrillation: AF-CARE as new credo - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC11604822/\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Echocardiography-based multimodal models for thromboembolic risk prediction in atrial fibrillation: a narrative review - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC13655801\",\n      \"origin\": \"guidelines\"\n    },\n    {\n      \"title\": \"Explainable artificial intelligence for stroke risk stratification in atrial fibrillation - PMC\",\n      \"url\": \"https://pmc.ncbi.nlm.nih.gov/articles/PMC12088725/\",\n      \"origin\": \"guidelines\"\n    }\n  ],\n  \"degraded\": false\n}"
+  }
+]

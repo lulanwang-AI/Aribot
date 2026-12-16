@@ -1,0 +1,31 @@
+**Wells score = 4.0.** On the two-tier model that is **"PE unlikely"**, because the cutoff is ≤4.0, but it sits right on that line. On the three-tier model it is **moderate probability** (2–6). The next step is a **high-sensitivity D-dimer**, with CTPA if it is positive. A D-dimer taken 2 weeks after surgery will often be positive anyway.
+
+| Criterion | Present? | Points |
+|---|---|---|
+| Clinical signs/symptoms of DVT | No | 0 |
+| PE is the #1 diagnosis or equally likely | No | 0 |
+| Heart rate >100 (108) | Yes | +1.5 |
+| Immobilization ≥3 days or surgery in previous 4 weeks (2 weeks ago) | Yes | +1.5 |
+| Previous objectively diagnosed DVT/PE | No | 0 |
+| Hemoptysis | Yes | +1.0 |
+| Malignancy (treated within 6 months or palliative) | No | 0 |
+| **Total** | | **1.5 + 1.5 + 1.0 = 4.0** |
+
+**How to read it**
+- The original Wells derivation study (Ottawa cohort, PubMed) set PE unlikely at ≤4.0 and PE likely at >4.0. In that study, 7.8% of patients scoring ≤4 had PE. If their D-dimer was also negative, the PE rate fell to 2.2% in the derivation set and 1.7% in the validation set [1].
+- In MDCalc's figures, the PE-unlikely group (0–4) had a 12.1% incidence of PE and should get a high-sensitivity D-dimer. A D-dimer below threshold rules PE out, and one above it should lead to CTPA or V/Q [2]. In the three-tier model, the moderate group (2–6) had a 16.2% incidence, and either a high-sensitivity D-dimer or CTPA is reasonable [2].
+- Guidelines tend to prefer the two-tier model [2].
+
+**Points that matter for this patient**
+- **PERC does not apply.** The patient fails three PERC criteria: heart rate ≥100, hemoptysis and recent surgery. They also are not in the low-probability group PERC requires [3]. This part is from general knowledge applied to the case.
+- **A D-dimer may not help much.** Recent surgery raises D-dimer, and these assays are only about 50% specific [2]. A negative result still rules PE out. A positive one means CTPA, which is the likely outcome here. If you already expect a positive result, going straight to CTPA is reasonable, and the three-tier model allows it for moderate risk [2].
+- **Age-adjusted cutoff.** If the patient is over 50, use age × 10 µg/L for FEU assays (ACEP, Level B) [3].
+- **The score depends on one judgment call.** "Alternative diagnosis less likely than PE" is worth 3 points. If your view of the alternative changes, the score becomes 7.0, which is PE likely and means imaging directly. This is the subjective item in the rule, so document why you scored it 0.
+- **The derivation population** was ED and inpatient patients with suspected PE. The rule assumes you already suspect PE and should not be used to screen [2].
+
+Caution: hemoptysis plus tachycardia 2 weeks after surgery is a concerning pattern. Check vitals and SpO₂ for instability before you rely on the score.
+
+{"ari_citation":"Thromb Haemost, 2000","n":1,"title":"Derivation of a simple clinical model to categorize patients probability of pulmonary embolism: increasing the models utility with the SimpliRED D-dimer","doi_or_url":"https://pubmed.ncbi.nlm.nih.gov/10744147/","pmid":"10744147","evidence_class":"observational"}
+{"ari_citation":"MDCalc, 2026","n":2,"title":"Wells' Criteria for Pulmonary Embolism Calculator","doi_or_url":"https://www.mdcalc.com/calc/115/wells-criteria-pulmonary-embolism","pmid":"","evidence_class":"other"}
+{"ari_citation":"ACEP via MDCalc","n":3,"title":"Critical Issues in the Evaluation and Management of Adult Patients Presenting to the ED With Suspected Acute VTE","doi_or_url":"https://www.mdcalc.com/guidelines/10132/acep/acute-venous-thromboembolic-disease","pmid":"","evidence_class":"guideline"}
+{"ari_followups":["Would YEARS algorithm change management here?","What's the age-adjusted D-dimer cutoff for a 68-year-old?","Revised Geneva score with these findings?"]}
