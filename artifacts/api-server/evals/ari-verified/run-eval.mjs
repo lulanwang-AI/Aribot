@@ -248,8 +248,38 @@ function selfTestRun(input) {
 /**
  * Run the app on one input. Return everything the grader and the report need.
  */
+// Re-grading. With ARI_EVAL_REPLAY=<variant dir of an earlier run> (for example
+// .claude/hillclimb/ari-verified/baseline), the app is not called: each case gets
+// the answer, timings and usage that run recorded for the same question and run
+// number, and only the grader runs. Use it after the answer key changes.
+const REPLAY = process.env.ARI_EVAL_REPLAY || '';
+let replayRows = null;
+function replayRun(input, rep) {
+  if (!replayRows) {
+    replayRows = new Map();
+    for (const line of readFileSync(join(REPLAY, 'results.jsonl'), 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      const r = JSON.parse(line);
+      replayRows.set(`${r.prompt_id}#${r.rep}`, r);
+    }
+  }
+  const row = replayRows.get(`${input.id}#${rep}`);
+  if (!row) throw Object.assign(new Error(`no recorded answer for ${input.id} run ${rep} in ${REPLAY}`), { failure_class: 'replay_missing' });
+  const trace = JSON.parse(readFileSync(join(REPLAY, 'traces', `${pathSafeId(input.id)}_rep${rep}.json`), 'utf8'));
+  const answers = trace.filter(t => t.role === 'assistant');
+  const keys = ['blocked', 'quick_s', 'first_text_s', 'answer_s', 'tool_calls', 'tool_calls_failed', 'citations', 'cites_retrieved', 'words', 'quick_words', 'quick_failed', 'reviews_started', 'degraded'];
+  return {
+    output: answers.length ? answers[answers.length - 1].content : '',
+    transcript: trace,
+    model: row.model, usage: row.usage, stop_reason: row.stop_reason,
+    quick_model: row.quick_model, quick_usage: row.quick_usage, lane: row.lane,
+    perf: Object.fromEntries(keys.filter(k => row[k] !== undefined).map(k => [k, row[k]])),
+  };
+}
+
 async function runCase(input, ctx) {
   if (SELFTEST) return selfTestRun(input);
+  if (REPLAY) return replayRun(input, ctx.rep ?? 0);
   const cookie = await signIn();
   const t0 = Date.now();
   const res = await fetch(BASE_URL + '/api/ari/chat', {
@@ -756,7 +786,7 @@ async function main() {
         // so a hung judge stream can't hold the slot either.
         const { run, g, latency_s } = await withTimeout((async () => {
           let tAttempt = t0;
-          const run = await withBackoff(() => { tAttempt = Date.now(); return runCase(c, ctx); },
+          const run = await withBackoff(() => { tAttempt = Date.now(); return runCase(c, { ...ctx, rep }); },
             appRetry, deadline);
           lastRun = run;
           // latency_s = the final app attempt only; backoff sleeps, failed

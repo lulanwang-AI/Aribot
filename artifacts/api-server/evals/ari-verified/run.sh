@@ -17,6 +17,9 @@ DIR=artifacts/api-server/evals/ari-verified
 # ARI_EVAL_SELFTEST=oracle|null|trap checks the grader on synthetic answers and
 # writes to its own folder, so it never mixes with real results.
 FLOW=.claude/hillclimb/ari-verified${ARI_EVAL_SELFTEST:+-selftest-$ARI_EVAL_SELFTEST}
+# ARI_EVAL_REPLAY=<earlier variant dir> re-grades that run's saved answers without
+# asking Ari again, writing to its own folder so the original grades are kept.
+if [ -n "${ARI_EVAL_REPLAY:-}" ]; then FLOW=.claude/hillclimb/ari-verified-regrade; fi
 VARIANT="${1:?variant: baseline or v<N>}"
 REPS="${2:?reps: how many times to ask each question}"
 shift 2
